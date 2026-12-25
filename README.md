@@ -15,6 +15,7 @@ Tanpa login dan tanpa database. Semua foto diproses di perangkat pengguna.
 | Rexybraw 3D di bagian atas (memakai three.js, lisensi MIT) | `js/rexy.js`, `js/three.min.js` |
 | Gambar Rexybraw untuk stiker | `img/rexy-*.png` |
 | Karakter lompat, undian, suara, dan daftar ide gaya | `js/hidup.js` |
+| Susunan untuk 1 sampai 6 foto | `js/jumlah.js` |
 | Pemandangan dan gaya judul template kota | `js/kota.js` |
 | Stiker kota | `js/stikerkota.js` |
 | Fitur stiker buatan sendiri | `js/stikerku.js` |
