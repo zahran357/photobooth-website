@@ -206,15 +206,14 @@
     const c = cv.getContext('2d'); JP.drawBase(c, t, st, k); JP.drawItems(c, st.items, k); return cv;
   };
 
-  // Foto contoh di halaman awal: satu foto kucing asli (Chelsea, foto CC0 oleh Stefan van der Walt),
-  // dipotong dan diwarnai beda-beda seperti orang ganti gaya di photobooth.
-  let contoh = null;
-  JP.loadContoh = () => new Promise((ok, no) => { contoh = new Image(); contoh.onload = ok; contoh.onerror = () => no(new Error('Foto contoh gagal dimuat')); contoh.src = 'img/contoh.jpg'; });
-  JP.samples = () => [
-    { x: 150, y: 0, s: 600 }, { x: 200, y: 60, s: 520, balik: true, f: 'hitamputih' }, { x: 235, y: 110, s: 300, f: 'cerah' }, { x: 170, y: 0, s: 600, putar: -.2, f: 'retro' }, { x: 60, y: 0, s: 600, balik: true, f: 'hangat' },
-  ].map(({ x, y, s, balik, putar = 0, f = 'asli' }) => {
-    const v = document.createElement('canvas'); v.width = v.height = 560; const c = v.getContext('2d'); c.imageSmoothingQuality = 'high';
-    c.translate(280, 280); c.rotate(putar); const z = putar ? 1.17 : 1; c.scale(balik ? -z : z, z); c.drawImage(contoh, x, y, s, s, -280, -280, 560, 560);
-    return { src: JP.applyFilter(v, f), px: .5, py: .4 };
+  // Foto contoh di halaman awal: model dari Pexels (lisensi Pexels), fotografer limoo, https://www.pexels.com/@limoo-3859717/
+  // Untuk mengganti, timpa file img/contoh-1.jpg sampai contoh-5.jpg dengan foto kotak 640 x 640.
+  // px dan py: titik yang dijaga tetap terlihat saat foto dipotong (0 sampai 1).
+  const CONTOH = [{ px: .5, py: .25 }, { px: .5, py: .3, f: 'hitamputih' }, { px: .4, py: .1 }, { px: .45, py: .2 }, { px: .55, py: .25 }];
+  let contoh = [];
+  JP.loadContoh = () => Promise.all(CONTOH.map((_, i) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { contoh[i] = im; ok(); }; im.onerror = () => no(new Error('Foto contoh gagal dimuat')); im.src = `img/contoh-${i + 1}.jpg`; })));
+  JP.samples = () => CONTOH.map(({ px, py, f = 'asli' }, i) => {
+    const v = document.createElement('canvas'); v.width = v.height = 640; v.getContext('2d').drawImage(contoh[i], 0, 0, 640, 640);
+    return { src: JP.applyFilter(v, f), px, py };
   });
 })();
