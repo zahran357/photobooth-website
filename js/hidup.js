@@ -12,8 +12,8 @@
     const semua = TEMAN.map((id, n) => { const e = buat('img'); e.src = JP.stickerCut(id).toDataURL(); e.draggable = false; e.alt = ''; wadah.append(e); return { e, n, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, pegang: false, tidur: false }; });
     const pasang = o => { o.e.style.transform = `translate(${o.x}px,${o.y}px) rotate(${o.r}deg)`; };
     function ukur(awal) {
-      W = wadah.clientWidth; H = wadah.clientHeight; S = lebarLayar.matches ? 112 : 78;
-      const tampak = lebarLayar.matches ? semua.length : 3; kiri = lebarLayar.matches ? W * .44 : 0;
+      W = wadah.clientWidth; H = wadah.clientHeight; S = lebarLayar.matches ? 104 : 72;
+      const tampak = lebarLayar.matches ? semua.length : 4; kiri = 0;
       semua.forEach((o, n) => {
         o.e.style.width = S + 'px'; o.e.hidden = n >= tampak; if (o.e.hidden) return;
         if (awal) { o.x = kiri + (W - kiri) * (n + .5) / tampak - S / 2; o.y = diam() ? H - S : -S - n * 170; o.vy = 0; }
@@ -75,12 +75,41 @@
     a.finished.then(() => { if (sudah) return; nama.textContent = menang.t.nama; target.classList.add('menang'); setTimeout(tutup, 850); }).catch(() => {});
   }
 
-  // Kartu berganti warna bingkai selama kursor ada di atasnya
-  function gantiWarna(e, t, gambar) {
-    if (!matchMedia('(hover: hover)').matches) return; let jam = 0, n = 0;
-    const lanjut = () => { n = (n + 1) % t.warna.length; gambar(t.warna[n]); jam = setTimeout(lanjut, 850); };
-    e.addEventListener('pointerenter', () => { clearTimeout(jam); jam = setTimeout(lanjut, 350); });
-    e.addEventListener('pointerleave', () => { clearTimeout(jam); if (n) { n = 0; gambar(t.warna[0]); } });
+  // Kartu template hidup saat disentuh: karakternya menari, Rexy mengintip, lalu stikernya berhamburan saat dipilih
+  function kartu(e, c, t, st, L, pilih) {
+    const muka = c.parentNode, rexy = buat('img', 'intipRexy'); rexy.src = 'img/rexy-' + ['cekrek', 'nyaman', 'joget', 'takut'][Math.floor(Math.random() * 4)] + '.png'; rexy.alt = ''; e.prepend(rexy);
+    let lapisan = null, pergi = false, jam = 0;
+    const gambar = tanpaHiasan => { const x = c.getContext('2d'), b = JP.render(t, { ...st, tanpaHiasan }, c.height / L.h); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(b, 0, 0); };
+    const nyala = () => {
+      clearTimeout(jam); if (lapisan || diam()) return; lapisan = buat('span', 'penari'); const k = c.clientHeight / L.h, d = Math.min(devicePixelRatio || 1, 2);
+      t.hiasan.filter(h => !h[5]).forEach(([id, x, y, s, r], n) => {
+        const w = s * (id[0] === '#' ? id.length * .95 : 1.5), h = s * 1.7, a = buat('canvas'), g = id.startsWith('intip-') ? y - s * .29 : y; a.width = w * k * d; a.height = h * k * d;
+        a.style.cssText = `left:${(x - w / 2) / L.w * 100}%;top:${(g - h / 2) / L.h * 100}%;width:${w / L.w * 100}%;height:${h / L.h * 100}%;animation-name:${['tariLompat', 'tariGoyang', 'tariPutar'][n % 3]};animation-delay:${-n * .13}s`;
+        const q = a.getContext('2d'); q.imageSmoothingQuality = 'high'; q.scale(k * d, k * d); JP.hias(q, id, w / 2, h / 2, s, r); lapisan.append(a);
+      });
+      gambar(true); muka.append(lapisan); e.classList.add('hidup');
+    };
+    const mati = () => { if (!lapisan || pergi) return; e.classList.remove('hidup'); lapisan.remove(); lapisan = null; gambar(false); muka.style.transform = ''; };
+    e.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') nyala(); }); e.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') mati(); });
+    e.addEventListener('pointerdown', nyala); e.addEventListener('pointercancel', () => { jam = setTimeout(mati, 500); });
+    e.addEventListener('focus', () => { if (e.matches(':focus-visible')) nyala(); }); e.addEventListener('blur', mati);
+    e.addEventListener('pointermove', ev => { if (!lapisan || ev.pointerType !== 'mouse') return; const r = e.getBoundingClientRect(); muka.style.transform = `perspective(700px) rotateY(${((ev.clientX - r.left) / r.width - .5) * 16}deg) rotateX(${(.5 - (ev.clientY - r.top) / r.height) * 12}deg) scale(1.04)`; });
+    // Di HP tidak ada kursor, jadi karakter menari sebentar saat kartunya sampai di tengah layar
+    if (!matchMedia('(hover: hover)').matches) new IntersectionObserver(l => { if (l[l.length - 1].isIntersecting) { nyala(); jam = setTimeout(mati, 1900); } else mati(); }, { rootMargin: '-32% 0px -32% 0px' }).observe(muka);
+    e.addEventListener('click', ev => {
+      if (pergi) return; if (diam()) return pilih(); pergi = true; suara.siap(); suara.bip(520, .09); setTimeout(() => suara.bip(880, .12), 90);
+      const r = c.getBoundingClientRect(), ada = ev.clientX || ev.clientY, x = ada ? ev.clientX : r.left + r.width / 2, y = ada ? ev.clientY : r.top + r.height / 2;
+      muka.animate([{ scale: 1 }, { scale: .9 }, { scale: 1.08 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); hambur(t.hiasan.map(h => h[0]).filter(i => i[0] !== '#' && !/^(intip|kepala|tangan|kaki)-/.test(i)), x, y);
+      setTimeout(() => { pergi = false; mati(); pilih(); }, 400);
+    });
+  }
+  // Stiker berhamburan dari titik yang disentuh
+  function hambur(id, x, y) {
+    const isi = [...id, 'bintangbesar', 'bolt', 'bintangbesar'];
+    for (let n = 0; n < 12; n++) {
+      const e = buat('img', 'hambur'), a = -Math.PI * (.08 + .84 * n / 11), v = 130 + Math.random() * 120, u = 34 + Math.random() * 30; e.src = JP.stickerURL(isi[n % isi.length]); e.style.cssText = `left:${x - u / 2}px;top:${y - u / 2}px;width:${u}px`; document.body.append(e);
+      const dx = Math.cos(a) * v, dy = Math.sin(a) * v; e.animate([{ transform: 'scale(.3)' }, { transform: `translate(${dx}px,${dy}px) rotate(${dx}deg)`, offset: .4, easing: 'ease-in' }, { transform: `translate(${dx * 1.7}px,${dy + 420}px) rotate(${dx * 3}deg)`, opacity: 0 }], { duration: 950, easing: 'ease-out' }).finished.finally(() => e.remove());
+    }
   }
 
   // Suara dibuat langsung oleh browser, tanpa file
@@ -104,5 +133,5 @@
   const GAYA = ['Pura-pura kaget', 'Senyum paling lebar', 'Dua jari di pipi', 'Tunjuk ke kamera', 'Tatap jauh ke samping', 'Kembungkan pipi', 'Bikin hati pakai tangan', 'Gaya pahlawan super', 'Muka paling serius', 'Tangan jadi teropong', 'Pura-pura ketawa', 'Topang dagu'];
   const gaya = () => [...GAYA].sort(() => Math.random() - .5);
 
-  JP.hidup = { diam, salin, teman, undian, gantiWarna, suara, gaya };
+  JP.hidup = { diam, salin, teman, undian, kartu, suara, gaya };
 })();

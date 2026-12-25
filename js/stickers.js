@@ -49,7 +49,8 @@
   // Stiker khusus hiasan bingkai, tidak tampil di menu
   JP.stickerHidden = [];
 
-  JP.stickerURL = id => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  // Stiker berupa file gambar (isinya alamat file) dipakai langsung, sisanya gambar SVG
+  JP.stickerURL = id => JP.stickers[id].startsWith('img/') ? JP.stickers[id] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 200 200">${JP.stickers[id]}</svg>`);
   const imgs = {}, cut = {};
   JP.loadStickers = () => Promise.all(Object.keys(JP.stickers).map(id => new Promise((ok, no) => {

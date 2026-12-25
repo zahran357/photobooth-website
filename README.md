@@ -11,6 +11,8 @@ Tanpa login dan tanpa database. Semua foto diproses di perangkat pengguna.
 | Tambah tema warna website | `js/themes.js` |
 | Tambah atau ubah template | `js/templates.js` |
 | Karakter dan benda untuk template dunia | `js/dunia.js` |
+| Rexybraw 3D di bagian atas (memakai three.js, lisensi MIT) | `js/rexy.js`, `js/three.min.js` |
+| Gambar Rexybraw untuk stiker | `img/rexy-*.png` |
 | Karakter lompat, undian, suara, dan daftar ide gaya | `js/hidup.js` |
 | Tambah stiker | `js/stickers.js` |
 | Tambah pola latar atau filter | `js/render.js` |

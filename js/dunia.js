@@ -59,6 +59,8 @@
   const baru = {}, sembunyi = {};
   Object.entries(utuh).forEach(([k, v]) => { if (!sebelum.has(k) || k === 'gurita') baru[k] = v; });
   Object.entries(bagian).forEach(([k, v]) => { if (!sebelum.has(k)) sembunyi[k] = v; });
-  JP.stickers = { ...baru, ...benda, ...JP.stickers, ...sembunyi };
+  // Rexybraw, gambarnya diambil dari model 3D di js/rexy.js
+  const rexy = Object.fromEntries(['lompat', 'cekrek', 'joget', 'nyaman', 'semangat', 'takut', 'marah'].map(p => ['rexy-' + p, `img/rexy-${p}.png`]));
+  JP.stickers = { ...rexy, ...baru, ...benda, ...JP.stickers, ...sembunyi };
   JP.stickerHidden.push(...Object.keys(sembunyi));
 })();

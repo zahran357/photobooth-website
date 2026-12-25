@@ -51,37 +51,48 @@
     const kartu = JP.templates.map((t, n) => {
       const L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % contoh.length] }));
       const jml = L.slots.length, c = JP.render(t, s, 680 / L.h);
-      const e = el('button', { class: 'kartu', style: `--r:${L.w / L.h}`, onclick: () => pilih(t) }, c, el('strong', {}, t.nama), el('small', {}, `${jml} foto${t.layout.startsWith('story') ? ', story' : ''}`));
-      hidup.gantiWarna(e, t, w => c.getContext('2d').drawImage(JP.render(t, { ...s, warna: w }, 680 / L.h), 0, 0));
+      const e = el('button', { class: 'kartu', style: `--r:${L.w / L.h}` }, el('span', { class: 'muka' }, c), el('strong', {}, t.nama), el('small', {}, `${jml} foto${t.layout.startsWith('story') ? ', story' : ''}`));
+      hidup.kartu(e, c, t, s, L, () => pilih(t));
       return { t, e, c };
     });
     // Salinan kecil untuk tab Template dan undian, supaya tidak ikut berubah saat kartu disentuh kursor
     kartuSemua = kartu.map(k => ({ t: k.t, c: hidup.salin(k.c, 520) }));
     $('galeri').replaceChildren(...kartu.map(x => x.e));
-    mesin(kartu); hidup.teman(document.querySelector('.kepala'));
+    hidup.teman(document.querySelector('.kepala'));
     if (dalamApp) $('galeri').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
   }
-  // Mesin di bagian atas: strip keluar dari celah satu per satu, lalu diganti template lain
-  function mesin(semua) {
-    const wadah = $('mesin'), diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const strip = semua.filter(x => x.t.layout.startsWith('strip')), story = semua.filter(x => x.t.layout.startsWith('story'));
-    const kolom = [[strip, 0], [story, 0], [strip, 4], [story, 4]].map(([isi, i]) => {
-      const c = el('canvas'), k = { isi, i, c, e: el('button', { class: isi === story ? 'cetak lebar' : 'cetak', tabindex: -1, onclick: () => pilih(k.isi[k.i].t) }, c) }; return k;
+  // Bilik Rexy di bagian atas. Model 3D dimuat belakangan supaya daftar template muncul lebih dulu
+  function bilik() {
+    const cv = $('rexy'), kata = $('kataRexy'); let jam = 0, rexy = null, sibuk = false;
+    const bilang = t => { kata.textContent = t; kata.classList.add('nyala'); clearTimeout(jam); jam = setTimeout(() => kata.classList.remove('nyala'), 2300); };
+    const strip = JP.templates.filter(t => t.layout === 'strip3'); let giliran = 0;
+    // Tiga foto Rexy dicetak memakai template sungguhan. Ketuk stripnya untuk memakai template itu
+    function cetak(foto) {
+      const t = strip[giliran++ % strip.length], s = JP.newState(t); s.photos = foto.map(src => ({ src, px: .5, py: .3 }));
+      const c = JP.render(t, s, 900 / JP.tata(t).h), e = el('button', { title: 'Pakai template ' + t.nama, 'aria-label': 'Pakai template ' + t.nama, onclick: () => pilih(t) }, c), lama = $('cetakan').lastElementChild;
+      if (lama && !hidup.diam()) lama.animate([{ transform: 'none' }, { transform: 'translateY(130%) rotate(9deg)' }], { duration: 480, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' }).finished.then(() => lama.remove()); else if (lama) lama.remove();
+      $('cetakan').append(e); if (!hidup.diam()) c.animate([{ transform: 'translateY(-101%)' }, { transform: 'none' }], { duration: 1900, delay: lama ? 300 : 0, easing: 'steps(18)', fill: 'backwards' });
+    }
+    const LATAR = ['#ffd24a', '#ff9db5', '#8fd3f0', '#a9e0a0', '#c9b2f5'], acakLatar = () => LATAR[Math.floor(Math.random() * LATAR.length)];
+    const s = el('script', { src: 'js/three.min.js' });
+    s.onload = () => {
+      try { rexy = JP.pasangRexy(cv, { kata: bilang }); } catch (_) { return cadangan(); }
+      $('bilik').classList.add('buka'); $('fotoRexy').hidden = false; cetak(['lompat', 'cekrek', 'joget'].map(p => rexy.potret(p, 600, 560, acakLatar())));
+      setTimeout(() => { if (layar === 'beranda') rexy.ekspresi('lompat', 1500); }, 900);
+      $('acak').addEventListener('pointerenter', () => rexy.ekspresi('semangat', 1500));
+    };
+    const cadangan = () => { cv.replaceWith(el('img', { id: 'rexy', src: 'img/rexy-lompat.png', alt: 'Rexybraw' })); $('bilik').classList.add('buka'); };
+    s.onerror = cadangan; document.head.append(s);
+    $('fotoRexy').addEventListener('click', async e => {
+      if (sibuk) return; sibuk = true; const b = e.currentTarget; b.disabled = true; hidup.suara.siap(); rexy.kunci(true);
+      if ($('bilik').getBoundingClientRect().bottom > innerHeight) $('bilik').scrollIntoView({ block: 'center', behavior: hidup.diam() ? 'auto' : 'smooth' });
+      const pose = ['cekrek', 'joget', 'marah', 'nyaman', 'takut', 'semangat', 'geli'].sort(() => Math.random() - .5).slice(0, 3), hasil = [];
+      for (const p of pose) {
+        rexy.ekspresi(p, 0, false); for (const n of [3, 2, 1]) { bilang(n + '...'); hidup.suara.bip(n === 1 ? 990 : 660); await tidur(330); }
+        const k = $('kilatRexy'); k.classList.remove('nyala'); void k.offsetWidth; k.classList.add('nyala'); hidup.suara.jepret(); hasil.push(rexy.potret(p, 600, 560, acakLatar())); await tidur(350);
+      }
+      cetak(hasil); rexy.ekspresi('lompat', 1700, false); bilang('Sekarang giliranmu!'); rexy.kunci(false); await tidur(2300); sibuk = false; b.disabled = false;
     });
-    const muat = k => { const s = k.isi[k.i].c; k.c.width = s.width; k.c.height = s.height; k.c.getContext('2d').drawImage(s, 0, 0); };
-    // Kertas keluar tersendat-sendat seperti printer
-    const cetak = (k, tunda = 0) => k.c.animate([{ transform: 'translateY(-101%)' }, { transform: 'none' }], { duration: 1900, delay: tunda, easing: 'steps(16)', fill: 'backwards' });
-    wadah.append(el('div', { class: 'celah' }), el('div', { class: 'kertasKeluar' }, ...kolom.map(k => k.e)));
-    kolom.forEach((k, n) => { muat(k); if (!diam) cetak(k, 150 + n * 420); });
-    if (diam) return;
-    let giliran = 0; const URUTAN = [2, 0, 3, 1];
-    const jam = setInterval(async () => {
-      if (layar !== 'beranda' || document.hidden || scrollY > innerHeight) return;
-      if (giliran >= 20) return clearInterval(jam);
-      const k = kolom[URUTAN[giliran++ % 4]];
-      await k.c.animate([{ transform: 'none' }, { transform: 'translateY(130%)' }], { duration: 420, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' }).finished;
-      k.c.getAnimations().forEach(a => a.cancel()); k.i = (k.i + 1) % k.isi.length; muat(k); cetak(k);
-    }, 3400);
   }
   $('acak').addEventListener('click', () => { const l = JP.templates.filter(t => t !== tpl); const t = l[Math.floor(Math.random() * l.length)], k = kartuSemua.find(k => k.t === t); if (k && !$('undian')) hidup.undian(kartuSemua, k, pilih); });
   function pilih(t) {
@@ -469,5 +480,5 @@
 
   // ---------- Mulai ----------
   Promise.all([JP.loadStickers(), JP.loadContoh(), ...Object.values(JP.fonts).map(f => document.fonts.load(f.css.replace(/"/, '40px "'), 'Aa').catch(() => {}))])
-    .then(beranda).catch(e => { console.error(e); $('galeri').textContent = 'Template gagal dimuat. Coba muat ulang halaman.'; });
+    .then(beranda).then(bilik).catch(e => { console.error(e); $('galeri').textContent = 'Template gagal dimuat. Coba muat ulang halaman.'; });
 })();
