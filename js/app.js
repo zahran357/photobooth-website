@@ -74,15 +74,46 @@
     const kartu = JP.templates.map((t, n) => {
       const L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % contoh.length] }));
       const c = JP.render(t, s, 680 / L.h);
-      const e = el('button', { class: 'kartu', style: `--r:${L.w / L.h}` }, el('span', { class: 'muka' }, c), el('strong', {}, t.nama));
-      hidup.kartu(e, c, t, s, L, () => pilih(t));
-      return { t, e, c };
+      const e = el('button', { class: 'kartu gantung', style: `--r:${L.w / L.h}` }, el('span', { class: 'muka' }, c), el('strong', {}, t.nama));
+      const segarkan = hidup.kartu(e, c, t, s, L, () => pilih(t));
+      return { t, e, c, s, segarkan };
     });
     // Salinan kecil untuk undian, supaya tidak ikut berubah saat kartu disentuh kursor
     kartuSemua = kartu.map(k => ({ t: k.t, c: hidup.salin(k.c, 520) }));
-    const bagian = ([judul, latar, grup]) => el('section', { class: 'babak b-' + latar }, JP.suasana(latar), ...(grup ? [] : [$('bebasJumlah')]), el('h2', {}, judul), ...(latar === 'kampus' ? [el('p', {}, 'Kampusmu belum ada? Pakai Kartu Mahasiswa, lalu ganti tulisannya saat menghias. Bingkai dan lambangnya buatan Jepretin, bukan milik resmi kampus.')] : []), ...kartu.filter(k => k.t.grup === grup).map(k => k.e));
-    $('galeri').replaceChildren(...[['Keliling dunia', 'dunia'], ['Anak kampus', 'kampus', 'kampus'], ['Film pahlawan super', 'pahlawan', 'pahlawan'], ['Film dunia mainan', 'mainan', 'mainan']].map(bagian));
+    const bagian = ([judul, latar, grup]) => {
+      const b = el('section', { class: 'babak b-' + latar }, JP.suasana(latar), ...(grup ? [el('i', { class: 'rol' })] : []), el('h2', {}, judul),
+        ...(grup ? [el('p', {}, 'Kampusmu belum ada? Pakai Kartu Mahasiswa, lalu ganti tulisannya saat menghias. Bingkai dan lambangnya buatan Jepretin, bukan milik resmi kampus.')] : [$('bebasJumlah'), pasang]), ...kartu.filter(k => k.t.grup === grup).map(k => k.e)); return b;
+    };
+    // Kartu pertama: pengunjung memasang wajahnya, lalu semua template ikut berganti
+    const pasang = el('button', { class: 'pasang gantung', onclick: bukaWajah }, el('span', { class: 'bingkaiKosong' }, ikonKamera()), el('strong', {}, 'Pasang wajahmu'), el('small', {}, 'Foto sekali, langsung tampil di semua template'));
+    const babak = [['Keliling dunia', 'dunia'], ['Anak kampus', 'kampus', 'kampus']].map(bagian);
+    $('galeri').replaceChildren(...babak); babak.forEach(JP.gantung);
+    // Tiga foto pengunjung dipasang bergantian, kartunya berbalik satu per satu
+    pasangWajah = async daftar => {
+      const f = daftar || contoh, kotak = pasang.firstChild; kotak.replaceChildren(daftar ? el('img', { src: daftar[0].mini, alt: '' }) : ikonKamera()); pasang.children[1].textContent = daftar ? 'Ganti wajahnya' : 'Pasang wajahmu'; pasang.children[2].textContent = daftar ? 'Pilih satu template untuk mulai menghias' : 'Foto sekali, langsung tampil di semua template';
+      if (layar === 'beranda') babak[0].scrollIntoView({ behavior: hidup.diam() ? 'auto' : 'smooth' }); if (daftar && !hidup.diam()) await tidur(350);
+      for (const [n, k] of kartu.entries()) {
+        k.s.photos = JP.tata(k.t).slots.map((_, i) => ({ ...f[(i + n) % f.length] })); const m = k.e.querySelector('.muka');
+        if (!hidup.diam()) { m.animate([{ transform: 'perspective(800px) rotateY(0)' }, { transform: 'perspective(800px) rotateY(90deg)' }, { transform: 'perspective(800px) rotateY(0)' }], { duration: 420, easing: 'ease-in-out' }); if (n < 9) hidup.suara.bip(440 + n * 55, .07); await tidur(n < 9 ? 110 : 30); }
+        setTimeout(() => { k.segarkan(); kartuSemua[n].c = hidup.salin(k.c, 520); }, 90);
+      }
+    };
   }
+  // ---------- Wajah pengunjung di semua template ----------
+  let wajah = null, pasangWajah = () => {};
+  const ikonKamera = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 100 80'); s.innerHTML = '<path d="M8 20h20l8-13h28l8 13h20q5 0 5 5v44q0 5-5 5H8q-5 0-5-5V25q0-5 5-5z" fill="#ffc62e" stroke="#33262b" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="45" r="17" fill="#fff" stroke="#33262b" stroke-width="6"/><circle cx="50" cy="45" r="7" fill="#e02a4c"/>'; return s; };
+  function bukaWajah() {
+    hidup.suara.siap(); JP.wajah({
+      selesai: (daftar, py) => { wajah = daftar.map(c => buatFoto(c, 0, 0, c.width, c.height, py)); pasangWajah(wajah); },
+      kembalikan: wajah && (() => { wajah = null; pasangWajah(null); }),
+    });
+  }
+  $('cobaWajah').addEventListener('click', bukaWajah);
+  // Membagikan link website, atau menyalinnya kalau browser tidak punya menu bagikan
+  document.querySelectorAll('.ajakTeman').forEach(b => b.addEventListener('click', async () => {
+    const link = location.href.split(/[?#]/)[0], asli = b.dataset.asli = b.dataset.asli || b.textContent, bilang = t => { b.textContent = t; setTimeout(() => { b.textContent = asli; }, 2200); };
+    try { if (navigator.share) await navigator.share({ title: JP.config.nama, text: 'Cobain photobooth ini, gratis dan langsung dari browser!', url: link }); else { await navigator.clipboard.writeText(link); bilang('Link disalin!'); } } catch (e) { if (e.name !== 'AbortError') bilang(link.replace(/^https?:\/\//, '')); }
+  }));
   function beranda() {
     galeri();
     hidup.teman(document.querySelector('.kepala'));
@@ -131,6 +162,7 @@
   $('acak').addEventListener('click', () => { const l = kartuSemua.filter(k => k.t !== tpl), k = l[Math.floor(Math.random() * l.length)]; if (k && !$('undian')) hidup.undian(kartuSemua, k, pilih); });
   function pilih(t) {
     if (tpl !== t) { tpl = t; st = JP.newState(t); }
+    if (wajah && !foto.some(Boolean)) foto = wajah.map(f => ({ ...f }));
     hidup.suara.siap();
     maju('foto');
   }
@@ -232,13 +264,14 @@
   [3, 5, 10].forEach(d => $('detik').append(el('button', { 'aria-pressed': d === detik, onclick: e => { detik = d; tekan($('detik'), e.currentTarget); } }, d + ' detik')));
   $('balik').addEventListener('click', () => { depan = !depan; bukaKamera(); });
 
-  function simpan(i, sumber, sx, sy, sw, sh, py = .5) {
+  function buatFoto(sumber, sx, sy, sw, sh, py = .5) {
     const k = Math.min(1, 1920 / Math.max(sw, sh)), c = document.createElement('canvas');
     c.width = Math.round(sw * k); c.height = Math.round(sh * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
     x.drawImage(sumber, sx, sy, sw, sh, 0, 0, c.width, c.height);
     const m = document.createElement('canvas'), q = Math.min(1, 700 / Math.max(c.width, c.height)); m.width = Math.max(1, c.width * q); m.height = Math.max(1, c.height * q); m.getContext('2d').drawImage(c, 0, 0, m.width, m.height);
-    foto[i] = { src: c, mini: m.toDataURL('image/jpeg', .85), px: .5, py };
+    return { src: c, mini: m.toDataURL('image/jpeg', .85), px: .5, py };
   }
+  const simpan = (i, ...a) => { foto[i] = buatFoto(...a); };
   async function jepret() {
     if ($('foto').dataset.sibuk) { jalan++; return; }
     const no = ++jalan, antre = foto[aktif] ? [aktif] : [...slots().keys()].filter(i => !foto[i]);
@@ -332,7 +365,7 @@
   // Memakai template atau jumlah foto lain tanpa menghilangkan hiasan yang sudah dipasang
   function pakai(t) {
     if (t === tpl) return; const a = JP.tata(tpl), b = JP.tata(t), k = b.w / a.w, lama = st, teksLama = tpl.teks, asalLama = tpl.asal || tpl; tpl = t;
-    st = { ...JP.newState(t), filter: lama.filter, tanggal: lama.tanggal, tanpaKerah: lama.tanpaKerah, items: lama.items.map(i => ({ ...i, x: i.x * k, y: i.y * b.h / a.h, s: i.s * k })), photos: slots().map((_, i) => foto[i]) };
+    st = { ...JP.newState(t), filter: lama.filter, tanggal: lama.tanggal, items: lama.items.map(i => ({ ...i, x: i.x * k, y: i.y * b.h / a.h, s: i.s * k })), photos: slots().map((_, i) => foto[i]) };
     if (lama.teks !== teksLama) st.teks = lama.teks; if ((t.asal || t) === asalLama) st.warna = lama.warna;
     pilihan = null;
   }
@@ -468,8 +501,7 @@
         const h = e.target.value, [r, b, c] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), terang = r * .3 + b * .59 + c * .11 > 150;
         st.warna = [h, terang ? '#2b2530' : '#ffffff', tpl.warna[0][2]]; tekan(g, null); lain.classList.add('aktif'); gambar(true);
       } }));
-      const kerah = el('input', { type: 'checkbox', onchange: e => { st.tanpaKerah = !e.target.checked; gambar(true); } }); kerah.checked = !st.tanpaKerah;
-      g.append(lain); return [g, el('p', { class: 'ket' }, 'Lingkaran pelangi untuk memilih warna sendiri.'), ...(tpl.almet ? [el('div', { class: 'form' }, el('label', { class: 'cek' }, kerah, 'Pakaikan kerah almamater di foto'))] : [])];
+      g.append(lain); return [g, el('p', { class: 'ket' }, 'Lingkaran pelangi untuk memilih warna sendiri.')];
     },
     Stiker() {
       const kabar = el('p', { class: 'ket', role: 'status' }, 'Stiker buatanmu hanya tersimpan di perangkat ini.'), ku = el('div', { class: 'stiker' }), g = el('div', { class: 'stiker' });

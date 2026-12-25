@@ -102,6 +102,7 @@
       muka.animate([{ scale: 1 }, { scale: .9 }, { scale: 1.08 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); hambur(t.hiasan.map(h => h[0]).filter(i => i[0] !== '#' && !/^(intip|kepala|tangan|kaki)-/.test(i)), x, y);
       setTimeout(() => { pergi = false; mati(); pilih(); }, 400);
     });
+    return () => { mati(); gambar(false); };
   }
   // Stiker berhamburan dari titik yang disentuh
   function hambur(id, x, y) {
