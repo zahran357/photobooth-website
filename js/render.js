@@ -241,7 +241,7 @@
     patterns[t.pola](c, L.w, L.h, st.warna, (st.teks || st.tanggal) && (t.teksY || L.teksY), t);
     const deco = bawah => (bawah || !st.tanpaHiasan) && t.hiasan.forEach(([id, x, y, s, r, b]) => { if (!!b === bawah) hias(c, id, x, id.startsWith('intip-') ? y - s * .29 : y, s, r); });
     deco(true); if (t.alas) { c.fillStyle = t.alas; c.fillRect(...t.area); }
-    L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], st.filter)); if (t.kota) JP.gambarKota(c, st.tanpaKerah ? { ...t, tanpaKerah: true } : t, 'depan', L, st.warna); deco(false); caption(c, t, L, st);
+    L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], st.filter)); if (t.kota) JP.gambarKota(c, t, 'depan', L, st.warna); deco(false); caption(c, t, L, st);
   };
   JP.textSize = it => { const c = JP._m || (JP._m = document.createElement('canvas').getContext('2d')); JP.setFont(c, it.font, it.s); return { w: c.measureText(it.teks).width + it.s * .3, h: it.s * 1.3 }; };
   JP.drawItems = (c, items, k) => {
