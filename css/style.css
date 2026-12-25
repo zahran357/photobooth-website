@@ -132,7 +132,7 @@ h1{font:clamp(2.5rem,9.4vw,5.2rem)/.98 "Bagel Fat One";color:var(--utama);max-wi
   .kendali{width:360px;align-content:center;gap:18px}
   #slot button{height:76px;width:74px}
   .laci{width:400px;border-radius:22px;display:flex;flex-direction:column}
-  #isiTab{flex:1;height:auto}.gulir{flex-wrap:wrap}
+  #isiTab{flex:1;height:auto}.gulir,.hurufs{flex-wrap:wrap}
   .hasilAksi{width:340px;margin:auto 0}
 }
 @media(max-height:480px) and (max-width:899px){.fotoIsi,.hiasIsi,.hasilIsi{flex-direction:row}.kendali,.laci,.hasilAksi{width:46%;overflow:auto;align-content:start}#isiTab{height:auto}}

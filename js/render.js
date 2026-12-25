@@ -11,7 +11,53 @@
   // Area tulisan dibiarkan bersih supaya mudah dibaca
   const bebas = (x, y, W, z) => !(z && x > W * .1 && x < W * .9 && y > z - 95 && y < z + 150);
 
+  // Ukuran layout, dengan kotak foto khusus kalau template punya sendiri
+  JP.tata = t => t.slots ? { ...JP.layouts[t.layout], slots: t.slots } : JP.layouts[t.layout];
+
+  // Bentuk kotak foto: roti tawar, renda bergelombang, atau kotak biasa
+  function bentuk(c, t, x, y, w, h) {
+    if (t.bentuk === 'renda') {
+      c.beginPath(); c.rect(x, y, w, h);
+      const n = Math.round(w / 76), m = Math.round(h / 76), a = w / n, b = h / m, lingkar = (p, q, r) => { c.moveTo(p + r, q); c.arc(p, q, r, 0, T); };
+      for (let i = 0; i < n; i++) [y, y + h].forEach(q => lingkar(x + (i + .5) * a, q, a / 2));
+      for (let i = 0; i < m; i++) [x, x + w].forEach(p => lingkar(p, y + (i + .5) * b, b / 2));
+    } else if (t.bentuk === 'roti') {
+      const s = w * .05, k = h * .4, r = k * .5; c.beginPath();
+      c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.bezierCurveTo(x + w + 10, y, x + w + 10, y + k, x + w - s, y + k);
+      c.lineTo(x + w - s, y + h - 50); c.quadraticCurveTo(x + w - s, y + h, x + w - s - 50, y + h); c.lineTo(x + s + 50, y + h); c.quadraticCurveTo(x + s, y + h, x + s, y + h - 50);
+      c.lineTo(x + s, y + k); c.bezierCurveTo(x - 10, y + k, x - 10, y, x + r, y); c.closePath();
+    } else rr(c, x, y, w, h, t.radius);
+  }
+  // Menyebar gambar kecil di latar, tanpa menutupi tulisan
+  const sebar = (c, W, H, z, jarak, f) => { for (let y = jarak / 2, k = 0; y < H + jarak; y += jarak * .8, k++) for (let x = k % 2 ? 0 : jarak / 2, i = 0; x < W + jarak; x += jarak, i++) if (bebas(x, y, W, z)) { c.save(); c.translate(x, y); f(i, k); c.restore(); } };
+  const lingkaran = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, T); c.fill(); };
+
   const patterns = {
+    tapak: (c, W, H, p, z) => { fill(c, W, H, p[0]); c.fillStyle = p[2]; sebar(c, W, H, z, 170, (i, k) => { c.rotate((i + k) % 2 ? .4 : -.4); c.beginPath(); c.ellipse(0, 14, 22, 18, 0, 0, T); c.fill(); [[-26, -8], [-10, -22], [10, -22], [26, -8]].forEach(([a, b]) => lingkaran(c, a, b, 9)); }); },
+    catur: (c, W, H, p, z) => { fill(c, W, H, p[0]); c.fillStyle = p[2]; const s = W / 10; for (let y = 0, k = 0; y < H; y += s, k++) for (let x = k % 2 ? s : 0; x < W; x += s * 2) c.fillRect(x, y, s, s); if (z) { c.fillStyle = p[0]; c.fillRect(0, z - 110, W, H); } },
+    awan: (c, W, H, p, z) => { fill(c, W, H, p[0]); c.fillStyle = p[2]; sebar(c, W, H, z, 250, () => { lingkaran(c, -34, 6, 26); lingkaran(c, 0, -10, 36); lingkaran(c, 36, 8, 24); c.fillRect(-34, 6, 70, 26); }); },
+    hujan: (c, W, H, p, z) => { fill(c, W, H, p[0]); c.fillStyle = p[2]; sebar(c, W, H, z, 120, () => { c.beginPath(); c.moveTo(0, -26); c.quadraticCurveTo(26, 14, 0, 18); c.quadraticCurveTo(-26, 14, 0, -26); c.fill(); }); },
+    ombak: (c, W, H, p, z) => {
+      fill(c, W, H, p[0]); c.strokeStyle = p[2]; c.lineWidth = 6; const r = rng(5);
+      for (let i = 0; i < 46; i++) { const x = r() * W, y = r() * H, q = 10 + r() * 24; if (bebas(x, y, W, z)) { c.beginPath(); c.arc(x, y, q, 0, T); c.stroke(); } }
+      [[.55, 70], [1, 34]].forEach(([a, t]) => { c.globalAlpha = a; c.fillStyle = p[2]; c.beginPath(); c.moveTo(0, H); c.lineTo(0, H - t); for (let x = 0; x < W; x += 100) c.quadraticCurveTo(x + 50, H - t - 52, x + 100, H - t); c.lineTo(W + 100, H); c.fill(); }); c.globalAlpha = 1;
+    },
+    angkasa: (c, W, H, p, z) => { fill(c, W, H, p[0]); const r = rng(11); c.fillStyle = p[2]; for (let i = 0; i < 130; i++) { const x = r() * W, y = r() * H, q = 3 + r() * 7; if (!bebas(x, y, W, z)) continue; if (i % 5) lingkaran(c, x, y, q); else { const s = q * 3; c.beginPath(); c.moveTo(x, y - s); c.quadraticCurveTo(x, y, x + s, y); c.quadraticCurveTo(x, y, x, y + s); c.quadraticCurveTo(x, y, x - s, y); c.quadraticCurveTo(x, y, x, y - s); c.fill(); } } },
+    // Badan hewan di belakang foto, warnanya ikut JP.hewan
+    peluk: (c, W, H, p, z, t) => {
+      patterns.titik(c, W, H, p, z); const [x, y, w, h] = t.slots[0];
+      c.fillStyle = JP.hewan[t.hewan].c; c.strokeStyle = '#4b332e'; c.lineWidth = 17; rr(c, x - 64, y - 150, w + 128, h + 214, 250); c.fill(); c.stroke();
+    },
+    konsol: (c, W, H, p) => {
+      fill(c, W, H, p[0]); const G = '#33293f', kotak = (x, y, w, h, r, k) => { c.fillStyle = k; rr(c, x, y, w, h, r); c.fill(); c.strokeStyle = G; c.lineWidth = 12; c.stroke(); };
+      c.strokeStyle = G; c.lineWidth = 12; rr(c, 30, 30, W - 60, H - 60, 90); c.stroke();
+      kotak(80, 130, W - 160, 990, 60, '#574a68');
+      c.fillStyle = p[2]; lingkaran(c, 112, 610, 12);
+      c.fillStyle = G; rr(c, 170, 1454, 250, 90, 22); c.fill(); rr(c, 250, 1374, 90, 250, 22); c.fill();
+      [[900, 1420], [725, 1545]].forEach(([x, y], i) => { c.fillStyle = i ? '#ffc53d' : p[2]; lingkaran(c, x, y, 72); c.strokeStyle = G; c.lineWidth = 12; c.stroke(); c.fillStyle = G; c.textAlign = 'center'; c.textBaseline = 'middle'; JP.setFont(c, 'gembul', 68); c.fillText(i ? 'B' : 'A', x, y + 4); });
+      [[370, 1735], [560, 1735]].forEach(([x, y]) => { c.fillStyle = G; rr(c, x, y, 150, 38, 19); c.fill(); });
+      for (let i = 0; i < 4; i++) { c.save(); c.translate(820 + i * 42, 1755); c.rotate(.4); rr(c, -9, -60, 18, 120, 9); c.fill(); c.restore(); }
+    },
     polos: (c, W, H, p) => fill(c, W, H, p[0]),
     salju: (c, W, H, p, z) => {
       fill(c, W, H, p[0]); const r = rng(7);
@@ -108,14 +154,16 @@
   };
 
   function slot(c, t, p, s, ph, filter) {
-    const [x, y, w, h] = s, b = t.bingkai;
+    let [x, y, w, h] = s; const b = t.bingkai;
     if (b === 'putih') { c.fillStyle = '#fff'; rr(c, x - 20, y - 20, w + 40, h + 40, t.radius + 20); c.fill(); }
     if (b === 'garis') { c.strokeStyle = p[1]; c.lineWidth = 7; rr(c, x - 12, y - 12, w + 24, h + 24, t.radius ? t.radius + 12 : 0); c.stroke(); }
     if (b === 'jendela') {
       c.fillStyle = p[1]; c.fillRect(x - 10, y - 66, w + 20, h + 76); c.fillStyle = p[2]; c.fillRect(x - 4, y - 60, w + 8, 54);
       ['#ffd84d', '#a5e6f5', '#ff9ec1'].forEach((k, i) => { c.fillStyle = p[1]; c.fillRect(x + w - 44 - i * 46, y - 50, 36, 36); c.fillStyle = k; c.fillRect(x + w - 40 - i * 46, y - 46, 28, 28); });
     }
-    c.save(); rr(c, x, y, w, h, t.radius); c.clip();
+    (t.tepi || []).forEach(([k, l]) => { c.strokeStyle = k; c.lineWidth = l; c.lineJoin = 'round'; bentuk(c, t, x, y, w, h); c.stroke(); });
+    c.save(); bentuk(c, t, x, y, w, h); c.clip();
+    const l = t.bentuk === 'renda' ? 42 : 0; x -= l; y -= l; w += l * 2; h += l * 2;
     c.fillStyle = '#d5d2d6'; c.fillRect(x, y, w, h);
     if (ph) { const q = JP.crop(ph, w, h); c.drawImage(filtered(ph, filter), q.sx, q.sy, q.sw, q.sh, x, y, w, h); }
     c.restore();
@@ -138,9 +186,9 @@
   JP.tanggal = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
   JP.drawBase = (c, t, st, k) => {
-    const L = JP.layouts[t.layout]; c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingQuality = 'high';
-    patterns[t.pola](c, L.w, L.h, st.warna, (st.teks || st.tanggal) && (t.teksY || L.teksY));
-    const deco = bawah => t.hiasan.forEach(([id, x, y, s, r, b]) => { if (!!b === bawah) sticker(c, JP.stickerImg(id), x, y, s, r); });
+    const L = JP.tata(t); c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingQuality = 'high';
+    patterns[t.pola](c, L.w, L.h, st.warna, (st.teks || st.tanggal) && (t.teksY || L.teksY), t);
+    const deco = bawah => t.hiasan.forEach(([id, x, y, s, r, b]) => { if (!!b === bawah) sticker(c, JP.stickerImg(id), x, id.startsWith('intip-') ? y - s * .29 : y, s, r); });
     deco(true); L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], st.filter)); deco(false); caption(c, t, L, st);
   };
   JP.textSize = it => { const c = JP._m || (JP._m = document.createElement('canvas').getContext('2d')); JP.setFont(c, it.font, it.s); return { w: c.measureText(it.teks).width + it.s * .3, h: it.s * 1.3 }; };
@@ -154,7 +202,7 @@
     });
   };
   JP.render = (t, st, k) => {
-    const L = JP.layouts[t.layout], cv = document.createElement('canvas'); cv.width = Math.round(L.w * k); cv.height = Math.round(L.h * k);
+    const L = JP.tata(t), cv = document.createElement('canvas'); cv.width = Math.round(L.w * k); cv.height = Math.round(L.h * k);
     const c = cv.getContext('2d'); JP.drawBase(c, t, st, k); JP.drawItems(c, st.items, k); return cv;
   };
 

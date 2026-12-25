@@ -6,6 +6,9 @@
 // bingkai: gaya tepi foto: '' | 'garis' | 'putih' | 'jendela'
 // hiasan : [nama stiker, x, y, ukuran, putaran, 'bawah' jika di belakang foto]
 // teks   : tulisan bawaan, bisa diganti pengguna. font lihat JP.fonts
+// slots  : (boleh kosong) posisi foto khusus, isinya [x, y, lebar, tinggi]
+// tepi   : (boleh kosong) garis tepi foto, isinya [warna, tebal], digambar berurutan
+// bentuk : (boleh kosong) 'roti' atau 'renda'
 // lebar  : (boleh kosong) lebar maksimal tulisan, 0.5 berarti setengah bingkai
 JP.layouts = {
   strip3: { w: 900, h: 2420, skala: 1.5, teksY: 2210, slots: [[70, 70, 760, 640], [70, 750, 760, 640], [70, 1430, 760, 640]] },
@@ -25,7 +28,45 @@ JP.fonts = {
   mesin: { nama: 'Mesin tik', css: '700 "Courier Prime"' },
 };
 
+// Garis tepi foto bergaya komik, dipakai template lucu
+const TEPI = [['#4b332e', 44], ['#ffffff', 30]];
+
 JP.templates = [
+  // Natal, versi hewan lucu
+  { id: 'geng-kutub', nama: 'Geng Kutub', kategori: 'Natal', layout: 'strip3', pola: 'salju', radius: 50, tepi: TEPI, lebar: .44,
+    warna: [['#8ecbea', '#1f3f66', '#ffffff'], ['#d8475c', '#ffffff', '#ffffff'], ['#2f7d62', '#ffffff', '#ffffff'], ['#33456e', '#ffffff', '#ffffff']],
+    hiasan: [['intip-kutub', 690, 750, 270, 0], ['intip-pinguin', 210, 1430, 260, 0], ['rusa', 135, 2215, 250, 0], ['kutub', 765, 2215, 250, 0]], teks: 'Geng Natal', font: 'gembul', ukuran: 84 },
+  { id: 'peluk-rusa', nama: 'Peluk Rusa', kategori: 'Natal', layout: 'story1', pola: 'peluk', hewan: 'rusa', radius: 80, tepi: TEPI, slots: [[140, 520, 800, 960]],
+    warna: [['#d8475c', '#ffffff', '#f08a94'], ['#2f7d62', '#ffffff', '#5da388'], ['#a9d8ee', '#1f3f66', '#ffffff']],
+    hiasan: [['kepala-rusa', 540, 345, 610, 0], ['tangan-rusa', 120, 980, 210, 14], ['tangan-rusa', 960, 980, 210, 166], ['kaki-rusa', 230, 1530, 230, -10], ['kaki-rusa', 850, 1530, 230, 10], ['bow', 540, 1500, 230, 0]], teks: 'Peluk Natal', font: 'gembul', ukuran: 112, teksY: 1730 },
+  // Lucu
+  { id: 'kucing-kompak', nama: 'Kucing Kompak', kategori: 'Lucu', layout: 'grid', pola: 'tapak', radius: 70, tepi: TEPI, slots: [[90, 230, 680, 640], [830, 230, 680, 640], [90, 1030, 680, 640], [830, 1030, 680, 640]],
+    warna: [['#8fc7ea', '#24405f', '#a9d6f2'], ['#ffd873', '#5a3d14', '#ffe59d'], ['#a8d8b0', '#24503a', '#c0e6c6'], ['#f9b8b0', '#6b2f33', '#fccdc6']],
+    hiasan: [['intip-oren', 430, 225, 330, 0], ['intip-abu', 1170, 225, 330, 0], ['intip-hitam', 430, 1025, 330, 0], ['intip-belang', 1170, 1025, 330, 0]], teks: 'geng meong', font: 'gembul', ukuran: 110, teksY: 1775 },
+  { id: 'kapibara-santai', nama: 'Kapibara Santai', kategori: 'Lucu', layout: 'strip4', pola: 'ombak', radius: 60, tepi: TEPI, lebar: .46,
+    warna: [['#a5dccb', '#23504a', '#e6f8ef'], ['#ffd28a', '#69401a', '#fff0d0'], ['#9fcdf0', '#1f4468', '#e4f3ff']],
+    hiasan: [['intip-kapibara', 220, 665, 270, 0], ['intip-kapibara', 680, 1260, 270, 0], ['intip-kapibara', 220, 1855, 270, 0], ['kapibara', 140, 2580, 250, 0], ['bebek', 775, 2590, 210, 0]], teks: 'santai dulu', font: 'gembul', ukuran: 90 },
+  { id: 'kodok-hujan', nama: 'Kodok Hujan', kategori: 'Lucu', layout: 'strip3', pola: 'hujan', radius: 60, tepi: TEPI, lebar: .44,
+    warna: [['#cfe9f5', '#2f5a34', '#a4d3ea'], ['#d5ecb8', '#2f5a34', '#b7dc92'], ['#ffe9a8', '#5a4a14', '#ffd968']],
+    hiasan: [['intip-kodok', 225, 750, 270, 0], ['intip-kodok', 675, 1430, 270, 0], ['cloud', 760, 90, 250, 6], ['kodok', 140, 2230, 230, 0], ['daunhujan', 770, 2200, 230, 8]], teks: 'krok krok', font: 'gembul', ukuran: 88 },
+  { id: 'peluk-shiba', nama: 'Peluk Shiba', kategori: 'Lucu', layout: 'story1', pola: 'peluk', hewan: 'shiba', radius: 80, tepi: TEPI, slots: [[140, 520, 800, 960]],
+    warna: [['#8fc7ea', '#24405f', '#a9d6f2'], ['#a8d8b0', '#24503a', '#c0e6c6'], ['#ffdf8f', '#5a3d14', '#ffeab5']],
+    hiasan: [['kepala-shiba', 540, 345, 610, 0], ['tangan-shiba', 120, 980, 210, 14], ['tangan-shiba', 960, 980, 210, 166], ['kaki-shiba', 230, 1530, 230, -10], ['kaki-shiba', 850, 1530, 230, 10], ['tulang', 540, 1520, 220, 0]], teks: 'anak baik', font: 'gembul', ukuran: 116, teksY: 1730 },
+  { id: 'roti-sarapan', nama: 'Roti Sarapan', kategori: 'Lucu', layout: 'grid', pola: 'catur', radius: 0, bentuk: 'roti', tepi: [['#4b332e', 74], ['#c98545', 60], ['#ffedc9', 28]], slots: [[110, 110, 650, 700], [840, 110, 650, 700], [110, 910, 650, 700], [840, 910, 650, 700]],
+    warna: [['#fff3d0', '#5a3420', '#ffd873'], ['#eaf5fc', '#24405f', '#a9d6f2'], ['#fdeeea', '#6b2f33', '#f9b8b0'], ['#eef7e6', '#24503a', '#b5dcae']],
+    hiasan: [['telur', 800, 860, 300, -8], ['susu', 190, 1770, 260, -8], ['beruang', 1400, 1770, 270, 0]], teks: 'sarapan yuk', font: 'gembul', ukuran: 116, teksY: 1770, lebar: .56 },
+  { id: 'dino-rawr', nama: 'Dino Rawr', kategori: 'Lucu', layout: 'story3', pola: 'awan', radius: 60, tepi: TEPI, slots: [[90, 270, 900, 620], [90, 1040, 430, 480], [560, 1040, 430, 480]], lebar: .5,
+    warna: [['#ffd873', '#24503a', '#ffe7a6'], ['#a5dff0', '#1f4a5c', '#dcf4fb'], ['#ffb98f', '#5e2c1b', '#ffd3b8']],
+    hiasan: [['intip-dino', 540, 265, 340, 0], ['intip-dino', 305, 1035, 230, 0], ['intip-bebek', 775, 1035, 230, 0], ['dino', 145, 1700, 280, 0], ['telur', 945, 1720, 210, 8]], teks: 'RAWR!', font: 'gembul', ukuran: 150, teksY: 1700 },
+  { id: 'bebek-mandi', nama: 'Bebek Mandi', kategori: 'Lucu', layout: 'strip3', pola: 'ombak', radius: 0, bentuk: 'renda', tepi: [['#4b332e', 36], ['#ffffff', 24]], slots: [[118, 118, 664, 560], [118, 818, 664, 560], [118, 1518, 664, 560]], lebar: .44,
+    warna: [['#8fd0ee', '#1f4468', '#ffffff'], ['#ffc9b0', '#6e3324', '#ffffff'], ['#b5e2c4', '#24503a', '#ffffff']],
+    hiasan: [['intip-bebek', 690, 785, 250, 0], ['intip-bebek', 210, 1485, 250, 0], ['bebek', 145, 2255, 240, -4], ['bebek', 770, 2275, 200, 6]], teks: 'wek wek!', font: 'gembul', ukuran: 92, teksY: 2235 },
+  { id: 'misi-bulan', nama: 'Misi Bulan', kategori: 'Lucu', layout: 'strip4', pola: 'angkasa', radius: 70, tepi: [['#ffffff', 26]], lebar: .46,
+    warna: [['#2c3566', '#ffffff', '#ffe27a'], ['#4a3a7c', '#ffffff', '#ffd0ea'], ['#1f5560', '#ffffff', '#c9f5e4']],
+    hiasan: [['intip-hitam', 210, 1260, 250, 0], ['planet', 780, 640, 250, 0], ['roket', 770, 1830, 260, 0], ['astro', 140, 2570, 260, 0], ['planet', 785, 2570, 200, 0], ['star', 100, 90, 150, -12]], teks: 'misi bulan', font: 'gembul', ukuran: 90 },
+  { id: 'main-game', nama: 'Main Game', kategori: 'Lucu', layout: 'story1', pola: 'konsol', radius: 24, slots: [[150, 200, 780, 780]],
+    warna: [['#8fd6c4', '#33293f', '#ff7d6b'], ['#ffd873', '#33293f', '#6cb7f0'], ['#b9b2f2', '#33293f', '#ff8fb0'], ['#e9e6ee', '#33293f', '#e8506b']],
+    hiasan: [['heart', 185, 1052, 74, 0], ['heart', 270, 1052, 74, 0], ['heart', 355, 1052, 74, 0], ['intip-oren', 800, 985, 230, 0], ['star', 895, 1052, 78, 0]], teks: 'PLAYER 1 & 2', font: 'piksel', ukuran: 100, teksY: 1205 },
   // Natal
   { id: 'malam-salju', nama: 'Malam Salju', kategori: 'Natal', layout: 'strip3', pola: 'salju', radius: 18,
     warna: [['#14513c', '#fff8f5', '#f4b23e'], ['#9e1532', '#fff8f5', '#ffd9d6'], ['#1f3560', '#f1f7ff', '#8cc9e8'], ['#f9dcd8', '#8f0f28', '#ffffff']],
@@ -67,9 +108,9 @@ JP.templates = [
   { id: 'piknik', nama: 'Piknik', kategori: 'Lucu', layout: 'strip3', pola: 'taplak', radius: 44, bingkai: 'putih',
     warna: [['#ffffff', '#c22640', '#f58a9a'], ['#ffffff', '#2c6b46', '#8ccf9f'], ['#fffdf0', '#8a5a00', '#ffd766']],
     hiasan: [['strawberry', 120, 735, 220, -14], ['daisy', 795, 1410, 210, 8], ['cherry', 780, 100, 200, 10], ['daisy', 130, 2290, 170, 0], ['strawberry', 775, 2280, 180, 12]], teks: 'manis banget', font: 'gembul', ukuran: 84, lebar: .58 },
-  { id: 'beruang', nama: 'Beruang', kategori: 'Lucu', layout: 'story1', pola: 'titik', radius: 200,
-    warna: [['#ffe3c2', '#7a4a26', '#ffffff'], ['#ffd3dc', '#8a3350', '#ffffff'], ['#d3ecd8', '#34573f', '#ffffff']],
-    hiasan: [['bearears', 540, 240, 760, 0, 'bawah'], ['heart', 930, 1440, 190, 14], ['bear', 150, 1450, 210, -10]], teks: 'geng gemas', font: 'gembul', ukuran: 116 },
+  { id: 'beruang', nama: 'Peluk Beruang', kategori: 'Lucu', layout: 'story1', pola: 'peluk', hewan: 'beruang', radius: 80, tepi: TEPI, slots: [[140, 520, 800, 960]],
+    warna: [['#a8d8b0', '#24503a', '#c0e6c6'], ['#f9b8b0', '#6b2f33', '#fccdc6'], ['#8fc7ea', '#24405f', '#a9d6f2']],
+    hiasan: [['kepala-beruang', 540, 345, 610, 0], ['tangan-beruang', 120, 980, 210, 14], ['tangan-beruang', 960, 980, 210, 166], ['kaki-beruang', 230, 1530, 230, -10], ['kaki-beruang', 850, 1530, 230, 10], ['heart', 540, 1510, 170, 0]], teks: 'geng gemas', font: 'gembul', ukuran: 116, teksY: 1730 },
   // Ulang tahun
   { id: 'tiup-lilin', nama: 'Tiup Lilin', kategori: 'Ulang tahun', layout: 'strip3', pola: 'konfeti', radius: 30,
     warna: [['#fff3d6', '#6a3bb0', '#ff7e6b'], ['#6a5be0', '#ffffff', '#ffd84d'], ['#c8eef2', '#b3275f', '#ff7e6b']],
