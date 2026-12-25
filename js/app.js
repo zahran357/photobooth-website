@@ -55,8 +55,32 @@
     const isi = k => $('galeri').replaceChildren(...kartu.filter(x => k === 'Semua' || x.t.kategori === k).map(x => x.e));
     kat.forEach((k, i) => $('kategori').append(el('button', { 'aria-pressed': i === 0, onclick: e => { tekan($('kategori'), e.currentTarget); isi(k); } }, k)));
     isi('Semua');
+    mesin(kartu.map(k => ({ t: k.t, c: k.e.querySelector('canvas') })));
     if (dalamApp) $('kategori').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
   }
+  // Mesin di bagian atas: strip keluar dari celah satu per satu, lalu diganti template lain
+  function mesin(semua) {
+    const wadah = $('mesin'), diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const strip = semua.filter(x => x.t.layout.startsWith('strip')), story = semua.filter(x => x.t.layout.startsWith('story'));
+    const kolom = [[strip, 0], [story, 0], [strip, 4], [story, 4]].map(([isi, i]) => {
+      const c = el('canvas'), k = { isi, i, c, e: el('button', { class: isi === story ? 'cetak lebar' : 'cetak', tabindex: -1, onclick: () => pilih(k.isi[k.i].t) }, c) }; return k;
+    });
+    const muat = k => { const s = k.isi[k.i].c; k.c.width = s.width; k.c.height = s.height; k.c.getContext('2d').drawImage(s, 0, 0); };
+    // Kertas keluar tersendat-sendat seperti printer
+    const cetak = (k, tunda = 0) => k.c.animate([{ transform: 'translateY(-101%)' }, { transform: 'none' }], { duration: 1900, delay: tunda, easing: 'steps(16)', fill: 'backwards' });
+    wadah.append(el('div', { class: 'celah' }), el('div', { class: 'kertasKeluar' }, ...kolom.map(k => k.e)));
+    kolom.forEach((k, n) => { muat(k); if (!diam) cetak(k, 150 + n * 420); });
+    if (diam) return;
+    let giliran = 0; const URUTAN = [2, 0, 3, 1];
+    const jam = setInterval(async () => {
+      if (layar !== 'beranda' || document.hidden || scrollY > innerHeight) return;
+      if (giliran >= 20) return clearInterval(jam);
+      const k = kolom[URUTAN[giliran++ % 4]];
+      await k.c.animate([{ transform: 'none' }, { transform: 'translateY(130%)' }], { duration: 420, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' }).finished;
+      k.c.getAnimations().forEach(a => a.cancel()); k.i = (k.i + 1) % k.isi.length; muat(k); cetak(k);
+    }, 3400);
+  }
+  $('acak').addEventListener('click', () => { const l = JP.templates.filter(t => t !== tpl); pilih(l[Math.floor(Math.random() * l.length)]); });
   function pilih(t) {
     if (tpl !== t) { tpl = t; st = JP.newState(t); }
     maju('foto');
