@@ -1,2 +1,21 @@
-# photobooth-website
-Website photobooth untuk teman-temanku
+# Jepretin
+
+Website photobooth gratis. Pilih template, ambil atau upload foto, hias, lalu download PNG.
+Tanpa login dan tanpa database. Semua foto diproses di perangkat pengguna.
+
+## Yang sering diubah
+
+| Mau apa | Buka file |
+| --- | --- |
+| Ganti nama atau tema website | `js/config.js` (nama untuk pratinjau link ada di `index.html`) |
+| Tambah tema warna website | `js/themes.js` |
+| Tambah atau ubah template | `js/templates.js` |
+| Tambah stiker | `js/stickers.js` |
+| Tambah pola latar atau filter | `js/render.js` |
+
+## Mencoba di komputer
+
+Jalankan `python3 -m http.server` di folder ini, lalu buka `http://localhost:8000`.
+Kamera hanya jalan di `localhost` atau alamat `https`.
+
+Font memakai lisensi SIL OFL, lihat `fonts/LICENSE-OFL.txt`. Semua stiker digambar khusus untuk proyek ini.
