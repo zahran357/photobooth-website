@@ -6,7 +6,7 @@
 // bingkai: gaya tepi foto: '' | 'garis' | 'putih' | 'jendela'
 // hiasan : [nama stiker, x, y, ukuran, putaran, 'bawah' jika di belakang foto]
 // teks   : tulisan bawaan, bisa diganti pengguna. font lihat JP.fonts
-// grup   : (boleh kosong) 'kampus', 'pahlawan', atau 'mainan', menentukan bagian di halaman depan. Tanpa ini masuk Keliling dunia
+// grup   : (boleh kosong) 'genz' atau 'kampus', menentukan bagian di halaman depan. Tanpa ini masuk Keliling dunia
 // sela   : (boleh kosong) jarak antar foto saat template 1 foto dibagi menjadi beberapa foto
 // slots  : (boleh kosong) posisi foto khusus, isinya [x, y, lebar, tinggi]
 // tepi   : (boleh kosong) garis tepi foto, isinya [warna, tebal], digambar berurutan
@@ -38,6 +38,37 @@ JP.fonts = {
 };
 
 JP.templates = [
+  // Gen Z. Pemandangannya ada di js/genz.js, stikernya di js/stikergenz.js. filter: filter bawaan, tinta: warna tanggal tanpa garis tepi
+  { id: 'koran', cap: 'lagi viral', nama: 'Koran Viral', grup: 'genz', layout: 'polaroid', pola: 'kota', kota: 'koran', sela: 18, radius: 0, slots: [[90, 650, 830, 730]], filter: 'hitamputih', tinta: '#1d1722',
+    warna: [['#f1e7d0', '#1d1722', '#c8202f'], ['#ffd9cf', '#1d1722', '#1f3fa8'], ['#dfe9f2', '#1d1722', '#e0187a']],
+    hiasan: [['kata-slay', 165, 1310, 220, -10]], teks: 'BIKIN HEBOH SATU GENG!', font: 'koran', gaya: 'polos', ukuran: 128, lebar: .87, teksY: 480, tanggalY: 331 },
+  { id: 'digicam', cap: 'vibes Y2K', nama: 'Digicam 2000-an', grup: 'genz', layout: 'polaroid', pola: 'kota', kota: 'digicam', sela: 16, radius: 6, slots: [[170, 390, 860, 760]], filter: 'digicam', tinta: '#ffae3d',
+    warna: [['#8fd8ff', '#ffffff', '#ff7dbd'], ['#d8c4ff', '#ffffff', '#7f8cff'], ['#c8ff8a', '#ffffff', '#38c8b8']],
+    hiasan: [['krom', 170, 250, 230, 0], ['krom', 1290, 1330, 200, 10], ['hplipat', 170, 1500, 300, -10], ['cd', 1230, 1540, 290, 0]], teks: 'era 2000-an', font: 'piksel', gaya: 'krom', ukuran: 190, lebar: .56, teksY: 1480, tanggalY: 1108 },
+  { id: 'konser', cap: 'abis war tiket', nama: 'Tiket Konser', grup: 'genz', layout: 'strip3', pola: 'kota', kota: 'konser', radius: 6, slots: [[140, 490, 620, 460], [140, 1020, 620, 460], [140, 1550, 620, 460]], tinta: '#1d1722',
+    warna: [['#2a1466', '#1d1722', '#ff2f8a'], ['#0b2f66', '#1d1722', '#1fa8ff'], ['#4a1030', '#1d1722', '#ff6a2f']],
+    hiasan: [['lightstick', 790, 985, 230, 0], ['kata-bestie', 120, 1515, 200, -6]], teks: 'BESTIE TOUR', font: 'poster', gaya: 'panggung', ukuran: 190, lebar: .74, teksY: 270, tanggalY: 2210 },
+  { id: 'photocard', cap: 'buat K-popers', nama: 'Photocard', grup: 'genz', layout: 'polaroid', pola: 'kota', kota: 'photocard', sela: 18, radius: 18, slots: [[380, 270, 640, 860]], tinta: '#1d1722',
+    warna: [['#ffc4de', '#1d1722', '#ff5fae'], ['#c9d8ff', '#1d1722', '#5f6bff'], ['#d4ffc0', '#1d1722', '#22a78f']],
+    hiasan: [['pita', 330, 230, 330, -14], ['lightstick', 1190, 900, 380, 0], ['gummy', 210, 1130, 290, -8], ['headphone', 1200, 330, 260, 12]], teks: 'bias aku!', font: 'pantai', gaya: 'holo', ukuran: 190, lebar: .7, teksY: 1440, tanggalY: 1610 },
+  { id: 'playlist', cap: 'lagi diputar', nama: 'Playlist Kita', grup: 'genz', layout: 'story1', pola: 'kota', kota: 'playlist', sela: 20, radius: 26, slots: [[120, 230, 840, 840]], tinta: '#ffffff',
+    warna: [['#5b2bd6', '#ffffff', '#ff4f9a'], ['#0f5f8a', '#ffffff', '#25c8a8'], ['#c8331f', '#ffffff', '#ff9a3d']],
+    hiasan: [['headphone', 930, 250, 250, 14], ['kaset', 150, 1040, 210, -12]], teks: 'Lagu Wajib Kita', font: 'bersih', gaya: 'polos', ukuran: 82, lebar: .58, teksY: 1172, tanggalY: 1250 },
+  { id: 'struk', cap: 'anak nongkrong', nama: 'Struk Nongkrong', grup: 'genz', layout: 'strip4', pola: 'kota', kota: 'struk', radius: 0, slots: [[135, 400, 630, 400], [135, 890, 630, 400], [135, 1380, 630, 400], [135, 1870, 630, 400]], tinta: '#1d1722',
+    warna: [['#fff4e4', '#e0187a', '#ff7dbd'], ['#fdfbe8', '#2a5fd0', '#8fc4ff'], ['#f4ffe0', '#1f7a4f', '#a8e05f']],
+    hiasan: [['kopisusu', 800, 690, 200, 8], ['boba', 92, 1220, 190, -8], ['kata-nodebat', 790, 1680, 190, 6]], teks: 'KOPI TEMAN LAMA', font: 'mesin', gaya: 'polos', ukuran: 84, lebar: .7, teksY: 176, tanggalY: 226 },
+  { id: 'chat', cap: 'isi grup kita', nama: 'Chat Bestie', grup: 'genz', layout: 'story3', pola: 'kota', kota: 'chat', radius: 18, slots: [[250, 480, 760, 500], [250, 1000, 370, 420], [640, 1000, 370, 420]], tinta: '#1d1722',
+    warna: [['#ffe0ec', '#ffffff', '#ff4f9a'], ['#dfe6ff', '#ffffff', '#5f6bff'], ['#e4ffd0', '#ffffff', '#1f9a78']],
+    hiasan: [['kata-wkwk', 900, 1610, 260, 6], ['kata-spill', 150, 560, 210, -4]], teks: 'Geng Tanpa Rencana', font: 'bersih', gaya: 'chat', ukuran: 50, lebar: .62, teksY: 118, tanggalY: 270 },
+  { id: 'gacha', cap: 'tarik lagi', nama: 'Gacha Bestie', grup: 'genz', layout: 'grid', pola: 'kota', kota: 'gacha', radius: 40, slots: [[150, 390, 620, 550], [830, 390, 620, 550], [150, 1050, 620, 550], [830, 1050, 620, 550]],
+    warna: [['#5fe0ff', '#ffffff', '#ff5fae'], ['#ffd43d', '#ffffff', '#6a5bff'], ['#ff8fc6', '#ffffff', '#22b89f']],
+    hiasan: [['kapsul', 170, 200, 250, -14], ['kapsul', 1430, 200, 250, 14]], teks: 'GACHA BESTIE', font: 'gembul', gaya: 'permen', ukuran: 190, lebar: .66, teksY: 170, tanggalY: 1893 },
+  { id: 'komputer', cap: 'jadul keren', nama: 'Komputer Jadul', grup: 'genz', layout: 'story3', pola: 'kota', kota: 'komputer', radius: 0, slots: [[90, 400, 900, 560], [90, 1090, 430, 400], [560, 1090, 430, 400]],
+    warna: [['#4fb0f0', '#ffffff', '#2f4fd8'], ['#ff9cc8', '#ffffff', '#d8308a'], ['#9a8bff', '#ffffff', '#1f9a8a']],
+    hiasan: [['krom', 990, 880, 180, 0], ['bungasenyum', 100, 925, 165, -8]], teks: 'terlalu kece', font: 'piksel', gaya: 'piksel', ukuran: 170, lebar: .8, teksY: 180, tanggalY: 280 },
+  { id: 'scrapbook', cap: 'photo dump', nama: 'Buku Tempel', grup: 'genz', layout: 'story1', pola: 'kota', kota: 'scrapbook', sela: 66, radius: 0, slots: [[190, 420, 700, 830]], tinta: '#1d1722',
+    warna: [['#fff8e8', '#1d1722', '#ff8fc6'], ['#eaf2ff', '#1d1722', '#8f7bff'], ['#f0ffe0', '#1d1722', '#ff8a5c']],
+    hiasan: [['bungasenyum', 140, 1240, 260, -10], ['digicam', 930, 1230, 290, 10], ['pita', 170, 400, 220, -16]], teks: 'KENANGAN', font: 'koran', gaya: 'tempel', ukuran: 150, lebar: .95, teksY: 1520, tanggalY: 1680 },
   // Keliling dunia. Pemandangannya ada di js/kota.js, gaya judul lihat JP.gayaTeks. warna: [langit, tulisan, cahaya]
   { id: 'new-york', nama: 'New York', layout: 'strip3', pola: 'kota', kota: 'newyork', radius: 10, slots: [[110, 340, 680, 510], [110, 960, 680, 510], [110, 1570, 680, 510]],
     warna: [['#1b1450', '#ffc62e', '#e0457f'], ['#0c2450', '#8fe9ff', '#2f86c9'], ['#4a1a5e', '#ffe08a', '#ff8a4f']],

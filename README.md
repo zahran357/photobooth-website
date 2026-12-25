@@ -22,6 +22,9 @@ Tanpa login dan tanpa database. Semua foto diproses di perangkat pengguna.
 | Gerak latar, kembang api, dan tali lampu | `js/suasana.js` |
 | Fitur "Lihat wajahmu di semua template" | `js/wajah.js` |
 | Gambar yang muncul saat link dibagikan | `img/pratinjau.jpg` |
+| Bingkai dan gaya judul template Gen Z | `js/genz.js` |
+| Stiker Gen Z dan stiker kata-kata | `js/stikergenz.js` |
+| Latar bagian Gen Z, pilihan mood warna, dan ide caption | `js/pesta.js` |
 | Pemandangan template kampus | `js/kampus.js` |
 | Mahasiswa, lambang, dan ikon kampus | `js/stikerkampus.js` |
 | Stiker mainan dan luar angkasa | `js/stikermainan.js` |

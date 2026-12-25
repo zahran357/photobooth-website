@@ -74,20 +74,24 @@
     const kartu = JP.templates.map((t, n) => {
       const L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % contoh.length] }));
       const c = JP.render(t, s, 680 / L.h);
-      const e = el('button', { class: 'kartu gantung', style: `--r:${L.w / L.h}` }, el('span', { class: 'muka' }, c), el('strong', {}, t.nama));
+      const e = el('button', { class: 'kartu ' + (t.grup === 'genz' ? 'tempel' : 'gantung'), style: `--r:${L.w / L.h}` }, el('span', { class: 'muka' }, c), ...(t.cap ? [el('em', { class: 'cap' }, t.cap)] : []), el('strong', {}, t.nama));
       const segarkan = hidup.kartu(e, c, t, s, L, () => pilih(t));
       return { t, e, c, s, segarkan };
     });
     // Salinan kecil untuk undian, supaya tidak ikut berubah saat kartu disentuh kursor
     kartuSemua = kartu.map(k => ({ t: k.t, c: hidup.salin(k.c, 520) }));
-    const bagian = ([judul, latar, grup]) => {
-      const b = el('section', { class: 'babak b-' + latar }, JP.suasana(latar), ...(grup ? [el('i', { class: 'rol' })] : []), el('h2', {}, judul),
-        ...(grup ? [el('p', {}, 'Kampusmu belum ada? Pakai Kartu Mahasiswa, lalu ganti tulisannya saat menghias. Bingkai dan lambangnya buatan Jepretin, bukan milik resmi kampus.')] : [$('bebasJumlah'), pasang]), ...kartu.filter(k => k.t.grup === grup).map(k => k.e)); return b;
+    const bagian = ([judul, latar, grup, catatan], n) => {
+      const b = el('section', { class: 'babak b-' + latar, id: 'b-' + latar }, latar === 'genz' ? JP.pesta() : JP.suasana(latar), ...(n ? [el('i', { class: 'rol' })] : []), latar === 'genz' ? JP.judulTempel(judul) : el('h2', {}, judul),
+        ...(n ? [el('p', {}, catatan)] : [$('bebasJumlah'), pasang]), ...kartu.filter(k => k.t.grup === grup).map(k => k.e)); return b;
     };
     // Kartu pertama: pengunjung memasang wajahnya, lalu semua template ikut berganti
-    const pasang = el('button', { class: 'pasang gantung', onclick: bukaWajah }, el('span', { class: 'bingkaiKosong' }, ikonKamera()), el('strong', {}, 'Pasang wajahmu'), el('small', {}, 'Foto sekali, langsung tampil di semua template'));
-    const babak = [['Keliling dunia', 'dunia'], ['Anak kampus', 'kampus', 'kampus']].map(bagian);
-    $('galeri').replaceChildren(...babak); babak.forEach(JP.gantung);
+    const pasang = el('button', { class: 'pasang tempel', onclick: bukaWajah }, el('span', { class: 'bingkaiKosong' }, ikonKamera()), el('strong', {}, 'Pasang wajahmu'), el('small', {}, 'Foto sekali, langsung tampil di semua template'));
+    const babak = [
+      ['Gen Z banget', 'genz', 'genz'],
+      ['Keliling dunia', 'dunia', undefined, 'Paspor gak perlu, tinggal pose. Langitnya berubah kalau kamu gulir terus.'],
+      ['Anak kampus', 'kampus', 'kampus', 'Kampusmu belum ada? Pakai Kartu Mahasiswa, lalu ganti tulisannya saat menghias. Bingkai dan lambangnya buatan Jepretin, bukan milik resmi kampus.'],
+    ].map(bagian);
+    $('galeri').replaceChildren(...babak, dok(babak)); babak.slice(1).forEach(JP.gantung);
     // Tiga foto pengunjung dipasang bergantian, kartunya berbalik satu per satu
     pasangWajah = async daftar => {
       const f = daftar || contoh, kotak = pasang.firstChild; kotak.replaceChildren(daftar ? el('img', { src: daftar[0].mini, alt: '' }) : ikonKamera()); pasang.children[1].textContent = daftar ? 'Ganti wajahnya' : 'Pasang wajahmu'; pasang.children[2].textContent = daftar ? 'Pilih satu template untuk mulai menghias' : 'Foto sekali, langsung tampil di semua template';
@@ -98,6 +102,14 @@
         setTimeout(() => { k.segarkan(); kartuSemua[n].c = hidup.salin(k.c, 520); }, 90);
       }
     };
+  }
+  // Menu kecil yang menempel di bawah layar selama daftar template digulir
+  function dok(babak) {
+    const nama = ['Gen Z', 'Dunia', 'Kampus'], tombol = babak.map((b, i) => el('button', { onclick: () => b.scrollIntoView({ behavior: hidup.diam() ? 'auto' : 'smooth' }) }, nama[i]));
+    const nav = el('nav', { id: 'dok', 'aria-label': 'Kategori template' }, ...tombol, el('button', { class: 'gacha', onclick: () => $('acak').click() }, 'Gacha')), tengah = new Set();
+    // Menunya baru muncul setelah salah satu bagian sampai di tengah layar
+    const lihat = new IntersectionObserver(l => { l.forEach(x => { tengah[x.isIntersecting ? 'add' : 'delete'](x.target); if (x.isIntersecting) tombol.forEach((t, i) => t.setAttribute('aria-current', babak[i] === x.target)); }); nav.toggleAttribute('data-ada', tengah.size > 0); }, { rootMargin: '-50% 0px -49% 0px' }); babak.forEach(b => lihat.observe(b));
+    return nav;
   }
   // ---------- Wajah pengunjung di semua template ----------
   let wajah = null, pasangWajah = () => {};
@@ -115,6 +127,9 @@
     try { if (navigator.share) await navigator.share({ title: JP.config.nama, text: 'Cobain photobooth ini, gratis dan langsung dari browser!', url: link }); else { await navigator.clipboard.writeText(link); bilang('Link disalin!'); } } catch (e) { if (e.name !== 'AbortError') bilang(link.replace(/^https?:\/\//, '')); }
   }));
   function beranda() {
+    new IntersectionObserver(l => $('tiker').classList.toggle('diam', !l[l.length - 1].isIntersecting)).observe($('tiker'));
+    JP.mood($('mood'));
+    const n = JP.templates.length; $('tiker').firstElementChild.innerHTML = [...Array(4)].map(() => [`${n} template`, 'gratis selamanya', 'tanpa login', 'fotomu gak ke mana-mana', 'jumlah foto bebas', 'bikin stiker sendiri'].map((t, i) => `<b>${t}</b><img src="${JP.stickerURL(['krom', 'boba', 'gummy', 'cd', 'bungasenyum', 'digicam'][i])}" alt="">`).join('')).join('');
     galeri();
     hidup.teman(document.querySelector('.kepala'));
     if (dalamApp) $('bebasJumlah').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
@@ -530,8 +545,9 @@
         el('label', {}, 'Teks tambahan'), el('div', { class: 'gabung' }, isi, el('button', { class: 'kedua', onclick: pasang }, 'Tambah')), huruf, warna)];
     },
   };
+  const GAMBAR_TAB = { Template: 'M4 4h7v16H4zM14 4h6v7h-6zM14 14h6v6h-6z', Filter: 'M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z', Bingkai: 'M3 3h18v18H3zM8 8h8v8H8z', Stiker: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 10v.1M15 10v.1M8 14q4 4 8 0', Teks: 'M5 7V4h14v3M12 4v16M9 20h6' };
   function isiTab() {
-    $('tab').replaceChildren(...Object.keys(TAB).map(n => el('button', { role: 'tab', 'aria-selected': n === tab, onclick: () => { tab = n; isiTab(); } }, n)));
+    $('tab').replaceChildren(...Object.keys(TAB).map(n => el('button', { role: 'tab', 'aria-selected': n === tab, onclick: () => { tab = n; isiTab(); } }, ikon(GAMBAR_TAB[n]), el('span', {}, n))));
     $('isiTab').replaceChildren(...TAB[tab]()); $('isiTab').scrollTop = 0;
   }
   $('selesai').addEventListener('click', () => maju('hasil'));
@@ -549,9 +565,13 @@
     const d = new Date(), z = n => String(n).padStart(2, '0'), nama = `${JP.config.nama.toLowerCase().replace(/\W+/g, '-')}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`;
     berkas = new File([blob], nama, { type: 'image/png' });
     $('gambar').src = url; $('unduh').href = url; $('unduh').download = nama; $('kabar').textContent = ''; $('ukuran').textContent = ukuran;
-    await $('gambar').decode().catch(() => {}); if (no === buat && layar === 'hasil') cetakHasil();
+    await $('gambar').decode().catch(() => {}); if (no === buat && layar === 'hasil') { cetakHasil(); if (!hidup.diam()) setTimeout(() => { if (layar === 'hasil') hidup.hambur([...tpl.hiasan.map(h => h[0]).filter(i => i[0] !== '#' && JP.stickers[i]), 'kata-slay', 'krom'], innerWidth / 2, innerHeight * .4); }, 1500); }
     $('bagikan').hidden = !(navigator.canShare && navigator.canShare({ files: [berkas] }));
   }
+  // Ide caption, bisa diganti dan disalin
+  const captionBaru = JP.caption(), isiCaption = () => { $('isiCaption').textContent = captionBaru(); }; isiCaption();
+  $('gantiCaption').addEventListener('click', isiCaption);
+  $('salinCaption').addEventListener('click', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText($('isiCaption').textContent); b.textContent = 'Tersalin!'; } catch (_) { getSelection().selectAllChildren($('isiCaption')); b.textContent = 'Tekan lama'; } setTimeout(() => { b.textContent = 'Salin'; }, 1800); });
   // Hasil keluar dari celah seperti kertas foto
   function cetakHasil() {
     if (hidup.diam()) return; const g = $('gambar'), c = $('celahHasil'), a = g.getBoundingClientRect(), b = g.parentNode.getBoundingClientRect();

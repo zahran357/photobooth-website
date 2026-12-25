@@ -64,7 +64,7 @@
     if (!o.butir.length) c.clearRect(0, 0, o.vw, o.vh);
   }
   // Mengetuk langit menyalakan kembang api atau menabur kertas warna
-  addEventListener('click', e => { const b = e.target.closest && e.target.closest('.babak'); if (!b || diam() || e.target.closest('button,a')) return; const o = semua.find(q => b.contains(q.w)), r = o.cat.getBoundingClientRect(); (o.malam ? ledak : tabur)(o, e.clientX - r.left, e.clientY - r.top); });
+  addEventListener('click', e => { const b = e.target.closest && e.target.closest('.babak'); if (!b || diam() || e.target.closest('button,a')) return; const o = semua.find(q => b.contains(q.w)); if (!o) return; const r = o.cat.getBoundingClientRect(); (o.malam ? ledak : tabur)(o, e.clientX - r.left, e.clientY - r.top); });
 
   // ---------- Gerak mengikuti gulir dan kursor ----------
   let jalan = 0, lalu = 0, tetikus = 0, gulir = scrollY, ayun = 0, laju = 0, ayunTerakhir = 0; const lembut = v => v * v * (3 - 2 * v);
