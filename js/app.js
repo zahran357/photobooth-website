@@ -80,7 +80,7 @@
     });
     // Salinan kecil untuk undian, supaya tidak ikut berubah saat kartu disentuh kursor
     kartuSemua = kartu.map(k => ({ t: k.t, c: hidup.salin(k.c, 520) }));
-    const bagian = ([judul, latar, grup]) => el('section', { class: 'babak b-' + latar }, JP.suasana(latar), ...(grup ? [] : [$('bebasJumlah')]), el('h2', {}, judul), ...(latar === 'kampus' ? [el('p', {}, 'Kampusmu belum ada? Pakai Kartu Mahasiswa, lalu ganti tulisannya saat menghias. Bingkai ini buatan Jepretin, bukan bingkai resmi kampus.')] : []), ...kartu.filter(k => k.t.grup === grup).map(k => k.e));
+    const bagian = ([judul, latar, grup]) => el('section', { class: 'babak b-' + latar }, JP.suasana(latar), ...(grup ? [] : [$('bebasJumlah')]), el('h2', {}, judul), ...(latar === 'kampus' ? [el('p', {}, 'Kampusmu belum ada? Pakai Kartu Mahasiswa, lalu ganti tulisannya saat menghias. Bingkai dan lambangnya buatan Jepretin, bukan milik resmi kampus.')] : []), ...kartu.filter(k => k.t.grup === grup).map(k => k.e));
     $('galeri').replaceChildren(...[['Keliling dunia', 'dunia'], ['Anak kampus', 'kampus', 'kampus'], ['Film pahlawan super', 'pahlawan', 'pahlawan'], ['Film dunia mainan', 'mainan', 'mainan']].map(bagian));
   }
   function beranda() {
@@ -332,7 +332,7 @@
   // Memakai template atau jumlah foto lain tanpa menghilangkan hiasan yang sudah dipasang
   function pakai(t) {
     if (t === tpl) return; const a = JP.tata(tpl), b = JP.tata(t), k = b.w / a.w, lama = st, teksLama = tpl.teks, asalLama = tpl.asal || tpl; tpl = t;
-    st = { ...JP.newState(t), filter: lama.filter, tanggal: lama.tanggal, items: lama.items.map(i => ({ ...i, x: i.x * k, y: i.y * b.h / a.h, s: i.s * k })), photos: slots().map((_, i) => foto[i]) };
+    st = { ...JP.newState(t), filter: lama.filter, tanggal: lama.tanggal, tanpaKerah: lama.tanpaKerah, items: lama.items.map(i => ({ ...i, x: i.x * k, y: i.y * b.h / a.h, s: i.s * k })), photos: slots().map((_, i) => foto[i]) };
     if (lama.teks !== teksLama) st.teks = lama.teks; if ((t.asal || t) === asalLama) st.warna = lama.warna;
     pilihan = null;
   }
@@ -468,7 +468,8 @@
         const h = e.target.value, [r, b, c] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), terang = r * .3 + b * .59 + c * .11 > 150;
         st.warna = [h, terang ? '#2b2530' : '#ffffff', tpl.warna[0][2]]; tekan(g, null); lain.classList.add('aktif'); gambar(true);
       } }));
-      g.append(lain); return [g, el('p', { class: 'ket' }, 'Lingkaran pelangi untuk memilih warna sendiri.')];
+      const kerah = el('input', { type: 'checkbox', onchange: e => { st.tanpaKerah = !e.target.checked; gambar(true); } }); kerah.checked = !st.tanpaKerah;
+      g.append(lain); return [g, el('p', { class: 'ket' }, 'Lingkaran pelangi untuk memilih warna sendiri.'), ...(tpl.almet ? [el('div', { class: 'form' }, el('label', { class: 'cek' }, kerah, 'Pakaikan kerah almamater di foto'))] : [])];
     },
     Stiker() {
       const kabar = el('p', { class: 'ket', role: 'status' }, 'Stiker buatanmu hanya tersimpan di perangkat ini.'), ku = el('div', { class: 'stiker' }), g = el('div', { class: 'stiker' });

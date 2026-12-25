@@ -7,10 +7,14 @@
   const semak = (W, y, s, k) => { const r = rng(s); for (let x = -20; x < W + 40; x += 46) titik(x, y + r() * 16, 34 + r() * 24, r() > .5 ? k : campur(k, '#ffffff', .14)); };
   const papan = (t, x, y, s, k, tinta = '#ffffff', r = 0) => grup(x, y, 1, () => { const c = X(); JP.setFont(c, 'jalanan', s); const w = c.measureText(t).width + s * 1.5; kotak(-w / 2, -s * .95 + 7, w, s * 1.9, 'rgba(20,14,30,.35)', s * .4); kotak(-w / 2, -s * .95, w, s * 1.9, k, s * .4); tepi(-w / 2 + s * .18, -s * .95 + s * .18, w - s * .36, s * 1.9 - s * .36, s * .28, tinta, s * .09); teks(t, 0, s * .06, s, 'jalanan', tinta); }, r);
   const bunga = (x, y, r, k, t = '#ffd24a') => { for (let i = 0; i < 6; i++) { const u = i * T / 6 + x; titik(x + Math.cos(u) * r * .62, y + Math.sin(u) * r * .62, r * .48, k); } titik(x, y, r * .36, t); };
-  const bambu = (x0, y0, x1, y1, l, k = '#d6b45c') => { garis(`M${x0} ${y0}L${x1} ${y1}`, '#6b4a1e', l + 9); garis(`M${x0} ${y0}L${x1} ${y1}`, k, l); garis(`M${x0 - l * .2} ${y0 - l * .2}L${x1 - l * .2} ${y1 - l * .2}`, campur(k, '#ffffff', .45), l * .22); const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(d / 130)), a = Math.atan2(y1 - y0, x1 - x0); for (let i = 1; i < n; i++) grup(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, 1, () => { kotak(-5, -l / 2 - 4, 10, l + 8, '#8a6428', 4); }, a); };
   // Atap limasan dengan sirap. x tengah, y puncak
   const atap = (x, y, lAtas, lBawah, h, k) => { const c = X(), d = `M${x - lAtas / 2} ${y}H${x + lAtas / 2}Q${x + lAtas / 2 + (lBawah - lAtas) * .16} ${y + h * .62} ${x + lBawah / 2} ${y + h}H${x - lBawah / 2}Q${x - lAtas / 2 - (lBawah - lAtas) * .16} ${y + h * .62} ${x - lAtas / 2} ${y}z`; isi(d, k); c.save(); c.clip(new Path2D(d)); c.globalAlpha = .28; for (let j = 0, b = y + 14; b < y + h; b += 20, j++) for (let a = x - lBawah / 2 - (j % 2 ? 17 : 0); a < x + lBawah / 2; a += 34) garis(`M${a} ${b}q17 14 34 0`, campur(k, '#120810', .7), 4); c.restore(); kotak(x - lBawah / 2 - 8, y + h - 7, lBawah + 16, 17, campur(k, '#120810', .45), 7); kotak(x - lAtas / 2 - 12, y - 9, lAtas + 24, 15, campur(k, '#ffffff', .25), 7); };
-  const bingkai = (t, luar, tengah, dalam = '#ffffff', r = 8) => t.slots.forEach(([x, y, w, h]) => { tepi(x - 8, y - 8, w + 16, h + 16, r + 6, luar, 44); tepi(x - 8, y - 8, w + 16, h + 16, r + 6, tengah, 30); tepi(x, y, w, h, r, dalam, 9); });
+// Bingkai dari kain almamater: jahitan putih, kancing emas, dan kerah jaket di bawah foto. k = [kain, lipatan, jahitan]
+  const bingkai = (t, k, kerah = true) => { const c = X(), rapat = t.slots.length > 1 ? .8 : 1; t.slots.forEach(([x, y, w, h]) => {
+    const l = 58 * rapat, o = l / 2 - 5; if (kerah && !t.tanpaKerah) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); const v = Math.min(h * (w > h * 1.6 ? .23 : .3), w * .34), b = y + h;
+      [[x, 1], [x + w, -1]].forEach(([q, s]) => grup(q, b, [s, 1], () => { const L = `M-10 10V${-v * .5}Q${w * .1} ${-v * .84} ${w * .26} ${-v}L${w * .5} 10z`, K = `M${w * .26} ${-v}L${w * .12} ${-v * .8}L${w * .15} ${-v * .44}L${w * .235} ${-v * .42}L${w * .185} ${-v * .24}L${w * .5} 10z`; c.save(); c.translate(0, 8); isi(L, 'rgba(20,10,30,.3)'); c.restore(); isi(L, k[0]); garis(L, '#2a2030', 7); isi(K, k[1]); garis(K, '#2a2030', 7); c.setLineDash([12, 9]); garis(`M${w * .035} 0V${-v * .4}Q${w * .12} ${-v * .68} ${w * .2} ${-v * .8}`, k[2], 4); c.setLineDash([]); })); c.restore(); }
+    tepi(x - o, y - o, w + o * 2, h + o * 2, 16, '#2a2030', l + 12); tepi(x - o, y - o, w + o * 2, h + o * 2, 16, k[0], l); c.save(); c.setLineDash([22, 13]); tepi(x - o, y - o, w + o * 2, h + o * 2, 14, k[2], 6); c.restore(); tepi(x, y, w, h, 4, k[1], 10);
+    [[x - o, y - o], [x + w + o, y - o], [x - o, y + h + o], [x + w + o, y + h + o]].forEach(([a, b]) => { titik(a, b, l * .36, '#2a2030'); titik(a, b, l * .27, '#ffd24a'); [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach(([p, q]) => titik(a + p * l * .08, b + q * l * .08, l * .035, '#8a5a10')); }); }); };
 
   Object.assign(JP.kota, {
     // Danau, hutan, dan rektorat beratap susun
@@ -23,7 +27,7 @@
         kotak(0, 1392, W, 66, '#6b7180'); for (let x = 20; x < W; x += 120) kotak(x, 1422, 62, 7, '#ffe27a', 3); kotak(0, 1452, W, 14, '#d9d3c4');
         [[110, 1820, 70], [250, 1870, 52], [960, 1830, 74], [820, 1880, 50]].forEach(([x, y, s]) => { grup(x, y, [1, .42], () => { titik(0, 0, s, '#3f9a5f'); isi(`M0 0L${s + 6}-16V22z`, '#3b88ab'); }); }); bunga(100, 1796, 32, '#ffb8d2'); bunga(965, 1802, 34, '#ffffff');
       },
-      depan(W, H, p, t) { bingkai(t, '#2a2030', p[2]); papan('DEPOK', 540, t.slots[0][1] - 34, 46, '#2a2030', '#ffe27a'); },
+      depan(W, H, p, t) { bingkai(t, ['#ffd21a', '#f0aa00', '#ffffff']); papan('DEPOK', 540, t.slots[0][1] - 92, 46, '#2a2030', '#ffe27a'); },
     },
     // Balairung berpilar tinggi
     ugm: {
@@ -35,9 +39,9 @@
         for (let i = 0; i < 5; i++) kotak(150 - i * 24, 1596 + i * 26, W - 300 + i * 48, 27, i % 2 ? '#e8dcc2' : '#cfc0a0'); isi(`M440 1726H1160L1360 ${H}H240z`, '#e0d2b2');
       },
       depan(W, H, p, t) {
-        bingkai(t, '#5a3d24', '#fff8e4', p[2]); const x = t.slots.map(s => s[0]), kiri = Math.min(...x), kanan = Math.max(...t.slots.map(s => s[0] + s[2]));
+        bingkai(t, ['#cfa964', '#a57a38', '#ffffff']); const x = t.slots.map(s => s[0]), kiri = Math.min(...x), kanan = Math.max(...t.slots.map(s => s[0] + s[2]));
         [150, kiri - 74, kanan + 74, W - 150].forEach(a => { kotak(a - 24, 470, 48, 1140, datar(a - 24, a + 24, '#fffaf0', '#e2d2ae')); kotak(a - 36, 456, 72, 26, '#fffaf0', 5); kotak(a - 36, 1586, 72, 28, '#d9c8a2', 5); });
-        atap(800, 70, 720, 1560, 330, '#9a4f34'); kotak(90, 398, W - 180, 56, '#fffaf0', 6); kotak(90, 446, W - 180, 12, '#c9b48c'); papan('BULAKSUMUR', 800, 290, 56, '#5a3d24', '#ffe6a8');
+        atap(800, 70, 720, 1560, 330, '#9a4f34'); kotak(90, 398, W - 180, 56, '#fffaf0', 6); kotak(90, 446, W - 180, 12, '#c9b48c'); papan('BULAKSUMUR', 800, 210, 56, '#5a3d24', '#ffe6a8');
       },
     },
     // Aula kayu beratap sirap bertumpuk
@@ -48,7 +52,7 @@
         kotak(0, H - 250, W, 250, turun(H - 250, H, '#3f7a52', '#2a5a48')); isi(`M250 ${H - 250}H650L780 ${H}H120z`, '#c9b79a'); semak(230, H - 236, 3, '#3a7a50'); grup(W, 0, [-1, 1], () => semak(230, H - 236, 8, '#3a7a50'));
       },
       depan(W, H, p, t) {
-        bingkai(t, '#2a1a14', '#a8683f', '#ffe0a8', 4);
+        bingkai(t, ['#2450b8', '#16337f', '#ffd24a']);
         [62, W - 62].forEach(x => { kotak(x - 22, 470, 44, H - 760, datar(x - 22, x + 22, '#8a5636', '#5f3822')); kotak(x - 34, H - 330, 68, 90, '#8d8f9c', 6); [0, 1].forEach(i => kotak(x - 34, H - 300 + i * 30, 68, 5, '#6d6f7c')); });
         atap(450, 60, 150, 460, 150, '#5a4038'); atap(450, 190, 330, 700, 140, '#66483c'); atap(450, 316, 540, 900, 150, '#735244'); [[-14, 1], [914, -1]].forEach(([x, s]) => grup(x, 440, [s, 1], () => isi('M0 0q-30-14-26-60 26 40 70 44z', '#4a322a')));
         papan('BANDUNG', 450, 418, 40, '#2a1a14', '#ffe0a8');
@@ -68,7 +72,7 @@
         const [x, y, w] = [t.slots[0][0], t.slots[0][1], Math.max(...t.slots.map(s => s[0] + s[2])) - t.slots[0][0]], m = x + w / 2, c = X();
         // Atap segitiga besar
         isi(`M${m} 96L${x + w + 120} ${y - 14}H${x - 120}z`, '#8a3f2c'); isi(`M${m} 96L${x + w + 120} ${y - 14}H${m}z`, '#a8523a'); c.globalAlpha = .4; for (let i = 1; i < 8; i++) { const u = i / 8, a = (w / 2 + 120) * u; kotak(m - a, 96 + (y - 110) * u, a * 2, 6, '#5a2418'); } c.globalAlpha = 1; isi(`M${m} 210l110 ${(y - 300)}h-220z`, '#fff0c9'); garis(`M${m} 210V${y - 90}M${m - 70} ${y - 130}h140`, '#8a3f2c', 9); kotak(x - 130, y - 26, w + 260, 24, '#5a2418', 8);
-        bingkai(t, '#4a2418', '#fff3d6', p[2], 6); papan('DRAMAGA', m, y - 46, 40, '#2f6f45', '#ffffff');
+        bingkai(t, ['#1f5fc4', '#143f8c', '#c8f08a']); papan('DRAMAGA', m, y - 46, 40, '#2f6f45', '#ffffff');
       },
     },
     // Papan tulis kapur, kampusnya para calon guru
@@ -81,7 +85,7 @@
       depan(W, H, p, t) {
         const c = X(); tepi(26, 26, W - 52, H - 314, 16, '#6b3d20', 34); tepi(26, 26, W - 52, H - 314, 16, '#a8683a', 20);
         // Foto ditempel selotip, dengan garis tepi kapur
-        t.slots.forEach(([x, y, w, h], i) => { tepi(x - 9, y - 9, w + 18, h + 18, 4, '#ffffff', 26); c.save(); c.setLineDash([26, 10]); tepi(x - 32, y - 32, w + 64, h + 64, 16, ['#ffe58a', '#ffb3c7', '#a8e6ff'][i % 3], 6); c.restore(); [[x + 20, y - 8, -.5], [x + w - 20, y - 8, .5]].forEach(([a, b, u]) => grup(a, b, 1, () => kotak(-52, -17, 104, 34, 'rgba(255,232,150,.85)'), u)); });
+        bingkai(t, ['#16a35a', '#0c7340', '#ffe04a']); t.slots.forEach(([x, y, w]) => [[x - 6, y - 26, -.5], [x + w + 6, y - 26, .5]].forEach(([a, b, u]) => grup(a, b, 1, () => kotak(-52, -17, 104, 34, 'rgba(255,232,150,.9)'), u)));
         papan('RAWAMANGUN', 450, 90, 38, 'rgba(0,0,0,0)', '#ffffff');
         // Meja dengan tempat kapur
         kotak(0, H - 296, W, 30, '#8a522c'); kotak(0, H - 270, W, 270, turun(H - 270, H, '#d99a5c', '#b87440')); [['#ffffff', 330], ['#ffb3c7', 410], ['#ffe58a', 490]].forEach(([k, x]) => { kotak(x, H - 314, 66, 18, k, 8); }); kotak(580, H - 336, 110, 40, '#5a3a5c', 6); kotak(580, H - 312, 110, 16, '#fff', 4);
@@ -97,7 +101,7 @@
       depan(W, H, p, t) {
         const c = X(), K = '#e8eefc', S = '#2a3f8a', d = new Path2D('M120 1290V840Q120 190 700 170t580 670v450z'); t.slots.forEach(([x, y, w, h]) => d.rect(x, y, w, h)); c.fillStyle = datar(120, 1280, '#aebfec', K, '#ffffff', K, '#9db0e2'); c.fill(d, 'evenodd');
         c.save(); const luar = new Path2D('M120 1290V840Q120 190 700 170t580 670v450z'); t.slots.forEach(([x, y, w, h]) => luar.rect(x, y, w, h)); c.clip(luar, 'evenodd'); for (let i = -5; i < 6; i++) garis(`M700 170Q${700 + i * 118} 330 ${700 + i * 122} 1300`, 'rgba(60,90,180,.38)', 6); [330, 460, 640].forEach(y => garis(`M100 ${y + 110}Q700 ${y - 120} 1300 ${y + 110}`, 'rgba(60,90,180,.38)', 6)); c.restore();
-        garis('M120 1290V840Q120 190 700 170t580 670v450', S, 16); kotak(660, 96, 80, 84, K, 12); tepi(660, 96, 80, 84, 12, S, 10); garis('M700 96V36', S, 9); isi('M700 36l84 24-84 26z', p[2]); kotak(70, 1276, W - 140, 44, S, 10); bingkai(t, S, p[2]); papan('TEMBALANG', 700, 392, 50, S, '#ffffff');
+        garis('M120 1290V840Q120 190 700 170t580 670v450', S, 16); kotak(660, 96, 80, 84, K, 12); tepi(660, 96, 80, 84, 12, S, 10); garis('M700 96V36', S, 9); isi('M700 36l84 24-84 26z', p[2]); kotak(70, 1276, W - 140, 44, S, 10); bingkai(t, ['#1560f0', '#0c3fae', '#ffffff']); papan('TEMBALANG', 700, 392, 50, S, '#ffffff');
       },
     },
     // Bingkai bambu, jembatan lengkung, dan gunung berkabut
@@ -111,8 +115,8 @@
         isi('M-20 1510Q300 1440 560 1520T1100 1490V1920H-20z', turun(1480, H, '#7cc06a', '#4a9358')); const r = rng(8); for (let i = 0; i < 34; i++) bunga(r() * W, 1600 + r() * 300, 12 + r() * 8, ['#ffffff', '#ffd6e4', '#ffe58a'][i % 3], '#ffb52e');
       },
       depan(W, H, p, t) {
-        t.slots.forEach(([x, y, w, h]) => { const s = t.slots.length > 1 ? .55 : 1, l = 34 * s, o = 26 * s, n = 44 * s; tepi(x, y, w, h, 4, '#fff8e0', 14); [[x - n, y - o, x + w + n, y - o], [x - n, y + h + o, x + w + n, y + h + o], [x - o, y - n, x - o, y + h + n], [x + w + o, y - n, x + w + o, y + h + n]].forEach(q => bambu(...q, l)); [[x - o, y - o], [x + w + o, y - o], [x - o, y + h + o], [x + w + o, y + h + o]].forEach(([a, b]) => { [-9, 0, 9].forEach(q => garis(`M${a - 26 * s} ${b - 26 * s + q}L${a + 26 * s} ${b + 26 * s + q}`, '#7a4a24', 6 * s)); garis(`M${a + 26 * s} ${b - 26 * s}L${a - 26 * s} ${b + 26 * s}`, '#5a3418', 8 * s); }); });
-        papan('JATINANGOR', 540, t.slots[0][1] - 100, 46, '#5a3418', '#ffe6a8'); [[-20, 1], [1100, -1]].forEach(([x, s]) => grup(x, 40, [s, 1], () => { for (let i = 0; i < 9; i++) grup(40 + i * 26, i * 16, 1, () => isi('M0 0q46 30 36 120Q-6 80 0 0z', i % 2 ? '#4f9f4c' : '#7cc05a'), -.5 + i * .12); garis('M0 0Q140 30 270 130', '#8a6428', 9); }));
+        bingkai(t, ['#2c49b4', '#1a2f80', '#ffc62e']);
+        papan('JATINANGOR', 540, t.slots[0][1] - 104, 46, '#5a3418', '#ffe6a8'); [[-20, 1], [1100, -1]].forEach(([x, s]) => grup(x, 40, [s, 1], () => { for (let i = 0; i < 9; i++) grup(40 + i * 26, i * 16, 1, () => isi('M0 0q46 30 36 120Q-6 80 0 0z', i % 2 ? '#4f9f4c' : '#7cc05a'), -.5 + i * .12); garis('M0 0Q140 30 270 130', '#8a6428', 9); }));
       },
     },
     // Kertas biru rancangan dengan roda gigi dan kapal
@@ -125,8 +129,7 @@
         [[0, '#5fb8e6'], [44, '#3b94cf'], [92, '#2a74b4']].forEach(([d, k], i) => { let s = `M-20 ${H - 190 + d}`; for (let x = -20 + i * 20; x < W + 80; x += 90) s += `q22-26 45 0t45 0`; isi(s + `V${H}H-20z`, k); });
       },
       depan(W, H, p, t) {
-        t.slots.forEach(([x, y, w, h], i) => { const c = X(); tepi(x - 10, y - 10, w + 20, h + 20, 10, '#0d2348', 40); tepi(x - 10, y - 10, w + 20, h + 20, 10, '#ffffff', 26); tepi(x - 2, y - 2, w + 4, h + 4, 6, p[2], 8); [[x - 10, y - 10], [x + w + 10, y - 10], [x - 10, y + h + 10], [x + w + 10, y + h + 10]].forEach(([a, b]) => { titik(a, b, 20, '#0d2348'); titik(a, b, 14, '#c9d6ea'); grup(a, b, 1, () => kotak(-10, -2, 20, 5, '#5a6a88'), .7); });
-          c.globalAlpha = .9; garis(`M${x} ${y - 46}H${x + w}M${x} ${y - 56}v20M${x + w} ${y - 56}v20`, '#cfe8ff', 4); c.globalAlpha = 1; });
+        bingkai(t, ['#1a5fcf', '#0f3f94', '#ffb52e']);
         papan('SUKOLILO', 450, 128, 46, '#0d2348', '#ffffff');
       },
     },
@@ -154,7 +157,7 @@
         kotak(70, 150, W - 140, 1370, p[2], 60);
       },
       depan(W, H, p, t) {
-        const c = X(), r = rng(21), K = [['#ffffff', '#ffd24a'], ['#ffd24a', '#c9702f'], [campur(p[2], '#ffffff', .5), '#ffffff']]; bingkai(t, campur(p[2], '#120818', .4), '#ffd98a');
+        const c = X(), r = rng(21), K = [['#ffffff', '#ffd24a'], ['#ffd24a', '#c9702f'], [campur(p[2], '#ffffff', .5), '#ffffff']]; t.slots.forEach(([x, y, w, h]) => { tepi(x - 8, y - 8, w + 16, h + 16, 14, campur(p[2], '#120818', .4), 44); tepi(x - 8, y - 8, w + 16, h + 16, 14, '#ffd98a', 30); tepi(x, y, w, h, 8, '#ffffff', 9); });
         const taruh = (x, y, i) => bunga(x, y, 27 + r() * 12, ...K[i % 3]); let i = 0; for (let x = 78; x < W - 60; x += 42) { taruh(x, 148 + r() * 14, i); taruh(x, 1518 + r() * 14, i++); } for (let y = 190; y < 1500; y += 42) { taruh(72 + r() * 14, y, i); taruh(W - 72 - r() * 14, y, i++); }
         [[78, 150], [W - 78, 150], [78, 1516], [W - 78, 1516]].forEach(([x, y]) => { for (let j = 0; j < 6; j++) { const u = j * T / 6; isi(`M${x} ${y}q${70 * Math.cos(u - .3)} ${70 * Math.sin(u - .3)} ${120 * Math.cos(u)} ${120 * Math.sin(u)}q${-40 * Math.cos(u + .5)} ${-40 * Math.sin(u + .5)} ${-120 * Math.cos(u)} ${-120 * Math.sin(u)}z`, '#3f8f4c'); } bunga(x, y, 64, '#ffffff', '#ffd24a'); });
         teks('SELAMAT DAN SUKSES', 540, 250, 44, 'jalanan', '#ffffff'); teks('atas perjuangan skripsinya', 540, 318, 52, 'tangan', '#ffe9a8');

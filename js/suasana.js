@@ -17,7 +17,7 @@
     kampus: {
       lapis: [[svg(360, 360, `<g fill='none' stroke='#e9b04a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.55'><path d='M40 60l34-16 34 16-34 16zM56 70v18q18 10 36 0V70M220 40h54v42h-54zM220 54h54M150 190l40-40 14 14-40 40-18 4zM290 200l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2zM50 270q0-22 22-22t22 22M50 270h44M190 300q14-14 28 0t28 0'/></g>`), 360, 60]],
       tanah: [svg(1000, 200, `<g fill='#8fcf8a'><circle cx='60' cy='150' r='56'/><circle cx='120' cy='130' r='66'/><circle cx='620' cy='150' r='60'/><circle cx='690' cy='134' r='52'/><circle cx='940' cy='150' r='58'/></g><path d='M260 200v-70h-16l70-44h-24l60-36 60 36h-24l70 44h-16v70z' fill='#e0a27a'/>${jendela(270, 130, 170, 70, '#fff3c9')}<path d='M760 200v-90h-20l70-60 70 60h-20v90z' fill='#e8b98a'/>${jendela(766, 110, 90, 90, '#fff3c9')}`), 200, '#5fae5a'],
-      benda: [['mhs-kuning', 'jalan', 0, 96, 38, 0], ['mhs-cokelat2', 'jalan', 0, 96, 38, -4], ['mhs-biru2', 'jalan', 0, 96, 34, -16], ['mhs-hijau2', 'jalan', 0, 96, 36, -27], ['sepeda', 'jalan', 0, 90, 20, -9], ['pesawatkertas', 'kanan', 12, 78, 15, -2], ['pesawatkertas', 'kiri', 48, 58, 19, -8], ['pesawatkertas', 'kanan', 72, 66, 17, -12], ['topitoga', 'apung', 5, 92, 6, 92], ['tumpukbuku', 'apung', 45, 84, 7, 95]],
+      benda: [['mhs-ui', 'jalan', 0, 124, 38, 0], ['mhs-ugm2', 'jalan', 0, 124, 38, -4], ['mhs-itb2', 'jalan', 0, 124, 34, -16], ['mhs-unj2', 'jalan', 0, 124, 36, -27], ['sepeda', 'jalan', 0, 90, 20, -9], ['pesawatkertas', 'kanan', 12, 78, 15, -2], ['pesawatkertas', 'kiri', 48, 58, 19, -8], ['pesawatkertas', 'kanan', 72, 66, 17, -12], ['topitoga', 'apung', 5, 92, 6, 92], ['tumpukbuku', 'apung', 45, 84, 7, 95]],
     },
     pahlawan: {
       sorot: true,

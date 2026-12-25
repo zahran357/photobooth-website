@@ -31,6 +31,8 @@
     });
     // Sela baru memakai hiasan dari sela lama, dibalik kiri dan kanan
     for (let g = 1; g < r; g++) (tengah[g < n0 ? g : (g - 1) % (n0 - 1) + 1] || []).forEach(([h, y]) => hiasan.push([h[0], g < n0 ? h[1] : L.w - h[1], y + g * langkah, ...h.slice(3)]));
+    // Lambang kampus tetap ikut walau fotonya cuma satu dan tidak punya sela
+    const lambang = lain.find(h => h[0].startsWith('lambang-')); if (r === 1 && lambang) hiasan.push([lambang[0], a[0] + a[2] + 10, Math.round(a[1] + a[3] * .3), lambang[3], lambang[4]]);
     return { h: L.h + dH, slots, hiasan, teksY: turun(t.teksY || L.teksY), tanggalY: t.tanggalY && turun(t.tanggalY) };
   }
 
