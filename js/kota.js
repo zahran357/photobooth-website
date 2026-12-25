@@ -250,6 +250,8 @@
     emas: (teks, x, y, z) => lapisTeks(teks, x, y, ['#2a1a12', z * .07, z * .02, z * .045], [turun(y - z * .45, y + z * .45, '#fff3c4', '#e8b04a')]),
     rambu: (teks, x, y) => lapisTeks(teks, x, y, ['#2b1418']),
   };
+  // Alat gambar yang sama dipakai js/film.js
+  JP.alatKota = { isi, garis, kotak, bulat, tepi, titik, turun, datar, sinar, grup, pendar, neonKotak, bohlam, bintang, awan, gedungBaris, campur, rng, lapisTeks, selaBaris, c: () => c };
   JP.gambarKota = (ctx, t, bagian, L, p) => { c = ctx; c.save(); JP.kota[t.kota][bagian](L.w, L.h, p, t); c.restore(); };
   JP.gambarJudul = (ctx, gaya, ...a) => { c = ctx; JP.gayaTeks[gaya](...a); };
 })();

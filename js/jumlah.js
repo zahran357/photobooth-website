@@ -37,7 +37,7 @@
   function area(t, L, n) {
     const s = L.slots, x = Math.min(...s.map(q => q[0])), y = Math.min(...s.map(q => q[1])), kotak = [x, y, Math.max(...s.map(q => q[0] + q[2])) - x, Math.max(...s.map(q => q[1] + q[3])) - y];
     const satu = s.length === 1, tepi = tebalTepi(t), beda = i => { const b = s.map(q => q[i]).filter(v => v > s[0][i] + 5), min = Math.min(...b); return b.length ? min - Math.min(...s.map(q => q[i] + q[i + 2]).filter(v => v <= min).sort((p, q) => q - p).slice(0, 1)) : 0; };
-    const gx = satu ? (tepi ? tepi + 24 : 20) : beda(0) || 60, gy = satu ? gx : Math.min(130, beda(1) || gx), slots = terbaik(kotak, n, gx, gy), [lain, jadi] = intip(t.hiasan, s, slots);
+    const gx = satu ? t.sela || (tepi ? tepi + 24 : 20) : beda(0) || 60, gy = satu ? gx : Math.min(130, beda(1) || gx), slots = terbaik(kotak, n, gx, gy), [lain, jadi] = intip(t.hiasan, s, slots);
     // Hiasan di pertemuan foto ikut pindah ke pertemuan yang baru
     const tegak = slots.filter(q => q[0] > x + 5).map(q => [q[0] - gx / 2, q[1] - gy / 2, q[1]]), dekat = (l, a, b) => l.sort((p, q) => Math.hypot(p[0] - a, p[1] - b) - Math.hypot(q[0] - a, q[1] - b))[0];
     const pindah = h => {
