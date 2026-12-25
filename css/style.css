@@ -85,8 +85,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .info{margin:18px 0 0;padding:12px 16px;background:var(--utama);color:#fff;font-weight:600}
 /* Pilihan jumlah foto */
 .jumlah{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-weight:750}.jumlah .pil{gap:6px}.jumlah .pil button{min-width:44px;padding:8px 12px;font-weight:750}
-#pilihJumlah{position:sticky;top:0;z-index:4;margin:0 calc(var(--tepi)*-1);padding:12px var(--tepi);background:var(--latar)}#pilihJumlah .pil button[aria-pressed=true]{background:var(--utama)}
-@media(max-width:560px){#pilihJumlah>span{flex:0 0 100%}#pilihJumlah .pil{width:100%;gap:5px}#pilihJumlah .pil button{flex:1;min-width:0;padding:8px 4px}#pilihJumlah .pil button:first-child{flex:2}}
+#bebasJumlah{padding-top:26px;max-width:56ch;font-weight:650}
 #jumlahFoto{width:min(100%,440px);margin:0 auto;flex-wrap:nowrap;font-size:.92rem;white-space:nowrap}#jumlahFoto .pil{flex:1;gap:5px}#jumlahFoto .pil button{flex:1;min-width:0;min-height:40px;padding:6px 0}
 #isiTab .jumlah{margin-bottom:10px;font-size:.92rem;flex-wrap:nowrap;white-space:nowrap}#isiTab .jumlah .pil{flex:1;gap:5px}#isiTab .jumlah .pil button{flex:1;min-width:0;min-height:40px;padding:6px 0;background:var(--latar)}#isiTab .jumlah .pil button[aria-pressed=true]{background:var(--kedua)}
 #galeri{--t:236px;display:flex;flex-wrap:wrap;gap:28px 20px;padding:24px 0 48px;align-items:flex-start}

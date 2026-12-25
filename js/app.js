@@ -64,31 +64,29 @@
 
   // ---------- Beranda ----------
   const NS = 'http://www.w3.org/2000/svg';
-  // Tombol jumlah foto. n = 0 berarti jumlah bawaan tiap template
+  // Tombol jumlah foto di layar kamera dan tab Template
   function tombolJumlah(wadah, pilihan, n, ganti) {
-    const g = el('div', { class: 'pil', role: 'group', 'aria-label': 'Jumlah foto' }, ...pilihan.map(i => el('button', { 'aria-pressed': i === n, 'aria-label': i ? `${i} foto` : 'Jumlah foto bawaan', onclick: e => { if (e.currentTarget.getAttribute('aria-pressed') === 'true') return; tekan(g, e.currentTarget); ganti(i); } }, i ? String(i) : 'Bawaan')));
+    const g = el('div', { class: 'pil', role: 'group', 'aria-label': 'Jumlah foto' }, ...pilihan.map(i => el('button', { 'aria-pressed': i === n, 'aria-label': `${i} foto`, onclick: e => { if (e.currentTarget.getAttribute('aria-pressed') === 'true') return; tekan(g, e.currentTarget); ganti(i); } }, String(i))));
     wadah.replaceChildren(el('span', {}, 'Jumlah foto'), g); return wadah;
   }
-  let jumlah = 0;
   function galeri() {
     const contoh = JP.samples();
-    const kartu = JP.templates.map((asal, n) => {
-      const t = JP.varian(asal, jumlah), L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % contoh.length] }));
-      const jml = L.slots.length, c = JP.render(t, s, 680 / L.h);
-      const e = el('button', { class: 'kartu', style: `--r:${L.w / L.h}` }, el('span', { class: 'muka' }, c), el('strong', {}, t.nama), el('small', {}, `${jml} foto${t.layout.startsWith('story') ? ', story' : ''}`));
+    const kartu = JP.templates.map((t, n) => {
+      const L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % contoh.length] }));
+      const c = JP.render(t, s, 680 / L.h);
+      const e = el('button', { class: 'kartu', style: `--r:${L.w / L.h}` }, el('span', { class: 'muka' }, c), el('strong', {}, t.nama));
       hidup.kartu(e, c, t, s, L, () => pilih(t));
       return { t, e, c };
     });
     // Salinan kecil untuk undian, supaya tidak ikut berubah saat kartu disentuh kursor
     kartuSemua = kartu.map(k => ({ t: k.t, c: hidup.salin(k.c, 520) }));
     const bagian = (judul, isi) => [el('h2', {}, judul), ...isi.map(x => x.e)];
-    $('galeri').replaceChildren(...bagian('Keliling dunia', kartu.filter(k => k.t.kota)), ...bagian('Penuh karakter', kartu.filter(k => !k.t.kota)));
+    $('galeri').replaceChildren(...[['Keliling dunia'], ['Film pahlawan super', 'pahlawan'], ['Film dunia mainan', 'mainan']].flatMap(([judul, film]) => bagian(judul, kartu.filter(k => k.t.film === film))));
   }
   function beranda() {
     galeri();
-    tombolJumlah($('pilihJumlah'), [0, ...JP.JUMLAH], 0, n => { jumlah = n; galeri(); if (!hidup.diam()) $('galeri').querySelectorAll('.muka').forEach((m, i) => { if (i < 14) m.animate([{ transform: 'scale(.86) rotate(-2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: i * 28, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'backwards' }); }); });
     hidup.teman(document.querySelector('.kepala'));
-    if (dalamApp) $('pilihJumlah').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
+    if (dalamApp) $('bebasJumlah').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
   }
   // Bilik Rexy di bagian atas. Model 3D dimuat belakangan supaya daftar template muncul lebih dulu
   function bilik() {
