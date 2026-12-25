@@ -75,7 +75,8 @@
     });
     // Salinan kecil untuk tab Template dan undian, supaya tidak ikut berubah saat kartu disentuh kursor
     kartuSemua = kartu.map(k => ({ t: k.t, c: hidup.salin(k.c, 520) }));
-    $('galeri').replaceChildren(...kartu.map(x => x.e));
+    const bagian = (judul, isi) => [el('h2', {}, judul), ...isi.map(x => x.e)];
+    $('galeri').replaceChildren(...bagian('Keliling dunia', kartu.filter(k => k.t.kota)), ...bagian('Penuh karakter', kartu.filter(k => !k.t.kota)));
     hidup.teman(document.querySelector('.kepala'));
     if (dalamApp) $('galeri').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
   }
@@ -298,7 +299,7 @@
     pilihan = null; ukur(); isiTab(); $('urung').disabled = riwayat.length < 2;
   }
   $('urung').addEventListener('click', urungkan);
-  addEventListener('keydown', e => { if (layar === 'hias' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.closest('input')) { e.preventDefault(); urungkan(); } });
+  addEventListener('keydown', e => { if (layar === 'hias' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.closest('input, dialog')) { e.preventDefault(); urungkan(); } });
 
   // Benda baru muncul dengan efek membal
   function membal(it) {
@@ -450,9 +451,16 @@
       g.append(lain); return [g, el('p', { class: 'ket' }, 'Lingkaran pelangi untuk memilih warna sendiri.')];
     },
     Stiker() {
-      const g = el('div', { class: 'stiker' });
-      Object.keys(JP.stickers).filter(id => !JP.stickerHidden.includes(id)).forEach((id, i) => { const im = el('img', { src: JP.stickerURL(id), alt: '' }); const b = el('button', { 'aria-label': `Tambah stiker ${i + 1}` }, im); bisaDitarik(b, id); g.append(b); });
-      return [g];
+      const kabar = el('p', { class: 'ket', role: 'status' }, 'Stiker buatanmu hanya tersimpan di perangkat ini.'), ku = el('div', { class: 'stiker' }), g = el('div', { class: 'stiker' });
+      const tombol = (id, nama) => { const b = el('button', { 'aria-label': nama }, el('img', { src: JP.stickerURL(id), alt: '' })); bisaDitarik(b, id); return b; };
+      const isiKu = () => { ku.hidden = !JP.stikerku.daftar().length; ku.replaceChildren(...JP.stikerku.daftar().map((id, i) => el('div', { class: 'punyaku' }, tombol(id, `Tambah stikermu ${i + 1}`), el('button', { class: 'buang', 'aria-label': `Hapus stikermu ${i + 1}`, onclick: () => { JP.stikerku.hapus(id); isiKu(); } }, ikon('M6 6l12 12M18 6L6 18'))))); };
+      const jadi = id => { if (!id) return; isiKu(); if (layar === 'hias') { catat(); tambah({ jenis: 'stiker', id, s: JP.tata(tpl).w * .32 }); catat(); } };
+      const berkasStiker = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, id: 'berkasStiker', onchange: async e => {
+        const semua = [...e.target.files]; e.target.value = ''; for (const f of semua) try { jadi(await JP.stikerku.dariGambar(f)); } catch (x) { kabar.textContent = x.message; }
+      } });
+      Object.keys(JP.stickers).filter(id => !JP.stickerHidden.includes(id)).forEach((id, i) => g.append(tombol(id, `Tambah stiker ${i + 1}`)));
+      isiKu();
+      return [el('div', { class: 'pil bikinStiker' }, el('button', { onclick: () => berkasStiker.click() }, 'Upload gambar'), el('button', { onclick: async () => jadi(await JP.stikerku.coret()) }, 'Gambar sendiri'), el('button', { onclick: async () => jadi(await JP.stikerku.tulisan()) }, 'Tulis sendiri')), berkasStiker, kabar, ku, g];
     },
     Teks() {
       const isi = el('input', { type: 'text', maxlength: 40, placeholder: 'Tulis sesuatu', enterkeyhint: 'done', 'aria-label': 'Teks tambahan' });
@@ -504,6 +512,6 @@
   $('ulang').addEventListener('click', () => { foto = []; tpl = st = null; pilihan = null; history.go(-3); });
 
   // ---------- Mulai ----------
-  Promise.all([JP.loadStickers(), JP.loadContoh(), ...Object.values(JP.fonts).map(f => document.fonts.load(f.css.replace(/"/, '40px "'), 'Aa').catch(() => {}))])
+  Promise.all([JP.loadStickers(), JP.stikerku.muat(), JP.loadContoh(), ...Object.values(JP.fonts).map(f => document.fonts.load(f.css.replace(/"/, '40px "'), 'Aa').catch(() => {}))])
     .then(merek).then(beranda).then(bilik).catch(e => { console.error(e); $('galeri').textContent = 'Template gagal dimuat. Coba muat ulang halaman.'; });
 })();

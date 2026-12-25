@@ -50,7 +50,7 @@
   JP.stickerHidden = [];
 
   // Stiker berupa file gambar (isinya alamat file) dipakai langsung, sisanya gambar SVG
-  JP.stickerURL = id => JP.stickers[id].startsWith('img/') ? JP.stickers[id] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  JP.stickerURL = id => /^(img\/|data:)/.test(JP.stickers[id]) ? JP.stickers[id] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 200 200">${JP.stickers[id]}</svg>`);
   const imgs = {}, cut = {};
   JP.loadStickers = () => Promise.all(Object.keys(JP.stickers).map(id => new Promise((ok, no) => {
@@ -59,6 +59,8 @@
     im.onerror = () => no(new Error('Stiker gagal dimuat: ' + id));
     im.src = JP.stickerURL(id);
   })));
+  // Mendaftarkan stiker buatan pengguna
+  JP.daftarStiker = (id, url) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { imgs[id] = im; JP.stickers[id] = url; JP.stickerHidden.push(id); ok(); }; im.onerror = no; im.src = url; });
   JP.stickerImg = id => imgs[id];
   // Versi dengan pinggiran putih seperti stiker sungguhan
   JP.stickerCut = id => {
