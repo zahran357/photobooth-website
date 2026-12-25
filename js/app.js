@@ -13,8 +13,8 @@
   let layar = 'beranda';
 
   // ---------- Tema dan nama ----------
-  const tema = JP.themes[JP.config.tema] || JP.themes.retro;
-  ['latar', 'permukaan', 'tinta', 'redup', 'utama', 'utamaTinta', 'kedua', 'garis'].forEach(k => document.documentElement.style.setProperty('--' + k, tema[k]));
+  const tema = JP.themes[JP.config.tema] || JP.themes.studio;
+  ['latar', 'permukaan', 'tinta', 'redup', 'utama', 'utamaTinta', 'kedua', 'rekam', 'garis'].forEach(k => document.documentElement.style.setProperty('--' + k, tema[k]));
   document.title = JP.config.nama;
   document.head.append(el('meta', { name: 'theme-color', content: tema.latar }));
   document.querySelectorAll('[data-nama]').forEach(e => e.textContent = JP.config.nama);
@@ -43,28 +43,14 @@
 
   // ---------- Beranda ----------
   const NS = 'http://www.w3.org/2000/svg';
-  function kabel(i) {
-    const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 100 70'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('class', 'kabel'); s.setAttribute('aria-hidden', 'true');
-    s.innerHTML = `<path d="M0 6Q50 54 100 6" fill="none" stroke="${tema.kabel}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
-    const w = el('span', { 'aria-hidden': 'true' }); w.append(s);
-    [.12, .3, .7, .88].forEach((t, j) => {
-      const y = 6 + 96 * t * (1 - t);
-      w.append(el('i', { style: `position:absolute;left:calc(${t * 100}% - 6px);top:${y - 1}px;width:12px;height:19px;border-radius:5px 5px 7px 7px;background:linear-gradient(${tema.kabel} 6px,${tema.lampu[(i + j) % 4]} 6px);box-shadow:0 5px 14px ${tema.lampu[(i + j) % 4]}99` }));
-    });
-    return w;
-  }
   function beranda() {
-    tema.hiasan.forEach((id, i) => {
-      const [u, r, t, p] = [['clamp(84px,17vw,210px)', '3%', '14px', 10], ['clamp(70px,12vw,150px)', '27%', '-4px', -12], ['clamp(74px,15vw,160px)', '4%', 'clamp(128px,18vw,215px)', 6]][i];
-      $('hiasan').append(el('img', { src: JP.stickerURL(id), alt: '', style: `--u:${u};--r:${r};--t:${t};--p:${p}deg` }));
-    });
     const U = JP.config.kategoriUtama, peringkat = t => U.includes(t.kategori) ? U.indexOf(t.kategori) : U.length;
     const urut = [...JP.templates].sort((a, b) => peringkat(a) - peringkat(b));
     const kat = ['Semua', ...new Set(urut.map(t => t.kategori))], contoh = JP.samples();
     const kartu = urut.map((t, n) => {
-      const L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % 4] }));
-      const jml = L.slots.length, c = JP.render(t, s, Math.min(500 / L.w, 720 / L.h));
-      return { t, e: el('button', { class: 'kartu', onclick: () => pilih(t) }, kabel(n), el('span', { class: 'foto' }, c), el('strong', {}, t.nama), el('small', {}, `${jml} foto${t.layout.startsWith('story') ? ', ukuran story' : ''}`)) };
+      const L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % contoh.length] }));
+      const jml = L.slots.length, c = JP.render(t, s, 680 / L.h);
+      return { t, e: el('button', { class: 'kartu', style: `--r:${L.w / L.h}`, onclick: () => pilih(t) }, c, el('strong', {}, t.nama), el('small', {}, `${jml} foto${t.layout.startsWith('story') ? ', story' : ''}`)) };
     });
     const isi = k => $('galeri').replaceChildren(...kartu.filter(x => k === 'Semua' || x.t.kategori === k).map(x => x.e));
     kat.forEach((k, i) => $('kategori').append(el('button', { 'aria-pressed': i === 0, onclick: e => { tekan($('kategori'), e.currentTarget); isi(k); } }, k)));
@@ -183,7 +169,7 @@
 
   // ---------- Hias ----------
   const kv = $('kanvas'), ctx = kv.getContext('2d'), dasar = document.createElement('canvas');
-  let skala = 1, dpr = 1, pilihan = null, tab = 'Filter', antri = 0, dasarBasi = true, teksBaru = { font: 'gembul', warna: '#b3173a' };
+  let skala = 1, dpr = 1, pilihan = null, tab = 'Filter', antri = 0, dasarBasi = true, teksBaru = { font: 'poster', warna: '#ffffff' };
 
   function ukur() {
     const L = JP.tata(tpl), p = $('panggung'), w = p.clientWidth - 52, h = p.clientHeight - 24;
@@ -318,7 +304,7 @@
       const setel = (k, v) => { teksBaru[k] = v; if (pilihan && pilihan.jenis === 'teks') { pilihan[k] = v; lapis(); gambar(); } };
       const huruf = el('div', { class: 'hurufs' }), warna = el('div', { class: 'warna' });
       Object.entries(JP.fonts).forEach(([id, f]) => huruf.append(el('button', { 'aria-pressed': teksBaru.font === id, style: `font-family:${f.css.match(/".*"/)[0].replace(/"/g, "'")};${id === 'anggun' ? 'font-style:italic;' : ''}font-weight:${/700/.test(f.css) ? 700 : 400}`, onclick: e => { tekan(huruf, e.currentTarget); setel('font', id); } }, f.nama)));
-      ['#b3173a', '#14513c', '#2b2530', '#ffffff', '#f9c440', '#f0436b', '#4a7cf0', '#6a5be0'].forEach(w => warna.append(el('button', { 'aria-pressed': teksBaru.warna === w, 'aria-label': 'Warna teks ' + w, style: 'background:' + w, onclick: e => { tekan(warna, e.currentTarget); setel('warna', w); } })));
+      ['#ffffff', '#121417', '#d3202a', '#1549c4', '#14513c', '#f9c440', '#f0436b', '#6a5be0'].forEach(w => warna.append(el('button', { 'aria-pressed': teksBaru.warna === w, 'aria-label': 'Warna teks ' + w, style: 'background:' + w, onclick: e => { tekan(warna, e.currentTarget); setel('warna', w); } })));
       const cek = el('input', { type: 'checkbox', onchange: e => { st.tanggal = e.target.checked; gambar(true); } }); cek.checked = st.tanggal;
       const bawaan = el('input', { type: 'text', maxlength: 40, oninput: e => { st.teks = e.target.value; gambar(true); } }); bawaan.value = st.teks;
       return [el('div', { class: 'form' }, el('label', {}, 'Tulisan di bingkai', bawaan), el('label', { class: 'cek' }, cek, 'Tampilkan tanggal'),
@@ -353,6 +339,6 @@
   $('ulang').addEventListener('click', () => { foto = []; tpl = st = null; pilihan = null; history.go(-3); });
 
   // ---------- Mulai ----------
-  Promise.all([JP.loadStickers(), ...Object.values(JP.fonts).map(f => document.fonts.load(f.css.replace(/"/, '40px "'), 'Aa').catch(() => {}))])
+  Promise.all([JP.loadStickers(), JP.loadContoh(), ...Object.values(JP.fonts).map(f => document.fonts.load(f.css.replace(/"/, '40px "'), 'Aa').catch(() => {}))])
     .then(beranda).catch(e => { console.error(e); $('galeri').textContent = 'Template gagal dimuat. Coba muat ulang halaman.'; });
 })();

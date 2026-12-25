@@ -174,13 +174,13 @@
   function caption(c, t, L, st) {
     const p = st.warna, y = t.teksY || L.teksY, max = L.w * (t.lebar || .8);
     c.fillStyle = p[1]; c.textAlign = 'center'; c.textBaseline = 'middle';
-    if (st.teks) {
-      let z = t.ukuran; JP.setFont(c, t.font, z); const w = c.measureText(st.teks).width;
+    let z = t.ukuran;
+    if (st.teks) { JP.setFont(c, t.font, z); const w = c.measureText(st.teks).width;
       if (w > max) { z *= max / w; JP.setFont(c, t.font, z); } c.fillText(st.teks, L.w / 2, y);
     }
     if (st.tanggal) {
-      const z = L.w * .036; JP.setFont(c, t.font === 'mesin' || t.font === 'piksel' ? t.font : 'bersih', z);
-      c.fillText(JP.tanggal(), L.w / 2, st.teks ? y + t.ukuran * .62 + z * .75 : y);
+      const d = L.w * .036; JP.setFont(c, t.font === 'mesin' || t.font === 'piksel' ? t.font : 'bersih', d);
+      c.fillText(JP.tanggal(), L.w / 2, st.teks ? y + z * .62 + d * .75 : y);
     }
   }
   JP.tanggal = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -206,19 +206,15 @@
     const c = cv.getContext('2d'); JP.drawBase(c, t, st, k); JP.drawItems(c, st.items, k); return cv;
   };
 
-  // Foto contoh untuk kartu template: gambar orang sederhana, bukan foto asli
+  // Foto contoh di halaman awal: satu foto kucing asli (Chelsea, foto CC0 oleh Stefan van der Walt),
+  // dipotong dan diwarnai beda-beda seperti orang ganti gaya di photobooth.
+  let contoh = null;
+  JP.loadContoh = () => new Promise((ok, no) => { contoh = new Image(); contoh.onload = ok; contoh.onerror = () => no(new Error('Foto contoh gagal dimuat')); contoh.src = 'img/contoh.jpg'; });
   JP.samples = () => [
-    ['#a8d3d8', '#e9b48f', '#3a2a2e', '#f4b23e', 0], ['#f3bcae', '#c98a62', '#221c22', '#2c7a60', 1],
-    ['#c9c2ea', '#f0c4a2', '#6b3b26', '#d94a5e', 2], ['#f2d694', '#b0744d', '#1d1a20', '#3d62a8', 3],
-  ].map(([bg, skin, hair, shirt, v]) => {
-    const s = document.createElement('canvas'); s.width = s.height = 400; const c = s.getContext('2d');
-    c.fillStyle = bg; c.fillRect(0, 0, 400, 400); const el = (x, y, a, b, k) => { c.fillStyle = k; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, T); c.fill(); };
-    if (v === 1) { el(200, 180, 112, 122, hair); c.fillRect(88, 180, 224, 130); } if (v === 2) { el(110, 110, 42, 42, hair); el(290, 110, 42, 42, hair); }
-    el(200, 420, 150, 120, shirt); c.fillStyle = skin; c.fillRect(170, 250, 60, 70); el(200, 320, 30, 18, skin);
-    el(200, 192, 84, 96, skin); c.fillStyle = hair; c.beginPath(); c.ellipse(200, 162, 92, 84, 0, Math.PI, T); c.quadraticCurveTo(230, 130, 200, 138); c.quadraticCurveTo(140, 130, 108, 162); c.fill();
-    el(168, 196, 7, 9, '#2b2027'); el(232, 196, 7, 9, '#2b2027'); el(148, 222, 14, 8, '#ef8f86'); el(252, 222, 14, 8, '#ef8f86');
-    c.strokeStyle = '#2b2027'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(200, 218, 26, .3, Math.PI - .3); c.stroke();
-    if (v === 0 || v === 3) { c.strokeStyle = skin; c.lineWidth = 34; c.beginPath(); c.moveTo(330, 390); c.lineTo(338, 300); c.stroke(); c.lineWidth = 17; c.beginPath(); c.moveTo(332, 290); c.lineTo(316, 232); c.moveTo(344, 290); c.lineTo(362, 234); c.stroke(); }
-    return { src: s, px: .5, py: .4 };
+    { x: 150, y: 0, s: 600 }, { x: 200, y: 60, s: 520, balik: true, f: 'hitamputih' }, { x: 235, y: 110, s: 300, f: 'cerah' }, { x: 170, y: 0, s: 600, putar: -.2, f: 'retro' }, { x: 60, y: 0, s: 600, balik: true, f: 'hangat' },
+  ].map(({ x, y, s, balik, putar = 0, f = 'asli' }) => {
+    const v = document.createElement('canvas'); v.width = v.height = 560; const c = v.getContext('2d'); c.imageSmoothingQuality = 'high';
+    c.translate(280, 280); c.rotate(putar); const z = putar ? 1.17 : 1; c.scale(balik ? -z : z, z); c.drawImage(contoh, x, y, s, s, -280, -280, 560, 560);
+    return { src: JP.applyFilter(v, f), px: .5, py: .4 };
   });
 })();

@@ -20,6 +20,7 @@ JP.layouts = {
 };
 
 JP.fonts = {
+  poster: { nama: 'Poster', css: '"Anton"' },
   gembul: { nama: 'Gembul', css: '"Bagel Fat One"' },
   bersih: { nama: 'Bersih', css: '700 "Plus Jakarta Sans"' },
   tangan: { nama: 'Tulis tangan', css: '700 "Caveat"' },
@@ -112,17 +113,20 @@ JP.templates = [
     warna: [['#a8d8b0', '#24503a', '#c0e6c6'], ['#f9b8b0', '#6b2f33', '#fccdc6'], ['#8fc7ea', '#24405f', '#a9d6f2']],
     hiasan: [['kepala-beruang', 540, 345, 610, 0], ['tangan-beruang', 120, 980, 210, 14], ['tangan-beruang', 960, 980, 210, 166], ['kaki-beruang', 230, 1530, 230, -10], ['kaki-beruang', 850, 1530, 230, 10], ['heart', 540, 1510, 170, 0]], teks: 'geng gemas', font: 'gembul', ukuran: 116, teksY: 1730 },
   // Ulang tahun
-  { id: 'tiup-lilin', nama: 'Tiup Lilin', kategori: 'Ulang tahun', layout: 'strip3', pola: 'konfeti', radius: 30,
-    warna: [['#fff3d6', '#6a3bb0', '#ff7e6b'], ['#6a5be0', '#ffffff', '#ffd84d'], ['#c8eef2', '#b3275f', '#ff7e6b']],
-    hiasan: [['partyhat', 120, 90, 220, -22], ['balloon', 800, 730, 250, 10], ['cake', 450, 2110, 230, 0]], teks: 'Hari jadiku!', font: 'gembul', ukuran: 92, teksY: 2290 },
-  { id: 'pesta-balon', nama: 'Pesta Balon', kategori: 'Ulang tahun', layout: 'story1', pola: 'konfeti', radius: 40, bingkai: 'putih',
-    warna: [['#ff9f8a', '#ffffff', '#ffd84d'], ['#8fd3f0', '#17406b', '#ff7e6b'], ['#f7b6d2', '#7a1b52', '#ffffff']],
-    hiasan: [['balloon', 130, 260, 300, -12], ['balloon', 950, 210, 260, 10], ['cake', 890, 1450, 280, 6], ['gift', 170, 1460, 230, -8]], teks: 'Selamat ulang tahun', font: 'gembul', ukuran: 92 },
+  { id: 'tiup-lilin', nama: 'Umur Baru', kategori: 'Ulang tahun', layout: 'strip3', pola: 'catur', radius: 0,
+    warna: [['#f5cf2f', '#121417', '#121417'], ['#e94f2e', '#fff6e0', '#fff6e0'], ['#bfe0f5', '#d3202a', '#ffffff'], ['#ffffff', '#1549c4', '#1549c4']],
+    hiasan: [], teks: 'UMUR BARU', font: 'poster', ukuran: 190, teksY: 2235 },
+  { id: 'pesta-balon', nama: 'HBD', kategori: 'Ulang tahun', layout: 'story1', pola: 'polos', radius: 0, slots: [[40, 40, 1000, 1500]],
+    warna: [['#d3202a', '#ffe14a', '#ffffff'], ['#1549c4', '#ffffff', '#ffffff'], ['#121417', '#f5cf2f', '#ffffff'], ['#f3b6c8', '#a3122a', '#ffffff']],
+    hiasan: [], teks: 'HBD KAMU!', font: 'poster', ukuran: 330, teksY: 1610, lebar: .9 },
   // Wisuda
-  { id: 'toga', nama: 'Toga', kategori: 'Wisuda', layout: 'polaroid', pola: 'garisemas', radius: 0,
-    warna: [['#1c2747', '#fbf0d5', '#d9a93f'], ['#5e1224', '#fbf0d5', '#d9a93f'], ['#fbf6e8', '#1c2747', '#c99a35']],
-    hiasan: [['gradcap', 1230, 130, 330, 16], ['diploma', 200, 1330, 270, 0]], teks: 'Akhirnya lulus', font: 'anggun', ukuran: 140 },
-  { id: 'hari-wisuda', nama: 'Hari Wisuda', kategori: 'Wisuda', layout: 'strip4', pola: 'konfeti', radius: 8, bingkai: 'garis',
-    warna: [['#f4ead0', '#1c2747', '#c99a35'], ['#1f4a3d', '#fbf0d5', '#d9a93f'], ['#dfe5f5', '#2b3a67', '#d9a93f']],
-    hiasan: [['gradcap', 780, 70, 250, 14], ['laurel', 450, 2480, 170, 0], ['diploma', 130, 1850, 210, 0]], teks: 'Resmi sarjana', font: 'anggun', ukuran: 96, teksY: 2630 },
+  { id: 'toga', nama: 'Lulus', kategori: 'Wisuda', layout: 'polaroid', pola: 'polos', radius: 0,
+    warna: [['#6a1220', '#fbf0d5', '#fbf0d5'], ['#ffffff', '#121417', '#121417'], ['#12294f', '#f5cf2f', '#ffffff'], ['#173f31', '#fbf0d5', '#ffffff']],
+    hiasan: [], teks: 'LULUS JUGA', font: 'poster', ukuran: 270, teksY: 1420, lebar: .87 },
+  { id: 'hari-wisuda', nama: 'Sarjana', kategori: 'Wisuda', layout: 'strip4', pola: 'polos', radius: 0,
+    warna: [['#1549c4', '#ffffff', '#ffffff'], ['#d3202a', '#ffffff', '#ffffff'], ['#ffffff', '#121417', '#121417'], ['#121417', '#f5cf2f', '#ffffff']],
+    hiasan: [], teks: 'SARJANA!', font: 'poster', ukuran: 230, teksY: 2550, lebar: .845 },
+  { id: 'pasfoto', nama: 'Pasfoto Wisuda', kategori: 'Wisuda', layout: 'grid', pola: 'polos', radius: 0,
+    warna: [['#d3202a', '#ffffff', '#ffffff'], ['#1549c4', '#ffffff', '#ffffff'], ['#ffffff', '#121417', '#121417']],
+    hiasan: [], teks: 'ANGKATAN KITA', font: 'poster', ukuran: 170, teksY: 1750 },
 ];
