@@ -34,6 +34,10 @@ JP.fonts = {
 const TEPI = [['#4b332e', 44], ['#ffffff', 30]];
 
 JP.templates = [
+  { id: 'rexybraw', nama: 'Rexybraw', layout: 'strip3', pola: 'lapis', bentuk: 'plakat', tepi: [['#33262b', 74], ['#1fb3ad', 60], ['#ffd24a', 38], ['#d42a4b', 20]], slots: [[150, 105, 600, 560], [150, 825, 600, 560], [150, 1545, 600, 560]], radius: 0, logo: '#178f8a',
+    lapis: [[5, 'sinar', 0, '#ffffff'], [3, 'catur', '#33262b', '#ffd24a'], [5, 'bintang', 2, '#ffe76b'], [2.4, 'papan', '#d99a55', '#8f5a34'], [4, 'kotak', 0, '#ffffff'], [5, 'komik', 2, '#ffd24a']],
+    warna: [['#5fd6cf', '#ffe76b', '#178f8a'], ['#ffc62e', '#ffe76b', '#d8433a'], ['#a98bf0', '#ffe76b', '#2f63d6']],
+    hiasan: [['mahkota', 790, 120, 210, 12], ['rexy-cekrek', 140, 640, 320, -4], ['rexy-joget', 760, 1390, 340, 4], ['#YUHUU!', 170, 1440, 70, -12], ['rexy-lompat', 125, 2110, 330, 0], ['rexy-semangat', 780, 2110, 330, 0]], teks: 'REXYBRAW', font: 'gembul', ukuran: 116, lebar: .5, teksY: 2235 },
   // Dunia penuh karakter. lapis: [tinggi, motif, warna latar, warna motif], angka 0 dan 2 ikut warna bingkai
   { id: 'kotak-mainan', nama: 'Kotak Mainan', layout: 'strip3', pola: 'lapis', bentuk: 'plakat', tepi: [['#33262b', 74], ['#e23b3b', 60], ['#ffd24a', 38], ['#2f63d6', 20]], slots: [[150, 105, 600, 560], [150, 825, 600, 560], [150, 1545, 600, 560]], radius: 0, logo: '#e23b3b',
     lapis: [[2, 'garis', '#c9452f', '#8f5a34'], [5, 'kotak', 0, '#fff6dc'], [3, 'polos', 2, 2], [2.4, 'papan', '#d99a55', '#8f5a34'], [3.4, 'titik', '#ffffff', '#33262b'], [5, 'kotak', 0, '#fff6dc'], [4, 'bintang', 2, '#ffd24a']],

@@ -210,10 +210,12 @@
   function sticker(c, im, x, y, s, rot) { c.save(); c.translate(x, y); c.rotate(rot * Math.PI / 180); c.drawImage(im, -s / 2, -s / 2, s, s); c.restore(); }
 
   // Tulisan seru di hiasan, ditulis '#DUAR!' di js/templates.js
-  function seru(c, teks, x, y, s, rot, p) {
+  function seru(c, teks, x, y, s, rot) {
     c.save(); c.translate(x, y); c.rotate(rot * Math.PI / 180); JP.setFont(c, 'gembul', s); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     c.strokeStyle = '#33262b'; c.lineWidth = s * .3; c.strokeText(teks, 0, 0); c.fillStyle = '#fff'; c.fillText(teks, 0, 0); c.restore();
   }
+
+  const hias = JP.hias = (c, id, x, y, s, r) => id[0] === '#' ? seru(c, id.slice(1), x, y, s, r) : sticker(c, JP.stickerImg(id), x, y, s, r);
 
   // Tulisan bingkai mengecil sendiri kalau kepanjangan
   function caption(c, t, L, st) {
@@ -236,7 +238,7 @@
   JP.drawBase = (c, t, st, k) => {
     const L = JP.tata(t); c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingQuality = 'high';
     patterns[t.pola](c, L.w, L.h, st.warna, (st.teks || st.tanggal) && (t.teksY || L.teksY), t);
-    const deco = bawah => t.hiasan.forEach(([id, x, y, s, r, b]) => { if (!!b !== bawah) return; if (id[0] === '#') return seru(c, id.slice(1), x, y, s, r, st.warna); sticker(c, JP.stickerImg(id), x, id.startsWith('intip-') ? y - s * .29 : y, s, r); });
+    const deco = bawah => (bawah || !st.tanpaHiasan) && t.hiasan.forEach(([id, x, y, s, r, b]) => { if (!!b === bawah) hias(c, id, x, id.startsWith('intip-') ? y - s * .29 : y, s, r); });
     deco(true); L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], st.filter)); deco(false); caption(c, t, L, st);
   };
   JP.textSize = it => { const c = JP._m || (JP._m = document.createElement('canvas').getContext('2d')); JP.setFont(c, it.font, it.s); return { w: c.measureText(it.teks).width + it.s * .3, h: it.s * 1.3 }; };
