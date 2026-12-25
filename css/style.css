@@ -36,7 +36,17 @@ h1{font-size:clamp(2.7rem,5.6vw,5.4rem);line-height:.96;font-weight:850;font-str
 #acak:hover{background:var(--tinta);color:#fff}
 .kepala :focus-visible{outline-color:#fff}
 .privasi{font-size:.9rem;max-width:46ch}
-#mesin{position:relative;height:270px;min-width:0}
+#mesin{position:relative;height:310px;min-width:0}
+.kepala{position:relative}
+#teman{position:absolute;inset:0;pointer-events:none}
+#teman img{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform}
+#teman img.dipegang{cursor:grabbing}
+#undian{position:fixed;inset:0;z-index:9;background:rgb(18 20 23/.94);display:grid;align-content:center;gap:22px;overflow:hidden;cursor:pointer}
+#undian .rel{position:relative;display:flex;gap:26px;width:max-content}
+#undian canvas{height:min(56vh,520px);display:block;opacity:.45}
+#undian .menang{opacity:1;outline:4px solid #fff;outline-offset:6px}
+#undian p{min-height:1.2em;text-align:center;font:850 clamp(1.8rem,5vw,3rem)/1.2 "Archivo";color:#fff}
+.kartu:active,.utama:active,.halus:active,.rekam:active,.kedua:active{scale:.97}
 .celah{position:absolute;inset:0 0 auto;height:20px;border-radius:10px;background:var(--tinta);box-shadow:inset 0 3px 0 rgb(0 0 0/.5)}
 .kertasKeluar{position:absolute;inset:10px 12px 0;display:flex;justify-content:space-between;gap:12px;overflow:hidden}
 .cetak{display:block;align-self:flex-start;flex:36 1 0;min-width:0;min-height:0;padding:0;border-radius:0}
@@ -74,6 +84,9 @@ body:has(#foto:not([hidden])){background:#121417}
 #video,#tinjau{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #video.cermin{transform:scaleX(-1)}
 #hitung{position:absolute;inset:0;display:grid;place-items:center;font:120px/1 "Anton";font:min(46cqw,46cqh,240px)/1 "Anton";color:#fff;text-shadow:0 2px 24px rgb(0 0 0/.45);pointer-events:none}
+#gaya{position:absolute;inset:auto 0 0;padding:10px 12px;background:rgb(18 20 23/.72);text-align:center;font-weight:750;font-size:1.08rem;z-index:1}
+.langsung{display:none}
+.terbang{position:fixed;z-index:8;object-fit:cover;transform-origin:0 0;pointer-events:none}
 #kilat{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #kilat.nyala{animation:kilat .45s ease-out}
 @keyframes kilat{0%{opacity:1}100%{opacity:0}}
@@ -103,6 +116,10 @@ body:has(#foto:not([hidden])){background:#121417}
 .benda svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .benda .hapus{left:-22px;top:-22px}.benda .putar{right:-22px;bottom:-22px;cursor:nwse-resize}
 .geserFoto{box-shadow:inset 0 0 0 4px var(--utama)}
+.alat{display:flex;gap:8px;padding:2px 14px 6px}.alat button{flex:1;min-height:44px;padding:6px 10px;font-size:.94rem}
+.hantu{position:fixed;z-index:9;translate:-50% -50%;pointer-events:none}
+.pilihan button{flex:none;padding:0;min-height:0;border-radius:0}.pilihan canvas{display:block;height:118px}
+.pilihan button[aria-pressed=true]{outline:3px solid var(--utama);outline-offset:2px}
 .laci{flex:none;background:var(--permukaan);border-radius:0;padding:8px 0 10px}
 #tab{display:flex;justify-content:center;gap:2px;padding:0 8px}
 #tab button{flex:1;max-width:120px;padding:6px 4px;min-height:44px;border-radius:0;color:var(--redup);border-bottom:3px solid transparent;font-size:.95rem}
@@ -134,7 +151,8 @@ body:has(#foto:not([hidden])){background:#121417}
 
 /* Hasil */
 .hasilIsi{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:8px 18px 18px}
-.hasilGambar{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+.hasilGambar{position:relative;flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+#celahHasil{position:absolute;height:14px;border-radius:7px;background:var(--tinta);z-index:1}
 #gambar{max-width:100%;max-height:55vh;max-height:100cqh;box-shadow:0 5px 18px rgb(20 25 35/.24)}
 .hasilAksi{flex:none;display:grid;gap:9px;width:100%;max-width:440px;margin:auto}
 #ukuran,.kecilTeks,#kabar{font-size:.88rem;text-align:center;color:var(--redup)}
@@ -142,7 +160,8 @@ body:has(#foto:not([hidden])){background:#121417}
 
 @media(min-width:900px){
   .fotoIsi,.hiasIsi,.hasilIsi{flex-direction:row;gap:26px;padding:10px 20px 26px}
-  .kendali{width:360px;align-content:center;gap:18px}
+  .langsung{display:grid;place-items:center;width:260px;min-height:0;overflow:hidden}#langsung{cursor:pointer}
+  .kendali{width:340px;align-content:center;gap:18px}
   #slot button{height:76px;width:74px}
   .laci{width:400px;border-radius:6px;display:flex;flex-direction:column}
   #isiTab{flex:1;height:auto}.gulir,.hurufs{flex-wrap:wrap}

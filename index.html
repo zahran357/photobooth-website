@@ -9,7 +9,7 @@
 <meta property="og:description" content="Pilih template, foto, hias, lalu simpan. Tanpa login.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='1' width='18' height='30' rx='3' fill='%231549c4'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='10' y='4' width='12' height='6'/%3E%3Crect x='10' y='12' width='12' height='6'/%3E%3Crect x='10' y='20' width='12' height='6'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <noscript>Website ini butuh JavaScript. Nyalakan JavaScript di browsermu, lalu muat ulang halaman.</noscript>
@@ -32,8 +32,10 @@
 <main id="foto" class="layar" hidden>
   <header class="bar"><button class="kembali" data-kembali>Kembali</button><h2 id="fotoJudul" tabindex="-1"></h2><button id="lanjut" class="utama kecil" disabled>Hias</button></header>
   <div class="fotoIsi">
+    <div class="langsung"><canvas id="langsung" role="img" aria-label="Pratinjau template dengan fotomu"></canvas></div>
     <div class="kamera">
       <div id="bidik"><video id="video" autoplay muted playsinline></video><img id="tinjau" alt="Foto yang sudah diambil" hidden>
+        <p id="gaya" hidden></p>
         <div id="hitung" aria-live="assertive"></div><div id="kilat"></div>
         <div id="pesan" hidden></div></div>
     </div>
@@ -41,7 +43,7 @@
       <div id="slot" role="group" aria-label="Foto"></div>
       <p id="petunjuk" role="status"></p>
       <div class="baris" id="aturKamera"><div id="detik" class="pil" role="group" aria-label="Hitung mundur"></div>
-        <button id="balik" class="halus">Ganti kamera</button></div>
+        <button id="balik" class="halus">Ganti kamera</button><button id="suara" class="halus" aria-pressed="true">Suara nyala</button></div>
       <div class="baris aksi"><button id="jepret" class="rekam">Mulai foto</button><button id="unggah" class="halus">Upload foto</button></div>
       <input id="berkas" type="file" accept="image/*" multiple hidden>
     </div>
@@ -53,6 +55,7 @@
   <div class="hiasIsi">
     <div id="panggung"><div id="kertas"><canvas id="kanvas" aria-label="Pratinjau hasil foto" role="img"></canvas><div id="lapis"></div></div></div>
     <div class="laci">
+      <div class="alat"><button id="urung" class="halus" disabled>Urungkan</button><button id="kocok" class="halus">Acak hiasan</button></div>
       <div id="tab" role="tablist"></div>
       <div id="isiTab" role="tabpanel"></div>
     </div>
@@ -62,7 +65,7 @@
 <main id="hasil" class="layar" hidden>
   <header class="bar"><button class="kembali" data-kembali>Kembali</button><h2 tabindex="-1">Hasil</h2><span></span></header>
   <div class="hasilIsi">
-    <div class="hasilGambar"><img id="gambar" alt="Hasil photobooth"></div>
+    <div class="hasilGambar"><div id="celahHasil" hidden></div><img id="gambar" alt="Hasil photobooth"></div>
     <div class="hasilAksi">
       <p id="ukuran"></p>
       <a id="unduh" class="tombol utama">Download PNG</a>
@@ -74,13 +77,14 @@
   </div>
 </main>
 
-<script src="js/config.js?v=6"></script>
-<script src="js/themes.js?v=6"></script>
-<script src="js/stickers.js?v=6"></script>
-<script src="js/hewan.js?v=6"></script>
-<script src="js/dunia.js?v=6"></script>
-<script src="js/templates.js?v=6"></script>
-<script src="js/render.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/config.js?v=7"></script>
+<script src="js/themes.js?v=7"></script>
+<script src="js/stickers.js?v=7"></script>
+<script src="js/hewan.js?v=7"></script>
+<script src="js/dunia.js?v=7"></script>
+<script src="js/templates.js?v=7"></script>
+<script src="js/render.js?v=7"></script>
+<script src="js/hidup.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>
