@@ -80,8 +80,8 @@
     });
     // Salinan kecil untuk undian, supaya tidak ikut berubah saat kartu disentuh kursor
     kartuSemua = kartu.map(k => ({ t: k.t, c: hidup.salin(k.c, 520) }));
-    const bagian = (judul, isi) => [el('h2', {}, judul), ...isi.map(x => x.e)];
-    $('galeri').replaceChildren(...[['Keliling dunia'], ['Film pahlawan super', 'pahlawan'], ['Film dunia mainan', 'mainan']].flatMap(([judul, film]) => bagian(judul, kartu.filter(k => k.t.film === film))));
+    const bagian = ([judul, latar, grup]) => el('section', { class: 'babak b-' + latar }, JP.suasana(latar), ...(grup ? [] : [$('bebasJumlah')]), el('h2', {}, judul), ...(latar === 'kampus' ? [el('p', {}, 'Kampusmu belum ada? Pakai Kartu Mahasiswa, lalu ganti tulisannya saat menghias. Bingkai ini buatan Jepretin, bukan bingkai resmi kampus.')] : []), ...kartu.filter(k => k.t.grup === grup).map(k => k.e));
+    $('galeri').replaceChildren(...[['Keliling dunia', 'dunia'], ['Anak kampus', 'kampus', 'kampus'], ['Film pahlawan super', 'pahlawan', 'pahlawan'], ['Film dunia mainan', 'mainan', 'mainan']].map(bagian));
   }
   function beranda() {
     galeri();

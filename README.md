@@ -18,6 +18,9 @@ Tanpa login dan tanpa database. Semua foto diproses di perangkat pengguna.
 | Susunan untuk 1 sampai 6 foto | `js/jumlah.js` |
 | Pemandangan dan gaya judul template kota | `js/kota.js` |
 | Stiker kota | `js/stikerkota.js` |
+| Latar animasi di halaman depan | `js/suasana.js` |
+| Pemandangan template kampus | `js/kampus.js` |
+| Mahasiswa dan benda kampus | `js/stikerkampus.js` |
 | Pemandangan dan gaya judul template film | `js/film.js` |
 | Pahlawan dan mainan untuk template film | `js/stikerfilm.js` |
 | Fitur stiker buatan sendiri | `js/stikerku.js` |
