@@ -10,6 +10,7 @@ Tanpa login dan tanpa database. Semua foto diproses di perangkat pengguna.
 | Ganti nama atau tema website | `js/config.js` (nama untuk pratinjau link ada di `index.html`) |
 | Tambah tema warna website | `js/themes.js` |
 | Tambah atau ubah template | `js/templates.js` |
+| Karakter dan benda untuk template dunia | `js/dunia.js` |
 | Tambah stiker | `js/stickers.js` |
 | Tambah pola latar atau filter | `js/render.js` |
 

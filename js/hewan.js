@@ -36,16 +36,17 @@
   };
 
   const utuh = {}, bagian = {};
-  for (const [id, h] of Object.entries(JP.hewan)) {
+  const buat = (id, h) => {
     const k = h.kaki || h.c, L = h.luar || h.c, tapak = id === 'hitam' || k === '#4a4550' ? '#ffb7b2' : '#e9938f';
     const kepala = (h.blk || '') + `<ellipse cx="100" cy="${h.cy || 108}" rx="${h.rx || 72}" ry="${h.ry || 56}" fill="${h.c}" ${g}/>` + h.muka + (h.dpn || '');
     const jari = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="18" ry="15" fill="${k}" ${g}/><path d="M${x - 6} ${y + 5}v7M${x + 6} ${y + 5}v7" stroke="${G}" stroke-width="4" stroke-linecap="round"/>`;
-    utuh[id] = `${dua(s => `<ellipse cx="${X(s, 26)}" cy="184" rx="18" ry="11" fill="${k}" ${g}/>`)}<ellipse cx="100" cy="157" rx="45" ry="33" fill="${L}" ${g}/><ellipse cx="100" cy="164" rx="25" ry="20" fill="${h.perut || '#fff'}" opacity=".85"/>${dua(s => `<ellipse cx="${X(s, 43)}" cy="154" rx="11" ry="17" transform="rotate(${s * -28} ${X(s, 43)} 154)" fill="${k}" ${g}/>`)}<g transform="translate(18 4) scale(.82)">${kepala}</g>${h.badan || ''}`;
+    utuh[id] = `${h.mantel || ''}${dua(s => `<ellipse cx="${X(s, 26)}" cy="184" rx="18" ry="11" fill="${k}" ${g}/>`)}<ellipse cx="100" cy="157" rx="45" ry="33" fill="${L}" ${g}/><ellipse cx="100" cy="164" rx="25" ry="20" fill="${h.perut || '#fff'}" opacity=".85"/>${dua(s => `<ellipse cx="${X(s, 43)}" cy="154" rx="11" ry="17" transform="rotate(${s * -28} ${X(s, 43)} 154)" fill="${k}" ${g}/>`)}<g transform="translate(18 4) scale(.82)">${kepala}</g>${h.badan || ''}`;
     bagian['intip-' + id] = `<clipPath id="p"><path d="M-20-40H220V158H-20Z"/></clipPath><g clip-path="url(#p)">${kepala}</g>${jari(56, 158)}${jari(144, 158)}`;
     bagian['kepala-' + id] = kepala;
     bagian['tangan-' + id] = `<ellipse cx="100" cy="100" rx="82" ry="56" fill="${k}" ${g}/><path d="M150 80h22M154 100h24M150 120h22" stroke="${G}" stroke-width="6" stroke-linecap="round"/>`;
     bagian['kaki-' + id] = `<ellipse cx="100" cy="100" rx="80" ry="74" fill="${k}" ${g}/><ellipse cx="100" cy="122" rx="34" ry="27" fill="${tapak}"/><circle cx="56" cy="84" r="13" fill="${tapak}"/><circle cx="84" cy="64" r="13" fill="${tapak}"/><circle cx="116" cy="64" r="13" fill="${tapak}"/><circle cx="144" cy="84" r="13" fill="${tapak}"/>`;
-  }
+  };
+  Object.entries(JP.hewan).forEach(([id, h]) => buat(id, h));
   // Rusa punya kuku, bukan bantalan kaki
   bagian['kaki-rusa'] = `<ellipse cx="100" cy="100" rx="80" ry="74" fill="#c98d5b" ${g}/><path d="M94 52C54 56 44 116 62 142q18 14 32 4ZM106 52c40 4 50 64 32 90q-18 14-32 4Z" fill="#6d4630"/>`;
   const benda = {
@@ -58,4 +59,7 @@
   };
   JP.stickers = { ...utuh, ...benda, ...JP.stickers, ...bagian };
   JP.stickerHidden.push(...Object.keys(bagian));
+
+  // Dipakai js/dunia.js untuk membuat karakter berkostum
+  JP.seni = { G, g, dua, X, mata, pipi, mulut, buat, utuh, bagian };
 })();
