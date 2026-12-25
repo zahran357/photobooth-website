@@ -4,6 +4,6 @@ JP.config = {
   nama: 'Jepretin',
   // Kata besar di halaman depan, muncul setelah hitungan 3, 2, 1. Logonya ada di img/logo.svg
   seruan: 'Cekrek!',
-  // Pilihan tema tampilan ada di js/themes.js: 'studio' atau 'natal'
-  tema: 'studio',
+  // Pilihan tema tampilan ada di js/themes.js: 'genz', 'studio', atau 'natal'
+  tema: 'genz',
 };

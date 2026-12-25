@@ -5,7 +5,7 @@
   const salin = (asal, tinggi) => { const c = buat('canvas'); c.height = tinggi; c.width = Math.round(asal.width / asal.height * tinggi); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(asal, 0, 0, c.width, c.height); return c; };
 
   // Karakter yang berdiri di halaman depan. Bisa ditarik, dilempar, dan diketuk supaya melompat
-  const TEMAN = ['jagoan-oren', 'naga', 'bajak-beruang', 'monsterungu', 'sihir-hitam'];
+  const TEMAN = ['boba', 'kata-gaskeun', 'gummy', 'bungasenyum', 'jedai'];
   function teman(kepala) {
     const wadah = buat('div'); wadah.id = 'teman'; wadah.setAttribute('aria-hidden', 'true'); kepala.append(wadah);
     let W, H, S, kiri, jalan = 0, lalu = 0; const lebarLayar = matchMedia('(min-width:760px)');
@@ -134,5 +134,5 @@
   const GAYA = ['Pura-pura kaget', 'Senyum paling lebar', 'Dua jari di pipi', 'Tunjuk ke kamera', 'Tatap jauh ke samping', 'Kembungkan pipi', 'Bikin hati pakai tangan', 'Gaya pahlawan super', 'Muka paling serius', 'Tangan jadi teropong', 'Pura-pura ketawa', 'Topang dagu'];
   const gaya = () => [...GAYA].sort(() => Math.random() - .5);
 
-  JP.hidup = { diam, salin, teman, undian, kartu, suara, gaya };
+  JP.hidup = { diam, salin, teman, undian, kartu, suara, gaya, hambur };
 })();

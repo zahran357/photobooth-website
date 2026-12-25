@@ -167,14 +167,18 @@
     retro: { nama: 'Retro', m: [[.82, .24, .06, 14], [.1, .82, .06, 12], [.08, .18, .58, 26]], g: 16 },
     pudar: { nama: 'Pudar', m: [[.72, .1, .04, 42], [.06, .74, .05, 42], [.05, .1, .7, 46]] },
     hitamputih: { nama: 'Hitam putih', m: [[.35, .68, .13, -14], [.35, .68, .13, -14], [.35, .68, .13, -14]], g: 10 },
+    // geser: warna merah dan biru sedikit bergeser seperti kamera lama
+    digicam: { nama: 'Digicam', m: [[1.2, .02, 0, -14], [0, 1.2, .02, -10], [.02, .04, 1.2, 2]], g: 20, geser: .0025 },
+    vhs: { nama: 'VHS', m: [[.92, .16, .04, 6], [.04, .92, .08, 2], [.1, .06, .9, 22]], g: 30, geser: .008 },
+    y2k: { nama: 'Y2K', m: [[1.06, .02, .1, 14], [.02, .94, .06, 2], [.08, .02, 1.12, 24]], geser: .0015 },
   };
   JP.applyFilter = (src, id) => {
     const f = JP.filters[id]; if (!f || !f.m) return src;
     const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
     const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0);
-    const d = x.getImageData(0, 0, c.width, c.height), a = d.data, [R, G, B] = f.m, rand = rng(3), gr = f.g || 0;
+    const d = x.getImageData(0, 0, c.width, c.height), a = d.data, [R, G, B] = f.m, rand = rng(3), gr = f.g || 0, s = f.geser ? Math.max(1, Math.round(c.width * f.geser)) * 4 : 0, asal = s ? a.slice() : a, n4 = a.length;
     for (let i = 0; i < a.length; i += 4) {
-      const r = a[i], g = a[i + 1], b = a[i + 2], n = gr ? (rand() - .5) * gr : 0;
+      const r = s ? asal[Math.max(0, i - s)] : a[i], g = a[i + 1], b = s ? asal[Math.min(n4 - 4, i + s) + 2] : a[i + 2], n = gr ? (rand() - .5) * gr : 0;
       a[i] = R[0] * r + R[1] * g + R[2] * b + R[3] + n; a[i + 1] = G[0] * r + G[1] * g + G[2] * b + G[3] + n; a[i + 2] = B[0] * r + B[1] * g + B[2] * b + B[3] + n;
     }
     x.putImageData(d, 0, 0); return c;
@@ -185,7 +189,7 @@
     const m = JP.fonts[font].css.match(/^(.*?)(".*")$/);
     c.font = `${m[1]}${size}px ${m[2]}, sans-serif`;
   };
-  JP.newState = t => ({ photos: [], filter: 'asli', warna: t.warna[0], teks: t.teks, tanggal: true, items: [] });
+  JP.newState = t => ({ photos: [], filter: t.filter || 'asli', warna: t.warna[0], teks: t.teks, tanggal: true, items: [] });
 
   // Bagian foto yang masih bisa digeser di dalam kotaknya
   JP.crop = (ph, w, h) => {
@@ -230,7 +234,7 @@
     if (st.tanggal) {
       const d = L.w * .036; JP.setFont(c, t.font === 'mesin' || t.font === 'piksel' ? t.font : 'bersih', d);
       const dy = t.tanggalY || (st.teks ? y + z * (t.logo ? .85 : .62) + d * .75 : y);
-      if (t.logo || t.kota) { c.lineJoin = 'round'; c.strokeStyle = '#33262b'; c.lineWidth = d * .5; c.strokeText(JP.tanggal(), L.w / 2, dy); c.fillStyle = '#fff'; }
+      if (t.tinta) c.fillStyle = t.tinta; else if (t.logo || t.kota) { c.lineJoin = 'round'; c.strokeStyle = '#33262b'; c.lineWidth = d * .5; c.strokeText(JP.tanggal(), L.w / 2, dy); c.fillStyle = '#fff'; }
       c.fillText(JP.tanggal(), L.w / 2, dy);
     }
   }

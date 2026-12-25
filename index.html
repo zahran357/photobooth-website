@@ -16,7 +16,7 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 <noscript>Website ini butuh JavaScript. Nyalakan JavaScript di browsermu, lalu muat ulang halaman.</noscript>
@@ -26,8 +26,9 @@
     <div class="ajak">
       <h1 id="merek"></h1>
       <button id="aba" aria-label="Tiga, dua, satu, cekrek! Ketuk untuk memotret Rexy"><i>3</i><i>2</i><i>1</i><b></b></button>
-      <p class="intro">Pilih template, ambil foto, hias, lalu simpan. Gratis dan tanpa login.</p>
-      <div class="ajakTombol"><button id="cobaWajah">Lihat wajahmu di semua template</button><button id="acak">Pilihkan template acak</button><button id="fotoRexy" hidden>Foto Rexy</button></div>
+      <p class="intro">Pilih template, jepret, hias, langsung jadi bahan upload. Gratis, gak pake login.</p>
+      <div class="ajakTombol"><button id="cobaWajah">Lihat wajahmu di semua template</button><button id="acak">Gacha template</button><button id="fotoRexy" hidden>Foto Rexy</button></div>
+      <div id="mood"></div>
       <p class="privasi">Fotomu tidak dikirim ke mana pun. Semua diproses di HP atau laptopmu.</p>
     </div>
     <div id="bilik">
@@ -36,9 +37,10 @@
       <div class="keluar"><i class="celah"></i><div id="cetakan"></div></div>
     </div>
   </div></header>
-  <p id="bebasJumlah">Jumlah fotonya bebas. Pilih template yang kamu suka, lalu tentukan sendiri mau 1 sampai 6 foto.</p>
+  <div id="tiker" aria-hidden="true"><div></div></div>
+  <p id="bebasJumlah">Sendirian bisa, satu geng juga bisa. Pilih template yang paling kamu, lalu tentukan sendiri mau 1 sampai 6 foto.</p>
   <div id="galeri"></div>
-  <section id="ajakan"><i class="rol"></i><img src="img/rexy-joget.png" alt="" width="180" height="180" loading="lazy"><div><h2>Lebih seru ramai-ramai</h2><p>Kirim link ini ke temanmu, lalu adu siapa yang hasilnya paling lucu.</p><button class="ajakTeman">Ajak teman</button></div></section>
+  <section id="ajakan"><i class="rol"></i><img src="img/rexy-joget.png" alt="" width="180" height="180" loading="lazy"><div><h2>Tag bestie kamu</h2><p>Kirim link ini ke grup, lalu adu siapa yang hasilnya paling kocak.</p><button class="ajakTeman">Ajak teman</button></div></section>
   <footer>Foto contoh oleh <a href="https://www.pexels.com/@limoo-3859717/" rel="noopener">limoo di Pexels</a>.</footer>
 </main>
 
@@ -47,7 +49,7 @@
   <div class="fotoIsi">
     <div class="langsung"><canvas id="langsung" role="img" aria-label="Pratinjau template dengan fotomu"></canvas></div>
     <div class="kamera">
-      <div id="bidik"><video id="video" autoplay muted playsinline></video><img id="tinjau" alt="Foto yang sudah diambil" hidden>
+      <div id="bidik"><video id="video" autoplay muted playsinline></video><img id="tinjau" alt="Foto yang sudah diambil" hidden><i class="sudut" aria-hidden="true"></i>
         <p id="gaya" hidden></p>
         <div id="hitung" aria-live="assertive"></div><div id="kilat"></div>
         <div id="pesan" hidden></div></div>
@@ -81,35 +83,39 @@
   <div class="hasilIsi">
     <div class="hasilGambar"><div id="celahHasil" hidden></div><img id="gambar" alt="Hasil photobooth"></div>
     <div class="hasilAksi">
-      <p id="ukuran"></p>
+      <div id="caption"><small>Bingung caption?</small><p id="isiCaption"></p><div><button id="gantiCaption">Ganti</button><button id="salinCaption">Salin</button></div></div>
       <a id="unduh" class="tombol utama">Download PNG</a>
       <button id="bagikan" class="kedua" hidden>Bagikan</button>
       <div class="aksi"><button id="ulang" class="halus">Bikin baru</button><button class="ajakTeman halus">Ajak teman</button></div>
+      <p id="ukuran"></p>
       <p class="kecilTeks">Tombol download tidak jalan? Tekan lama gambarnya, lalu pilih simpan gambar.</p>
       <p id="kabar" role="status"></p>
     </div>
   </div>
 </main>
 
-<script src="js/config.js?v=15"></script>
-<script src="js/themes.js?v=15"></script>
-<script src="js/stickers.js?v=15"></script>
-<script src="js/hewan.js?v=15"></script>
-<script src="js/dunia.js?v=15"></script>
-<script src="js/stikerkota.js?v=15"></script>
-<script src="js/stikermainan.js?v=15"></script>
-<script src="js/stikerkampus.js?v=15"></script>
-<script src="js/kota.js?v=15"></script>
-<script src="js/kampus.js?v=15"></script>
-<script src="js/templates.js?v=15"></script>
-<script src="js/jumlah.js?v=15"></script>
-<script src="js/render.js?v=15"></script>
-<script src="js/lanskap.js?v=15"></script>
-<script src="js/suasana.js?v=15"></script>
-<script src="js/hidup.js?v=15"></script>
-<script src="js/stikerku.js?v=15"></script>
-<script src="js/wajah.js?v=15"></script>
-<script src="js/rexy.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/config.js?v=16"></script>
+<script src="js/themes.js?v=16"></script>
+<script src="js/stickers.js?v=16"></script>
+<script src="js/hewan.js?v=16"></script>
+<script src="js/dunia.js?v=16"></script>
+<script src="js/stikerkota.js?v=16"></script>
+<script src="js/stikermainan.js?v=16"></script>
+<script src="js/stikerkampus.js?v=16"></script>
+<script src="js/stikergenz.js?v=16"></script>
+<script src="js/kota.js?v=16"></script>
+<script src="js/kampus.js?v=16"></script>
+<script src="js/genz.js?v=16"></script>
+<script src="js/templates.js?v=16"></script>
+<script src="js/jumlah.js?v=16"></script>
+<script src="js/render.js?v=16"></script>
+<script src="js/lanskap.js?v=16"></script>
+<script src="js/suasana.js?v=16"></script>
+<script src="js/hidup.js?v=16"></script>
+<script src="js/pesta.js?v=16"></script>
+<script src="js/stikerku.js?v=16"></script>
+<script src="js/wajah.js?v=16"></script>
+<script src="js/rexy.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>
