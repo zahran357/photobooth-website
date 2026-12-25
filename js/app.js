@@ -64,21 +64,31 @@
 
   // ---------- Beranda ----------
   const NS = 'http://www.w3.org/2000/svg';
-  function beranda() {
+  // Tombol jumlah foto. n = 0 berarti jumlah bawaan tiap template
+  function tombolJumlah(wadah, pilihan, n, ganti) {
+    const g = el('div', { class: 'pil', role: 'group', 'aria-label': 'Jumlah foto' }, ...pilihan.map(i => el('button', { 'aria-pressed': i === n, 'aria-label': i ? `${i} foto` : 'Jumlah foto bawaan', onclick: e => { if (e.currentTarget.getAttribute('aria-pressed') === 'true') return; tekan(g, e.currentTarget); ganti(i); } }, i ? String(i) : 'Bawaan')));
+    wadah.replaceChildren(el('span', {}, 'Jumlah foto'), g); return wadah;
+  }
+  let jumlah = 0;
+  function galeri() {
     const contoh = JP.samples();
-    const kartu = JP.templates.map((t, n) => {
-      const L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % contoh.length] }));
+    const kartu = JP.templates.map((asal, n) => {
+      const t = JP.varian(asal, jumlah), L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % contoh.length] }));
       const jml = L.slots.length, c = JP.render(t, s, 680 / L.h);
       const e = el('button', { class: 'kartu', style: `--r:${L.w / L.h}` }, el('span', { class: 'muka' }, c), el('strong', {}, t.nama), el('small', {}, `${jml} foto${t.layout.startsWith('story') ? ', story' : ''}`));
       hidup.kartu(e, c, t, s, L, () => pilih(t));
       return { t, e, c };
     });
-    // Salinan kecil untuk tab Template dan undian, supaya tidak ikut berubah saat kartu disentuh kursor
+    // Salinan kecil untuk undian, supaya tidak ikut berubah saat kartu disentuh kursor
     kartuSemua = kartu.map(k => ({ t: k.t, c: hidup.salin(k.c, 520) }));
     const bagian = (judul, isi) => [el('h2', {}, judul), ...isi.map(x => x.e)];
     $('galeri').replaceChildren(...bagian('Keliling dunia', kartu.filter(k => k.t.kota)), ...bagian('Penuh karakter', kartu.filter(k => !k.t.kota)));
+  }
+  function beranda() {
+    galeri();
+    tombolJumlah($('pilihJumlah'), [0, ...JP.JUMLAH], 0, n => { jumlah = n; galeri(); if (!hidup.diam()) $('galeri').querySelectorAll('.muka').forEach((m, i) => { if (i < 14) m.animate([{ transform: 'scale(.86) rotate(-2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: i * 28, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'backwards' }); }); });
     hidup.teman(document.querySelector('.kepala'));
-    if (dalamApp) $('galeri').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
+    if (dalamApp) $('pilihJumlah').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
   }
   // Bilik Rexy di bagian atas. Model 3D dimuat belakangan supaya daftar template muncul lebih dulu
   function bilik() {
@@ -120,7 +130,7 @@
       cetak(hasil); rexy.ekspresi('lompat', 1700, false); bilang('Sekarang giliranmu!'); nyalakan(-1); rexy.kunci(false); await tidur(2300); sibuk = false; b.disabled = false;
     });
   }
-  $('acak').addEventListener('click', () => { const l = JP.templates.filter(t => t !== tpl); const t = l[Math.floor(Math.random() * l.length)], k = kartuSemua.find(k => k.t === t); if (k && !$('undian')) hidup.undian(kartuSemua, k, pilih); });
+  $('acak').addEventListener('click', () => { const l = kartuSemua.filter(k => k.t !== tpl), k = l[Math.floor(Math.random() * l.length)]; if (k && !$('undian')) hidup.undian(kartuSemua, k, pilih); });
   function pilih(t) {
     if (tpl !== t) { tpl = t; st = JP.newState(t); }
     hidup.suara.siap();
@@ -201,6 +211,8 @@
   $('suara').addEventListener('click', e => { const n = hidup.suara.nyala = !hidup.suara.nyala; e.currentTarget.setAttribute('aria-pressed', n); e.currentTarget.textContent = n ? 'Suara nyala' : 'Suara mati'; hidup.suara.siap(); hidup.suara.bip(); });
   function masukFoto() {
     $('fotoJudul').textContent = tpl.nama; aktif = Math.max(0, kosong());
+    // Foto yang sudah diambil tetap disimpan walau jumlahnya dikurangi
+    tombolJumlah($('jumlahFoto'), JP.JUMLAH, slots().length, n => { pakai(JP.varian(tpl, n)); aktif = Math.max(0, kosong()); gambarFoto(); });
     bukaKamera(); langsung();
   }
   function gambarFoto() {
@@ -211,18 +223,19 @@
       const b = el('button', { 'aria-pressed': i === aktif, 'aria-label': `Foto ${i + 1}${foto[i] ? ', sudah terisi' : ', kosong'}`, onclick: () => { aktif = i; gambarFoto(); } }, foto[i] ? '' : String(i + 1));
       if (foto[i]) b.style.backgroundImage = `url(${foto[i].mini})`; b.disabled = sibuk; return b;
     }));
+    $('jumlahFoto').querySelectorAll('button').forEach(b => { b.disabled = sibuk; });
     $('tinjau').hidden = !ada || sibuk; if (ada) $('tinjau').src = foto[aktif].mini;
     $('lanjut').disabled = !terisi() || sibuk; $('unggah').disabled = $('balik').disabled = sibuk;
     $('jepret').disabled = !kam; $('jepret').textContent = sibuk ? 'Berhenti' : ada ? 'Ulangi foto ini' : 'Mulai foto';
     $('unggah').textContent = ada ? 'Ganti dari galeri' : 'Upload foto';
     const sisa = s.filter((_, i) => !foto[i]).length;
-    $('petunjuk').textContent = sibuk ? `Foto ${aktif + 1} dari ${n}` : terisi() ? 'Sudah lengkap. Ketuk foto untuk mengulang, atau lanjut Hias.' : sisa === n ? `Template ini butuh ${n} foto.` : `Kurang ${sisa} foto lagi.`;
+    $('petunjuk').textContent = sibuk ? `Foto ${aktif + 1} dari ${n}` : terisi() ? 'Sudah lengkap. Ketuk foto untuk mengulang, atau lanjut Hias.' : sisa === n ? `Siapkan ${n} gaya untuk ${n} foto.` : `Kurang ${sisa} foto lagi.`;
   }
   [3, 5, 10].forEach(d => $('detik').append(el('button', { 'aria-pressed': d === detik, onclick: e => { detik = d; tekan($('detik'), e.currentTarget); } }, d + ' detik')));
   $('balik').addEventListener('click', () => { depan = !depan; bukaKamera(); });
 
   function simpan(i, sumber, sx, sy, sw, sh, py = .5) {
-    const k = Math.min(1, 1600 / Math.max(sw, sh)), c = document.createElement('canvas');
+    const k = Math.min(1, 1920 / Math.max(sw, sh)), c = document.createElement('canvas');
     c.width = Math.round(sw * k); c.height = Math.round(sh * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
     x.drawImage(sumber, sx, sy, sw, sh, 0, 0, c.width, c.height);
     const m = document.createElement('canvas'), q = Math.min(1, 700 / Math.max(c.width, c.height)); m.width = Math.max(1, c.width * q); m.height = Math.max(1, c.height * q); m.getContext('2d').drawImage(c, 0, 0, m.width, m.height);
@@ -239,8 +252,8 @@
       for (let d = detik; d > 0 && no === jalan; d--) { $('hitung').textContent = d; hidup.suara.bip(d === 1 ? 990 : 660); if (!hidup.diam()) $('hitung').animate([{ scale: 1.5, opacity: 0 }, { scale: 1, opacity: 1, offset: .25 }, { scale: 1, opacity: 1, offset: .8 }, { scale: .8, opacity: 0 }], { duration: 1000 }); await tidur(1000); }
       $('hitung').textContent = ''; if (no !== jalan) break;
       const W = video.videoWidth, H = video.videoHeight; if (!W) break;
-      const r = slots()[i][2] / slots()[i][3], sw = Math.min(W, H * r), sh = sw / r;
-      simpan(i, video, (W - sw) / 2, (H - sh) / 2, sw, sh); // tidak dicerminkan, jadi tulisan terbaca benar
+      // Seluruh gambar kamera disimpan supaya tetap pas saat susunannya diganti. Tidak dicerminkan, jadi tulisan terbaca benar
+      simpan(i, video, 0, 0, W, H);
       $('kilat').classList.remove('nyala'); void $('kilat').offsetWidth; $('kilat').classList.add('nyala'); hidup.suara.jepret(); $('gaya').hidden = true; gambarFoto(); terbang(i); await tidur(700);
     }
     $('gaya').hidden = true; delete $('foto').dataset.sibuk; if (layar === 'foto') gambarFoto();
@@ -287,7 +300,7 @@
   }
   // Riwayat untuk tombol Urungkan. Dicatat sesaat setelah perubahan berhenti
   let riwayat = [], tundaCatat = 0;
-  const potret = () => JSON.stringify({ t: tpl.id, geser: foto.map(f => f ? [f.px, f.py] : 0), st: { ...st, photos: [] } });
+  const potret = () => JSON.stringify({ t: tpl.id, n: slots().length, geser: foto.map(f => f ? [f.px, f.py] : 0), st: { ...st, photos: [] } });
   function catat() {
     clearTimeout(tundaCatat); if (!tpl || !riwayat.length) return;
     const p = potret(); if (p !== riwayat[riwayat.length - 1]) { riwayat.push(p); if (riwayat.length > 60) riwayat.shift(); }
@@ -295,7 +308,7 @@
   }
   function urungkan() {
     catat(); if (riwayat.length < 2) return; riwayat.pop(); const p = JSON.parse(riwayat[riwayat.length - 1]);
-    tpl = JP.templates.find(t => t.id === p.t); st = { ...p.st, photos: slots().map((_, i) => foto[i]) }; p.geser.forEach((g, i) => { if (g && foto[i]) [foto[i].px, foto[i].py] = g; });
+    tpl = JP.varian(JP.templates.find(t => t.id === p.t), p.n); st = { ...p.st, photos: slots().map((_, i) => foto[i]) }; p.geser.forEach((g, i) => { if (g && foto[i]) [foto[i].px, foto[i].py] = g; });
     pilihan = null; ukur(); isiTab(); $('urung').disabled = riwayat.length < 2;
   }
   $('urung').addEventListener('click', urungkan);
@@ -318,11 +331,15 @@
     sudut.forEach(([x, y]) => { const it = { jenis: 'stiker', id: acakDari(id), s: L.w * (.17 + Math.random() * .07), x, y, rot: Math.random() * 30 - 15, acak: 1 }; batas(it); st.items.push(it); membal(it); });
     lapis(); gambar(true); if (tab === 'Filter' || tab === 'Bingkai') isiTab();
   });
-  function gantiTemplate(t) {
-    if (t === tpl) return; catat(); const a = JP.tata(tpl), b = JP.tata(t), k = b.w / a.w, lama = st, teksLama = tpl.teks; tpl = t;
+  // Memakai template atau jumlah foto lain tanpa menghilangkan hiasan yang sudah dipasang
+  function pakai(t) {
+    if (t === tpl) return; const a = JP.tata(tpl), b = JP.tata(t), k = b.w / a.w, lama = st, teksLama = tpl.teks, asalLama = tpl.asal || tpl; tpl = t;
     st = { ...JP.newState(t), filter: lama.filter, tanggal: lama.tanggal, items: lama.items.map(i => ({ ...i, x: i.x * k, y: i.y * b.h / a.h, s: i.s * k })), photos: slots().map((_, i) => foto[i]) };
-    if (lama.teks !== teksLama) st.teks = lama.teks;
-    pilihan = null; ukur(); if (!hidup.diam()) $('kertas').animate([{ scale: .94, opacity: .3 }, { scale: 1, opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    if (lama.teks !== teksLama) st.teks = lama.teks; if ((t.asal || t) === asalLama) st.warna = lama.warna;
+    pilihan = null;
+  }
+  function gantiTemplate(t) {
+    if (t === tpl) return; catat(); pakai(t); ukur(); if (!hidup.diam()) $('kertas').animate([{ scale: .94, opacity: .3 }, { scale: 1, opacity: 1 }], { duration: 220, easing: 'ease-out' });
   }
   function masukHias() {
     st.photos = slots().map((_, i) => foto[i]); pilihan = null; riwayat = [potret()]; $('urung').disabled = true;
@@ -428,9 +445,14 @@
 
   const TAB = {
     Template() {
-      const g = el('div', { class: 'gulir pilihan' }), n = foto.filter(Boolean).length;
-      kartuSemua.filter(k => { const m = JP.tata(k.t).slots.length; return m <= n && foto.slice(0, m).every(Boolean); }).forEach(k => g.append(el('button', { 'aria-pressed': k.t === tpl, 'aria-label': 'Template ' + k.t.nama, onclick: e => { gantiTemplate(k.t); tekan(g, e.currentTarget); } }, hidup.salin(k.c, 236))));
-      return [g];
+      // Kalau fotonya kurang, kembali ke layar foto untuk mengambil sisanya
+      const g = el('div', { class: 'gulir pilihan' }), n = slots().length;
+      const atur = tombolJumlah(el('div', { class: 'jumlah' }), JP.JUMLAH, n, m => { const t = JP.varian(tpl, m); if (JP.tata(t).slots.every((_, i) => foto[i])) { gantiTemplate(t); isiTab(); } else { catat(); pakai(t); history.back(); } });
+      JP.templates.forEach(asal => {
+        const t = JP.varian(asal, n), s = JP.newState(t), k = t.id === tpl.id; s.photos = slots().map((_, i) => ({ src: foto[i].src, px: foto[i].px, py: foto[i].py }));
+        g.append(el('button', { 'aria-pressed': k, 'aria-label': 'Template ' + t.nama, onclick: e => { gantiTemplate(t); tekan(g, e.currentTarget); } }, JP.render(t, s, 236 / JP.tata(t).h)));
+      });
+      return [atur, g];
     },
     Filter() {
       const g = el('div', { class: 'gulir' }), a = foto[0].src, c0 = document.createElement('canvas'), m = Math.min(a.width, a.height); c0.width = c0.height = 164;

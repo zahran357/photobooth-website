@@ -12,7 +12,7 @@
   const bebas = (x, y, W, z) => !(z && x > W * .1 && x < W * .9 && y > z - 95 && y < z + 150);
 
   // Ukuran layout, dengan kotak foto khusus kalau template punya sendiri
-  JP.tata = t => t.slots ? { ...JP.layouts[t.layout], slots: t.slots } : JP.layouts[t.layout];
+  JP.tata = t => t.slots ? { ...JP.layouts[t.layout], slots: t.slots, ...(t.h && { h: t.h }) } : JP.layouts[t.layout];
 
   // Bentuk kotak foto: roti tawar, renda bergelombang, atau kotak biasa
   function bentuk(c, t, x, y, w, h) {
@@ -27,13 +27,13 @@
       c.lineTo(x + w - s, y + h - 50); c.quadraticCurveTo(x + w - s, y + h, x + w - s - 50, y + h); c.lineTo(x + s + 50, y + h); c.quadraticCurveTo(x + s, y + h, x + s, y + h - 50);
       c.lineTo(x + s, y + k); c.bezierCurveTo(x - 10, y + k, x - 10, y, x + r, y); c.closePath();
     } else if (t.bentuk === 'plakat') {
-      const b = w * .04, r = w * .17, q = (x1, y1, x2, y2, x3, y3) => c.bezierCurveTo(x1, y1, x2, y2, x3, y3), R = x + w, B = y + h;
+      const u = Math.min(w, h * 1.1), b = u * .04, r = u * .17, q = (x1, y1, x2, y2, x3, y3) => c.bezierCurveTo(x1, y1, x2, y2, x3, y3), R = x + w, B = y + h;
       c.beginPath(); c.moveTo(x + r, y + b); q(x + r * 1.3, y + b, x + r * 1.3, y, x + r * 1.8, y); c.lineTo(R - r * 1.8, y); q(R - r * 1.3, y, R - r * 1.3, y + b, R - r, y + b); c.quadraticCurveTo(R - b, y + b, R - b, y + r);
       q(R - b, y + r * 1.3, R, y + r * 1.3, R, y + r * 1.8); c.lineTo(R, B - r * 1.8); q(R, B - r * 1.3, R - b, B - r * 1.3, R - b, B - r); c.quadraticCurveTo(R - b, B - b, R - r, B - b);
       q(R - r * 1.3, B - b, R - r * 1.3, B, R - r * 1.8, B); c.lineTo(x + r * 1.8, B); q(x + r * 1.3, B, x + r * 1.3, B - b, x + r, B - b); c.quadraticCurveTo(x + b, B - b, x + b, B - r);
       q(x + b, B - r * 1.3, x, B - r * 1.3, x, B - r * 1.8); c.lineTo(x, y + r * 1.8); q(x, y + r * 1.3, x + b, y + r * 1.3, x + b, y + r); c.quadraticCurveTo(x + b, y + b, x + r, y + b); c.closePath();
     } else if (t.bentuk === 'gerbang') {
-      c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + w * .5); c.quadraticCurveTo(x, y + w * .12, x + w / 2, y); c.quadraticCurveTo(x + w, y + w * .12, x + w, y + w * .5); c.lineTo(x + w, y + h); c.closePath();
+      const l = Math.min(w * .5, h * .55); c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + l); c.quadraticCurveTo(x, y + l * .24, x + w / 2, y); c.quadraticCurveTo(x + w, y + l * .24, x + w, y + l); c.lineTo(x + w, y + h); c.closePath();
     } else rr(c, x, y, w, h, t.radius);
   }
   // Menyebar gambar kecil di latar, tanpa menutupi tulisan
@@ -55,7 +55,7 @@
     papan: (c, W, h) => { c.lineWidth = 7; for (let y = 0, k = 0; y < h; y += 92, k++) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = k % 2 ? 180 : 420; x < W; x += 500) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 92); c.stroke(); } } },
     bata: (c, W, h) => { c.lineWidth = 7; for (let y = 0, k = 0; y < h; y += 58, k++) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = k % 2 ? 0 : 65; x < W; x += 130) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 58); c.stroke(); } } },
     sinar: (c, W, h) => { for (let i = 0; i < 18; i++) { const a = i * T / 18; c.beginPath(); c.moveTo(W / 2, h / 2); c.lineTo(W / 2 + 3000 * Math.cos(a), h / 2 + 3000 * Math.sin(a)); c.lineTo(W / 2 + 3000 * Math.cos(a + T / 36), h / 2 + 3000 * Math.sin(a + T / 36)); c.fill(); } },
-    komik: (c, W, h) => { for (let y = 0, k = 0; y < h + 30; y += 26, k++) for (let x = k % 2 ? 0 : 15; x < W + 30; x += 30) lingkaran(c, x, y, 13 * (1 - y / h) + 1); },
+    komik: (c, W, h) => { for (let y = 0, k = 0; y < h + 30; y += 26, k++) for (let x = k % 2 ? 0 : 15; x < W + 30; x += 30) lingkaran(c, x, y, Math.max(1, 13 * (1 - y / h) + 1)); },
     kota: (c, W, h) => { const r = rng(9); for (let x = -20; x < W;) { const w = 80 + r() * 90, t = h * (.35 + r() * .6); c.fillRect(x, h - t, w, t); c.save(); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#ffe27a'; for (let y = h - t + 26; y < h - 26; y += 52) for (let i = x + 18; i < x + w - 26; i += 36) if (r() > .4) c.fillRect(i, y, 16, 24); c.restore(); x += w + 6; } },
     ombak: (c, W, h) => { for (let y = 0; y < h; y += 90) { c.beginPath(); c.moveTo(0, y + 45); for (let x = 0; x < W; x += 100) { c.quadraticCurveTo(x + 25, y, x + 50, y + 22); c.quadraticCurveTo(x + 75, y + 45, x + 100, y + 45); } c.lineTo(W, y + 68); for (let x = W; x > -100; x -= 100) { c.quadraticCurveTo(x - 25, y + 68, x - 50, y + 45); c.quadraticCurveTo(x - 75, y + 23, x - 100, y + 68); } c.fill(); } },
     gelembung: (c, W, h) => { const r = rng(4); c.lineWidth = 7; for (let i = 0; i < W * h / 22000; i++) { c.beginPath(); c.arc(r() * W, r() * h, 10 + r() * 26, 0, T); c.stroke(); } },
@@ -85,7 +85,7 @@
     angkasa: (c, W, H, p, z) => { fill(c, W, H, p[0]); const r = rng(11); c.fillStyle = p[2]; for (let i = 0; i < 130; i++) { const x = r() * W, y = r() * H, q = 3 + r() * 7; if (!bebas(x, y, W, z)) continue; if (i % 5) lingkaran(c, x, y, q); else { const s = q * 3; c.beginPath(); c.moveTo(x, y - s); c.quadraticCurveTo(x, y, x + s, y); c.quadraticCurveTo(x, y, x, y + s); c.quadraticCurveTo(x, y, x - s, y); c.quadraticCurveTo(x, y, x, y - s); c.fill(); } } },
     // Badan hewan di belakang foto, warnanya ikut JP.hewan
     peluk: (c, W, H, p, z, t) => {
-      patterns.titik(c, W, H, p, z); const [x, y, w, h] = t.slots[0];
+      patterns.titik(c, W, H, p, z); const [x, y, w, h] = t.area || t.slots[0];
       c.fillStyle = JP.hewan[t.hewan].c; c.strokeStyle = '#4b332e'; c.lineWidth = 17; rr(c, x - 64, y - 150, w + 128, h + 214, 250); c.fill(); c.stroke();
     },
     konsol: (c, W, H, p) => {
@@ -240,7 +240,8 @@
     const L = JP.tata(t); c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingQuality = 'high';
     patterns[t.pola](c, L.w, L.h, st.warna, (st.teks || st.tanggal) && (t.teksY || L.teksY), t);
     const deco = bawah => (bawah || !st.tanpaHiasan) && t.hiasan.forEach(([id, x, y, s, r, b]) => { if (!!b === bawah) hias(c, id, x, id.startsWith('intip-') ? y - s * .29 : y, s, r); });
-    deco(true); L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], st.filter)); if (t.kota) JP.gambarKota(c, t, 'depan', L, st.warna); deco(false); caption(c, t, L, st);
+    deco(true); if (t.alas) { c.fillStyle = t.alas; c.fillRect(...t.area); }
+    L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], st.filter)); if (t.kota) JP.gambarKota(c, t, 'depan', L, st.warna); deco(false); caption(c, t, L, st);
   };
   JP.textSize = it => { const c = JP._m || (JP._m = document.createElement('canvas').getContext('2d')); JP.setFont(c, it.font, it.s); return { w: c.measureText(it.teks).width + it.s * .3, h: it.s * 1.3 }; };
   JP.drawItems = (c, items, k) => {
