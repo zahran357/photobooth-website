@@ -236,7 +236,7 @@
           kaca.width = 360; kaca.height = Math.round(360 * video.videoHeight / video.videoWidth); const x = kaca.getContext('2d');
           if (depan) x.setTransform(-1, 0, 0, 1, 360, 0); x.drawImage(video, 0, 0, 360, kaca.height); photos[aktif] = { src: kaca, px: .5, py: .5 };
         }
-        JP.drawBase(c.getContext('2d'), tpl, { ...st, filter: 'asli', photos }, k * d);
+        JP.drawBase(c.getContext('2d'), tpl, { ...st, filter: 'asli', filterFoto: [], photos }, k * d);
       }
     }
     putaran = setTimeout(langsung, 110);
@@ -324,7 +324,7 @@
 
   // ---------- Hias ----------
   const kv = $('kanvas'), ctx = kv.getContext('2d'), dasar = document.createElement('canvas');
-  let skala = 1, dpr = 1, pilihan = null, tab = 'Filter', antri = 0, dasarBasi = true, teksBaru = { font: 'poster', warna: '#ffffff' };
+  let skala = 1, dpr = 1, pilihan = null, tab = 'Filter', sasaran = -1, antri = 0, dasarBasi = true, teksBaru = { font: 'poster', warna: '#ffffff' };
 
   function ukur() {
     const L = JP.tata(tpl), p = $('panggung'), w = p.clientWidth - 52, h = p.clientHeight - 24;
@@ -370,7 +370,7 @@
   const acakDari = l => l[Math.floor(Math.random() * l.length)];
   $('kocok').addEventListener('click', () => {
     catat(); const L = JP.tata(tpl), id = Object.keys(JP.stickers).filter(i => !JP.stickerHidden.includes(i)), w = tpl.warna.filter(p => p.join() !== st.warna.join());
-    st.warna = acakDari(w.length ? w : tpl.warna); st.filter = acakDari(Object.keys(JP.filters).filter(f => f !== st.filter)); st.items = st.items.filter(i => !i.acak); pilihan = null;
+    st.warna = acakDari(w.length ? w : tpl.warna); st.filter = acakDari(Object.keys(JP.filters).filter(f => f !== st.filter)); st.filterFoto = []; st.items = st.items.filter(i => !i.acak); pilihan = null;
     const sudut = slots().flatMap(([x, y, a, b]) => [[x, y], [x + a, y], [x, y + b], [x + a, y + b], [x, y + b / 2], [x + a, y + b / 2]])
       // Jangan menutupi karakter bawaan template
       .filter(([x, y]) => tpl.hiasan.every(h => Math.hypot(h[1] - x, h[2] - y) > h[3] * .5 + L.w * .1)).sort(() => Math.random() - .5).slice(0, 4);
@@ -380,7 +380,7 @@
   // Memakai template atau jumlah foto lain tanpa menghilangkan hiasan yang sudah dipasang
   function pakai(t) {
     if (t === tpl) return; const a = JP.tata(tpl), b = JP.tata(t), k = b.w / a.w, lama = st, teksLama = tpl.teks, asalLama = tpl.asal || tpl; tpl = t;
-    st = { ...JP.newState(t), filter: lama.filter, tanggal: lama.tanggal, items: lama.items.map(i => ({ ...i, x: i.x * k, y: i.y * b.h / a.h, s: i.s * k })), photos: slots().map((_, i) => foto[i]) };
+    st = { ...JP.newState(t), filter: lama.filter, filterFoto: [...lama.filterFoto], tanggal: lama.tanggal, items: lama.items.map(i => ({ ...i, x: i.x * k, y: i.y * b.h / a.h, s: i.s * k })), photos: slots().map((_, i) => foto[i]) };
     if (lama.teks !== teksLama) st.teks = lama.teks; if ((t.asal || t) === asalLama) st.warna = lama.warna;
     pilihan = null;
   }
@@ -388,7 +388,7 @@
     if (t === tpl) return; catat(); pakai(t); ukur(); if (!hidup.diam()) $('kertas').animate([{ scale: .94, opacity: .3 }, { scale: 1, opacity: 1 }], { duration: 220, easing: 'ease-out' });
   }
   function masukHias() {
-    st.photos = slots().map((_, i) => foto[i]); pilihan = null; riwayat = [potret()]; $('urung').disabled = true;
+    st.photos = slots().map((_, i) => foto[i]); pilihan = null; sasaran = -1; riwayat = [potret()]; $('urung').disabled = true;
     ukur(); isiTab();
   }
   addEventListener('resize', () => { if (layar === 'hias') ukur(); });
@@ -460,10 +460,17 @@
     const r = kv.getBoundingClientRect(), x = (ev.clientX - r.left) / skala, y = (ev.clientY - r.top) / skala;
     const i = slots().findIndex(([a, b, w, h]) => x > a && x < a + w && y > b && y < b + h);
     const q = i >= 0 && JP.crop(foto[i], slots()[i][2], slots()[i][3]);
+    // Di tab Filter, mengetuk foto berarti memilih foto yang mau diberi filter
+    if (tab === 'Filter' && slots().length > 1) return pilihSasaran(i);
     // Hanya foto yang terpotong yang bisa digeser
     pilihan = q && (q.geserX > 4 || q.geserY > 4) ? { slot: i } : null; lapis();
   });
-  $('panggung').addEventListener('click', e => { if (e.target === $('panggung')) { pilihan = null; lapis(); } });
+  $('panggung').addEventListener('click', e => { if (e.target !== $('panggung')) return; if (tab === 'Filter' && sasaran >= 0) return pilihSasaran(-1); pilihan = null; lapis(); });
+  // sasaran: nomor foto yang sedang diberi filter, -1 berarti semua foto
+  function pilihSasaran(i, fokus) {
+    sasaran = i; pilihan = i >= 0 ? { slot: i } : null; lapis(); const geser = $('isiTab').querySelector('.gulir').scrollLeft; isiTab(); $('isiTab').querySelector('.gulir').scrollLeft = geser;
+    if (fokus) $('isiTab').querySelector('.sasaran [aria-pressed=true]').focus();
+  }
 
   function tambah(it, titik) {
     const p = $('panggung').getBoundingClientRect(), k = $('kertas').getBoundingClientRect(), L = JP.tata(tpl), n = st.items.length % 5;
@@ -501,12 +508,21 @@
       return [atur, g];
     },
     Filter() {
-      const g = el('div', { class: 'gulir' }), a = foto[0].src, c0 = document.createElement('canvas'), m = Math.min(a.width, a.height); c0.width = c0.height = 164;
-      c0.getContext('2d').drawImage(a, (a.width - m) / 2, (a.height - m) * .35, m, m, 0, 0, 164, 164);
-      Object.entries(JP.filters).forEach(([id, f]) => {
-        let c = JP.applyFilter(c0, id); if (c === c0) { c = document.createElement('canvas'); c.width = c.height = 164; c.getContext('2d').drawImage(c0, 0, 0); }
-        g.append(el('button', { class: 'filter', 'aria-pressed': st.filter === id, onclick: e => { st.filter = id; tekan(g, e.currentTarget); gambar(true); } }, c, f.nama));
-      }); return [g];
+      const n = slots().length; if (sasaran >= n || n < 2) sasaran = -1;
+      const kecil = (f, u) => { const a = f.src, m = Math.min(a.width, a.height), c = el('canvas', { width: u, height: u }); c.getContext('2d').drawImage(a, (a.width - m) / 2, (a.height - m) * .35, m, m, 0, 0, u, u); return c; };
+      const berfilter = (c0, id) => { const c = JP.applyFilter(c0, id); if (c !== c0) return c; const s = el('canvas', { width: c0.width, height: c0.height }); s.getContext('2d').drawImage(c0, 0, 0); return s; };
+      const g = el('div', { class: 'gulir' }), c0 = kecil(foto[Math.max(0, sasaran)], 164), mini = slots().map((_, i) => kecil(foto[i], 80));
+      const dipakai = id => sasaran >= 0 ? JP.filterUntuk(st, sasaran) === id : slots().every((_, i) => JP.filterUntuk(st, i) === id);
+      // Baris pilihan foto: Semua, lalu gambar kecil tiap foto dengan filternya masing-masing
+      const baris = el('div', { class: 'sasaran', role: 'group', 'aria-label': 'Foto yang diberi filter' });
+      const isiBaris = () => baris.replaceChildren(el('button', { 'aria-pressed': sasaran < 0, onclick: () => pilihSasaran(-1, true) }, 'Semua'),
+        ...mini.map((c, i) => el('button', { 'aria-pressed': sasaran === i, 'aria-label': `Foto ${i + 1}, filter ${JP.filters[JP.filterUntuk(st, i)].nama}`, onclick: () => pilihSasaran(i, true) }, berfilter(c, JP.filterUntuk(st, i)), el('b', {}, String(i + 1)))));
+      Object.entries(JP.filters).forEach(([id, f]) => g.append(el('button', { class: 'filter', 'aria-pressed': dipakai(id), onclick: e => {
+        // Memilih untuk semua foto menghapus pilihan per foto
+        if (sasaran < 0) { st.filter = id; st.filterFoto = []; } else st.filterFoto[sasaran] = id;
+        tekan(g, e.currentTarget); isiBaris(); gambar(true);
+      } }, berfilter(c0, id), f.nama)));
+      if (n < 2) return [g]; isiBaris(); return [baris, el('p', { class: 'ket' }, 'Pilih fotonya dulu, atau ketuk langsung di bingkai, lalu pilih filternya.'), g];
     },
     Bingkai() {
       const g = el('div', { class: 'warna' }), semua = [...tpl.warna, ['#ffffff', '#2b2530', '#f0436b'], ['#2b2530', '#ffffff', '#f9c440'], ['#cfe6d4', '#1f4a3d', '#ffffff'], ['#d9d2f7', '#43308a', '#ffffff']];
@@ -547,7 +563,7 @@
   };
   const GAMBAR_TAB = { Template: 'M4 4h7v16H4zM14 4h6v7h-6zM14 14h6v6h-6z', Filter: 'M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z', Bingkai: 'M3 3h18v18H3zM8 8h8v8H8z', Stiker: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 10v.1M15 10v.1M8 14q4 4 8 0', Teks: 'M5 7V4h14v3M12 4v16M9 20h6' };
   function isiTab() {
-    $('tab').replaceChildren(...Object.keys(TAB).map(n => el('button', { role: 'tab', 'aria-selected': n === tab, onclick: () => { tab = n; isiTab(); } }, ikon(GAMBAR_TAB[n]), el('span', {}, n))));
+    $('tab').replaceChildren(...Object.keys(TAB).map(n => el('button', { role: 'tab', 'aria-selected': n === tab, onclick: () => { tab = n; if (pilihan && pilihan.slot !== undefined) { pilihan = null; lapis(); } sasaran = -1; isiTab(); } }, ikon(GAMBAR_TAB[n]), el('span', {}, n))));
     $('isiTab').replaceChildren(...TAB[tab]()); $('isiTab').scrollTop = 0;
   }
   $('selesai').addEventListener('click', () => maju('hasil'));
