@@ -63,6 +63,7 @@
   };
 
   const patterns = {
+    kota: (c, W, H, p, z, t) => JP.gambarKota(c, t, 'latar', { w: W, h: H }, p),
     // Beberapa lapisan motif bertumpuk. t.lapis berisi [tinggi, motif, warna latar, warna motif]; angka 0 dan 2 ikut warna bingkai
     lapis: (c, W, H, p, z, t) => {
       const total = t.lapis.reduce((n, l) => n + l[0], 0); let y = 0; const w = k => typeof k === 'number' ? p[k] : k;
@@ -224,12 +225,12 @@
     let z = t.ukuran;
     if (st.teks) { JP.setFont(c, t.font, z); const w = c.measureText(st.teks).width;
       if (w > max) { z *= max / w; JP.setFont(c, t.font, z); }
-      if (t.logo) { c.save(); c.lineJoin = 'round'; c.translate(L.w / 2, y); c.rotate(-.045); [['#33262b', .4], [t.logo, .24]].forEach(([k, l]) => { c.strokeStyle = k; c.lineWidth = z * l; c.strokeText(st.teks, 0, 0); }); c.fillText(st.teks, 0, 0); c.restore(); } else c.fillText(st.teks, L.w / 2, y);
+      if (t.gaya) JP.gambarJudul(c, t.gaya, st.teks, L.w / 2, y, z, p); else if (t.logo) { c.save(); c.lineJoin = 'round'; c.translate(L.w / 2, y); c.rotate(-.045); [['#33262b', .4], [t.logo, .24]].forEach(([k, l]) => { c.strokeStyle = k; c.lineWidth = z * l; c.strokeText(st.teks, 0, 0); }); c.fillText(st.teks, 0, 0); c.restore(); } else c.fillText(st.teks, L.w / 2, y);
     }
     if (st.tanggal) {
       const d = L.w * .036; JP.setFont(c, t.font === 'mesin' || t.font === 'piksel' ? t.font : 'bersih', d);
-      const dy = st.teks ? y + z * (t.logo ? .85 : .62) + d * .75 : y;
-      if (t.logo) { c.lineJoin = 'round'; c.strokeStyle = '#33262b'; c.lineWidth = d * .5; c.strokeText(JP.tanggal(), L.w / 2, dy); c.fillStyle = '#fff'; }
+      const dy = t.tanggalY || (st.teks ? y + z * (t.logo ? .85 : .62) + d * .75 : y);
+      if (t.logo || t.kota) { c.lineJoin = 'round'; c.strokeStyle = '#33262b'; c.lineWidth = d * .5; c.strokeText(JP.tanggal(), L.w / 2, dy); c.fillStyle = '#fff'; }
       c.fillText(JP.tanggal(), L.w / 2, dy);
     }
   }
@@ -239,7 +240,7 @@
     const L = JP.tata(t); c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingQuality = 'high';
     patterns[t.pola](c, L.w, L.h, st.warna, (st.teks || st.tanggal) && (t.teksY || L.teksY), t);
     const deco = bawah => (bawah || !st.tanpaHiasan) && t.hiasan.forEach(([id, x, y, s, r, b]) => { if (!!b === bawah) hias(c, id, x, id.startsWith('intip-') ? y - s * .29 : y, s, r); });
-    deco(true); L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], st.filter)); deco(false); caption(c, t, L, st);
+    deco(true); L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], st.filter)); if (t.kota) JP.gambarKota(c, t, 'depan', L, st.warna); deco(false); caption(c, t, L, st);
   };
   JP.textSize = it => { const c = JP._m || (JP._m = document.createElement('canvas').getContext('2d')); JP.setFont(c, it.font, it.s); return { w: c.measureText(it.teks).width + it.s * .3, h: it.s * 1.3 }; };
   JP.drawItems = (c, items, k) => {

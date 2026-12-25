@@ -28,12 +28,43 @@ JP.fonts = {
   anggun: { nama: 'Anggun', css: 'italic "DM Serif Display"' },
   piksel: { nama: 'Piksel', css: '"Pixelify Sans"' },
   mesin: { nama: 'Mesin tik', css: '700 "Courier Prime"' },
+  teater: { nama: 'Teater', css: '"Limelight"' },
+  neon: { nama: 'Neon', css: '"Monoton"' },
+  pantai: { nama: 'Pantai', css: '"Pacifico"' },
+  koran: { nama: 'Koran', css: '"Abril Fatface"' },
+  jalanan: { nama: 'Jalanan', css: '"Bungee"' },
 };
 
 // Garis tepi foto bergaya komik, dipakai template lucu
 const TEPI = [['#4b332e', 44], ['#ffffff', 30]];
 
 JP.templates = [
+  // Keliling dunia. Pemandangannya ada di js/kota.js, gaya judul lihat JP.gayaTeks. warna: [langit, tulisan, cahaya]
+  { id: 'new-york', nama: 'New York', layout: 'strip3', pola: 'kota', kota: 'newyork', radius: 10, slots: [[110, 340, 680, 510], [110, 960, 680, 510], [110, 1570, 680, 510]],
+    warna: [['#1b1450', '#ffc62e', '#e0457f'], ['#0c2450', '#8fe9ff', '#2f86c9'], ['#4a1a5e', '#ffe08a', '#ff8a4f']],
+    hiasan: [['liberty', 130, 250, 300, -4], ['pizza', 815, 1240, 190, 14], ['kopi', 90, 2090, 190, -8], ['taksi', 720, 2325, 290, 0], ['merpati', 190, 2350, 140, 0]], teks: 'NEW YORK', font: 'teater', gaya: 'marquee', ukuran: 118, lebar: .66, teksY: 2195, tanggalY: 2372 },
+  { id: 'tokyo', nama: 'Tokyo Malam', layout: 'strip4', pola: 'kota', kota: 'tokyo', radius: 26, slots: [[150, 470, 600, 440], [150, 965, 600, 440], [150, 1460, 600, 440], [150, 1955, 600, 440]],
+    warna: [['#24104f', '#ff8fd0', '#d8357f'], ['#081f4a', '#8ff3ff', '#2a6fd6'], ['#3a0f3c', '#ffd98a', '#e0533f']],
+    hiasan: [['lampion', 800, 470, 210, 0], ['lampion', 95, 1110, 170, 0], ['lampion', 815, 1960, 190, 0], ['ramen', 740, 2620, 260, 0], ['maneki', 150, 2590, 290, 0]], teks: 'TOKYO', font: 'neon', gaya: 'neon', ukuran: 132, lebar: .46, teksY: 2620, tanggalY: 2722 },
+  { id: 'jepang', nama: 'Gunung Fuji', layout: 'story1', pola: 'kota', kota: 'fuji', radius: 4, slots: [[200, 560, 680, 780]],
+    warna: [['#7fc4e8', '#d8341f', '#e8402f'], ['#f7a9b8', '#c22f4f', '#ff6f61'], ['#5a4fa8', '#e8506b', '#ffb52e']],
+    hiasan: [['kipas', 900, 1470, 280, 10], ['maneki', 160, 1450, 320, -3], ['sakura', 850, 1700, 150, 12], ['sakura', 210, 1740, 110, -10]], teks: 'JAPAN', font: 'koran', gaya: 'kuas', ukuran: 210, lebar: .56, teksY: 1650, tanggalY: 1790 },
+  { id: 'jakarta', nama: 'Jakarta Sore', layout: 'story3', pola: 'kota', kota: 'jakarta', radius: 14, slots: [[150, 270, 780, 560], [96, 1034, 420, 400], [564, 1034, 420, 400]],
+    warna: [['#5a3a9a', '#ffd24a', '#ff8a5c'], ['#1a2a63', '#ffd24a', '#6a4fc0'], ['#4fb0e8', '#ffe76b', '#a5e0f5']],
+    hiasan: [['ondel', 150, 850, 310, -4], ['ondeldewi', 930, 850, 310, 4], ['bajaj', 540, 1790, 270, 0]], teks: 'JAKARTA', font: 'jalanan', gaya: 'bus', ukuran: 150, lebar: .62, teksY: 1580, tanggalY: 1672 },
+  { id: 'bali', nama: 'Senja di Bali', layout: 'story1', pola: 'kota', kota: 'bali', radius: 6, slots: [[190, 310, 700, 960]],
+    warna: [['#7a3f98', '#ffe08a', '#ff7f5c'], ['#2f8fc9', '#ffffff', '#ffc27a'], ['#b8325f', '#ffe08a', '#ff9d4f']],
+    hiasan: [['kamboja', 210, 1290, 210, -10], ['kamboja', 330, 1360, 140, 20], ['selancar', 945, 1590, 330, 0], ['kelapa', 160, 1690, 280, -4], ['kamboja', 880, 330, 150, 14]], teks: 'Bali', font: 'pantai', gaya: 'pantai', ukuran: 270, lebar: .5, teksY: 1560, tanggalY: 1790 },
+  { id: 'paris', nama: 'Kafe Paris', layout: 'polaroid', pola: 'kota', kota: 'paris', radius: 6, slots: [[170, 850, 1060, 710]],
+    warna: [['#f2a7b5', '#ffffff', '#d8405f'], ['#8fb8e0', '#ffffff', '#2f63b0'], ['#ffc58a', '#ffffff', '#c4472f']],
+    hiasan: [['kucingparis', 1130, 1450, 300, 4], ['croissant', 250, 1590, 250, -8], ['eiffel', 110, 1330, 260, -4]], teks: 'Café Paris', font: 'koran', gaya: 'emas', ukuran: 150, lebar: .72, teksY: 640, tanggalY: 1650 },
+  { id: 'london', nama: 'Telepon London', layout: 'strip3', pola: 'kota', kota: 'london', radius: 0, slots: [[120, 560, 660, 540], [120, 1150, 660, 540], [120, 1740, 660, 540]],
+    warna: [['#8fa9c9', '#2b1418', '#cc1f2d'], ['#e8a9b5', '#2b1418', '#1f4fa8'], ['#b9c9a8', '#2b1418', '#1f7a4f']],
+    hiasan: [['busmerah', 740, 2280, 290, 0], ['corgi', 160, 2260, 300, -3], ['teh', 770, 1130, 200, 6]], teks: 'LONDON', font: 'teater', gaya: 'rambu', ukuran: 100, lebar: .66, teksY: 440, tanggalY: 2372 },
+  { id: 'seoul', nama: 'Malam Seoul', layout: 'grid', pola: 'kota', kota: 'seoul', radius: 6, slots: [[120, 360, 640, 560], [840, 360, 640, 560], [120, 1010, 640, 560], [840, 1010, 640, 560]],
+    warna: [['#3a2a86', '#ff9fd0', '#e86fa8'], ['#123a6a', '#9ff0ff', '#3fa8c9'], ['#6a2f7a', '#ffe08a', '#ff9a7a']],
+    hiasan: [['lampionkorea', 800, 390, 260, 0], ['lampionkorea', 70, 330, 200, 0], ['lampionkorea', 1530, 330, 200, 0], ['hatijari', 800, 1010, 250, 8], ['tteokbokki', 170, 1770, 280, -4]], teks: 'SEOUL', font: 'gembul', gaya: 'neon', ukuran: 210, lebar: .5, teksY: 1770, tanggalY: 1895 },
+  // Karakter
   { id: 'rexybraw', nama: 'Rexybraw', layout: 'strip3', pola: 'lapis', bentuk: 'plakat', tepi: [['#33262b', 74], ['#1fb3ad', 60], ['#ffd24a', 38], ['#d42a4b', 20]], slots: [[150, 105, 600, 560], [150, 825, 600, 560], [150, 1545, 600, 560]], radius: 0, logo: '#178f8a',
     lapis: [[5, 'sinar', 0, '#ffffff'], [3, 'catur', '#33262b', '#ffd24a'], [5, 'bintang', 2, '#ffe76b'], [2.4, 'papan', '#d99a55', '#8f5a34'], [4, 'kotak', 0, '#ffffff'], [5, 'komik', 2, '#ffd24a']],
     warna: [['#5fd6cf', '#ffe76b', '#178f8a'], ['#ffc62e', '#ffe76b', '#d8433a'], ['#a98bf0', '#ffe76b', '#2f63d6']],
