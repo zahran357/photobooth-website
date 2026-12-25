@@ -55,13 +55,14 @@
   }
   function beranda() {
     tema.hiasan.forEach((id, i) => {
-      const [u, r, t, p] = [['clamp(84px,17vw,210px)', '3%', '14px', 10], ['clamp(70px,12vw,150px)', '27%', '-4px', -12], ['clamp(74px,15vw,190px)', '4%', 'clamp(128px,18vw,215px)', 6]][i];
+      const [u, r, t, p] = [['clamp(84px,17vw,210px)', '3%', '14px', 10], ['clamp(70px,12vw,150px)', '27%', '-4px', -12], ['clamp(74px,15vw,160px)', '4%', 'clamp(128px,18vw,215px)', 6]][i];
       $('hiasan').append(el('img', { src: JP.stickerURL(id), alt: '', style: `--u:${u};--r:${r};--t:${t};--p:${p}deg` }));
     });
-    const urut = [...JP.templates].sort((a, b) => (b.kategori === JP.config.kategoriUtama) - (a.kategori === JP.config.kategoriUtama));
+    const U = JP.config.kategoriUtama, peringkat = t => U.includes(t.kategori) ? U.indexOf(t.kategori) : U.length;
+    const urut = [...JP.templates].sort((a, b) => peringkat(a) - peringkat(b));
     const kat = ['Semua', ...new Set(urut.map(t => t.kategori))], contoh = JP.samples();
     const kartu = urut.map((t, n) => {
-      const L = JP.layouts[t.layout], s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % 4] }));
+      const L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % 4] }));
       const jml = L.slots.length, c = JP.render(t, s, Math.min(500 / L.w, 720 / L.h));
       return { t, e: el('button', { class: 'kartu', onclick: () => pilih(t) }, kabel(n), el('span', { class: 'foto' }, c), el('strong', {}, t.nama), el('small', {}, `${jml} foto${t.layout.startsWith('story') ? ', ukuran story' : ''}`)) };
     });
@@ -77,7 +78,7 @@
 
   // ---------- Kamera ----------
   let aliran = null, minta = 0, depan = true, detik = 3, aktif = 0, jalan = 0;
-  const video = $('video'), slots = () => JP.layouts[tpl.layout].slots;
+  const video = $('video'), slots = () => JP.tata(tpl).slots;
   const terisi = () => slots().every((_, i) => foto[i]);
   const kosong = () => slots().findIndex((_, i) => !foto[i]);
   const ua = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -185,7 +186,7 @@
   let skala = 1, dpr = 1, pilihan = null, tab = 'Filter', antri = 0, dasarBasi = true, teksBaru = { font: 'gembul', warna: '#b3173a' };
 
   function ukur() {
-    const L = JP.layouts[tpl.layout], p = $('panggung'), w = p.clientWidth - 52, h = p.clientHeight - 24;
+    const L = JP.tata(tpl), p = $('panggung'), w = p.clientWidth - 52, h = p.clientHeight - 24;
     // Strip itu tinggi sekali, jadi di layar kecil dibuat lebih lebar dan bisa digulir
     const muat = Math.min(w, h * L.w / L.h), cssW = Math.max(120, L.h / L.w > 2 ? Math.max(muat, Math.min(w * .72, 300)) : muat);
     skala = cssW / L.w; dpr = Math.min(devicePixelRatio || 1, 2);
@@ -212,7 +213,7 @@
     const { w, h } = it.jenis === 'stiker' ? { w: it.s, h: it.s } : JP.textSize(it), W = Math.max(w * skala, 30), H = Math.max(h * skala, 30);
     Object.assign(e.style, { width: W + 'px', height: H + 'px', left: it.x * skala - W / 2 + 'px', top: it.y * skala - H / 2 + 'px', transform: `rotate(${it.rot}deg)` });
   }
-  const batas = it => { const L = JP.layouts[tpl.layout]; it.x = Math.min(L.w, Math.max(0, it.x)); it.y = Math.min(L.h, Math.max(0, it.y)); it.s = Math.min(L.w * 1.2, Math.max(L.w * .05, it.s)); };
+  const batas = it => { const L = JP.tata(tpl); it.x = Math.min(L.w, Math.max(0, it.x)); it.y = Math.min(L.h, Math.max(0, it.y)); it.s = Math.min(L.w * 1.2, Math.max(L.w * .05, it.s)); };
 
   function lapis() {
     const g = $('lapis'); g.replaceChildren();
@@ -227,7 +228,7 @@
       const pilihIni = () => { if (pilihan === it) return; pilihan = it; g.querySelectorAll('.pilih').forEach(x => x.classList.remove('pilih')); g.querySelectorAll('.geserFoto').forEach(x => x.remove()); e.classList.add('pilih'); };
       e.addEventListener('focus', pilihIni);
       e.addEventListener('keydown', ev => {
-        if (ev.target !== e) return; const L = JP.layouts[tpl.layout].w * .015, k = ev.key;
+        if (ev.target !== e) return; const L = JP.tata(tpl).w * .015, k = ev.key;
         if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); return hapus(); }
         if (k === 'ArrowLeft') it.x -= L; else if (k === 'ArrowRight') it.x += L; else if (k === 'ArrowUp') it.y -= L; else if (k === 'ArrowDown') it.y += L;
         else if (k === '+' || k === '=') it.s *= 1.08; else if (k === '-') it.s /= 1.08; else return;
@@ -280,7 +281,7 @@
   $('panggung').addEventListener('click', e => { if (e.target === $('panggung')) { pilihan = null; lapis(); } });
 
   function tambah(it) {
-    const p = $('panggung').getBoundingClientRect(), k = $('kertas').getBoundingClientRect(), L = JP.layouts[tpl.layout], n = st.items.length % 5;
+    const p = $('panggung').getBoundingClientRect(), k = $('kertas').getBoundingClientRect(), L = JP.tata(tpl), n = st.items.length % 5;
     it.x = L.w / 2 + (n - 2) * L.w * .06; it.y = (Math.max(p.top, k.top) + Math.min(p.bottom, k.bottom)) / 2 / skala - k.top / skala + (n - 2) * L.w * .04; it.rot = 0;
     batas(it); st.items.push(it); pilihan = it; lapis(); gambar();
   }
@@ -306,12 +307,12 @@
     },
     Stiker() {
       const g = el('div', { class: 'stiker' });
-      Object.keys(JP.stickers).filter(id => !JP.stickerHidden.includes(id)).forEach((id, i) => { const im = el('img', { src: JP.stickerURL(id), alt: '' }); g.append(el('button', { 'aria-label': `Tambah stiker ${i + 1}`, onclick: () => tambah({ jenis: 'stiker', id, s: JP.layouts[tpl.layout].w * .24 }) }, im)); });
+      Object.keys(JP.stickers).filter(id => !JP.stickerHidden.includes(id)).forEach((id, i) => { const im = el('img', { src: JP.stickerURL(id), alt: '' }); g.append(el('button', { 'aria-label': `Tambah stiker ${i + 1}`, onclick: () => tambah({ jenis: 'stiker', id, s: JP.tata(tpl).w * .24 }) }, im)); });
       return [g];
     },
     Teks() {
       const isi = el('input', { type: 'text', maxlength: 40, placeholder: 'Tulis sesuatu', enterkeyhint: 'done', 'aria-label': 'Teks tambahan' });
-      const pasang = () => { const v = isi.value.trim(); if (!v) return isi.focus(); isi.value = ''; isi.blur(); tambah({ jenis: 'teks', teks: v, s: JP.layouts[tpl.layout].w * .1, ...teksBaru }); huruf.scrollIntoView({ block: 'nearest' }); };
+      const pasang = () => { const v = isi.value.trim(); if (!v) return isi.focus(); isi.value = ''; isi.blur(); tambah({ jenis: 'teks', teks: v, s: JP.tata(tpl).w * .1, ...teksBaru }); huruf.scrollIntoView({ block: 'nearest' }); };
       isi.addEventListener('keydown', e => { if (e.key === 'Enter') pasang(); });
       // Huruf dan warna berlaku untuk teks yang sedang dipilih, atau teks berikutnya
       const setel = (k, v) => { teksBaru[k] = v; if (pilihan && pilihan.jenis === 'teks') { pilihan[k] = v; lapis(); gambar(); } };
@@ -333,7 +334,7 @@
   // ---------- Hasil ----------
   let url = null, berkas = null, buat = 0;
   async function masukHasil() {
-    const no = ++buat, L = JP.layouts[tpl.layout]; berkas = null; $('kabar').textContent = 'Sebentar, gambarnya sedang dibuat.';
+    const no = ++buat, L = JP.tata(tpl); berkas = null; $('kabar').textContent = 'Sebentar, gambarnya sedang dibuat.';
     $('gambar').removeAttribute('src'); $('unduh').removeAttribute('href'); $('bagikan').hidden = true; $('ukuran').textContent = '';
     await tidur(60);
     const c = JP.render(tpl, st, L.skala), blob = await new Promise(r => c.toBlob(r, 'image/png')); const ukuran = `${c.width} x ${c.height} piksel`; c.width = c.height = 0;

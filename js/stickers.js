@@ -36,7 +36,6 @@
     strawberry: `<path d="M100 184C44 160 22 108 36 76c12-26 40-26 64-18 24-8 52-8 64 18 14 32-8 84-64 108Z" fill="#ee3f55"/><path d="M100 62C82 84 66 80 56 66 48 60 60 50 74 50L88 46 92 22h14l4 24 16 4c14 0 26 10 18 16-10 14-26 18-44-4Z" fill="#3f9b55"/><g fill="#ffe3a0"><ellipse cx="66" cy="102" rx="4" ry="7"/><ellipse cx="100" cy="96" rx="4" ry="7"/><ellipse cx="134" cy="102" rx="4" ry="7"/><ellipse cx="82" cy="126" rx="4" ry="7"/><ellipse cx="118" cy="126" rx="4" ry="7"/><ellipse cx="100" cy="152" rx="4" ry="7"/></g>`,
     cherry: `<path d="M64 126Q78 62 128 26 134 78 142 122" fill="none" stroke="#3f7a3f" stroke-width="8" stroke-linecap="round"/><path d="M128 28q34-14 52 12-30 18-52-12Z" fill="#58a55c"/><circle cx="60" cy="146" r="35" fill="#d92341"/><circle cx="142" cy="146" r="35" fill="#ee3f55"/><path d="M40 138q4-12 14-14M122 138q4-12 14-14" stroke="#ffc2d0" stroke-width="7" stroke-linecap="round" fill="none"/>`,
     bear: `<circle cx="46" cy="56" r="28" fill="#a86f43"/><circle cx="154" cy="56" r="28" fill="#a86f43"/><circle cx="46" cy="56" r="14" fill="#f2c9a1"/><circle cx="154" cy="56" r="14" fill="#f2c9a1"/><ellipse cx="100" cy="110" rx="78" ry="70" fill="#b98052"/><ellipse cx="100" cy="132" rx="34" ry="26" fill="#f6dcc0"/><circle cx="66" cy="100" r="7" fill="#3b2130"/><circle cx="134" cy="100" r="7" fill="#3b2130"/><ellipse cx="100" cy="120" rx="11" ry="8" fill="#3b2130"/><path d="M88 138q12 10 24 0" fill="none" stroke="#3b2130" stroke-width="5" stroke-linecap="round"/><ellipse cx="46" cy="124" rx="12" ry="8" fill="#ff9d9d" opacity=".7"/><ellipse cx="154" cy="124" rx="12" ry="8" fill="#ff9d9d" opacity=".7"/>`,
-    bearears: `<circle cx="42" cy="104" r="40" fill="#a86f43"/><circle cx="158" cy="104" r="40" fill="#a86f43"/><circle cx="42" cy="104" r="20" fill="#f2c9a1"/><circle cx="158" cy="104" r="20" fill="#f2c9a1"/>`,
     cat: `<path d="M34 24 84 52H116L166 24 176 104a76 68 0 0 1-152 0Z" fill="#5b5566" stroke="#5b5566" stroke-width="8" stroke-linejoin="round"/><path d="M44 44l22 14-18 16ZM156 44l-22 14 18 16Z" fill="#ffb3c4"/>${face(100, 108, 1.45, '#fff8f5')}<path d="M6 108l30 5M8 136l30-6M194 108l-30 5M192 136l-30-6" stroke="#5b5566" stroke-width="5" stroke-linecap="round"/>`,
     cloud: `<path d="M52 158a36 36 0 0 1-4-72 50 50 0 0 1 94-14 43 43 0 0 1 8 86Z" fill="#d8ecfb"/>${face(98, 112, 1)}`,
     balloon: `<path d="M100 146q-16 24 4 44" stroke="#7b6a86" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="76" rx="56" ry="66" fill="#ff7e6b"/><path d="M90 150l10-12 10 12Z" fill="#e35d4b"/><path d="M66 62q6-24 24-28" stroke="#ffd2ca" stroke-width="9" stroke-linecap="round" fill="none"/>`,
@@ -48,7 +47,7 @@
     shades: `<path d="M12 74h176" stroke="#1d1a26" stroke-width="13" stroke-linecap="round"/><path d="M18 74h74q2 56-36 56T18 74ZM108 74h74q0 56-38 56t-36-56Z" fill="#1d1a26"/><path d="M34 88l22 28M124 88l22 28" stroke="#6f6a86" stroke-width="8" stroke-linecap="round"/>`,
   };
   // Stiker khusus hiasan bingkai, tidak tampil di menu
-  JP.stickerHidden = ['bearears'];
+  JP.stickerHidden = [];
 
   JP.stickerURL = id => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 200 200">${JP.stickers[id]}</svg>`);

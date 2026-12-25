@@ -5,5 +5,5 @@ JP.config = {
   // Pilihan tema tampilan ada di js/themes.js: 'natal' atau 'retro'
   tema: 'natal',
   // Kategori template yang tampil paling depan di halaman awal
-  kategoriUtama: 'Natal',
+  kategoriUtama: ['Natal', 'Lucu'],
 };
