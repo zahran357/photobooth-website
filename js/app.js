@@ -19,7 +19,25 @@
   document.title = JP.config.nama;
   document.head.append(el('meta', { name: 'theme-color', content: tema.latar }));
   document.querySelectorAll('[data-nama]').forEach(e => e.textContent = JP.config.nama);
-  $('judul').textContent = tema.judul;
+  $('aba').lastElementChild.textContent = JP.config.seruan;
+  // Tulisan nama di halaman depan digambar per huruf supaya bisa melompat. Titik huruf i diganti bintang kilat
+  function merek() {
+    const nama = JP.config.nama, q = el('canvas').getContext('2d'), U = 200; q.font = `${U}px "Bagel Fat One"`;
+    const MIRING = [-5, 3, -3, 4, -4, 5, -2, 4], NAIK = [0, 8, -6, 6, -8, 4, -4, 6]; let x = 24, bawah = '', atas = '';
+    [...nama].forEach((h, i) => {
+      const w = q.measureText(h).width, y = 196 + NAIK[i % 8], g = `transform="rotate(${MIRING[i % 8]} ${x + w / 2} ${y - 70})"`, aman = h.replace(/[<&]/g, ''), teks = k => `<text x="${x}" y="${y}" ${k}>${aman}</text>`;
+      const m = q.measureText('i'), bx = x + w / 2, by = y - m.actualBoundingBoxAscent + 14, bintang = k => h === 'i' ? `<path transform="translate(${bx} ${by})" d="M0-44 11-17 38-28 26-3 48 12 20 17 16 44-3 24-28 38-24 12-50 2-25-10-32-36-9-20z" ${k}/>` : '';
+      bawah += `<g ${g}><g class="huruf" data-i="${i}">${[22, 15, 8, 0].map(d => `<g transform="translate(0 ${d})">${teks('')}${bintang('')}</g>`).join('')}</g></g>`;
+      atas += `<g ${g}><g class="huruf" data-i="${i}">${teks('fill="url(#emas)"')}<g clip-path="url(#kilap)">${teks('fill="#fff7cf"')}</g>${bintang('fill="#fff" stroke="#e02a4c" stroke-width="7"')}</g></g>`;
+      x += w + 7;
+    });
+    const e = $('merek'); e.setAttribute('aria-label', nama);
+    e.innerHTML = `<img src="img/logo.svg" width="256" height="300" alt=""><svg viewBox="0 0 ${Math.ceil(x + 18)} 292" aria-hidden="true" font-family="Bagel Fat One" font-size="${U}"><defs><linearGradient id="emas" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="225"><stop offset=".3" stop-color="#ffe066"/><stop offset=".62" stop-color="#ffc62e"/><stop offset="1" stop-color="#f08a1c"/></linearGradient><clipPath id="kilap"><rect y="0" width="${x}" height="92"/></clipPath></defs><g fill="#33262b" stroke="#33262b" stroke-width="30" stroke-linejoin="round">${bawah}</g>${atas}</svg>`;
+    const lompat = (i, jeda = 0) => hidup.diam() || e.querySelectorAll(`[data-i="${i}"]`).forEach(g => g.animate([{ transform: 'none' }, { transform: 'translateY(8px) scale(1.06,.9)' }, { transform: 'translateY(-30px) scale(.96,1.06)' }, { transform: 'none' }], { duration: 520, delay: jeda, easing: 'ease-out' }));
+    e.addEventListener('pointerover', v => { const g = v.target.closest('.huruf'); if (g) lompat(g.dataset.i); });
+    const logo = e.firstElementChild, semua = () => { [...nama].forEach((_, i) => lompat(i, i * 70)); if (!hidup.diam()) logo.animate([{ rotate: '0deg' }, { rotate: '-14deg', scale: 1.08 }, { rotate: '10deg' }, { rotate: '0deg' }], { duration: 620 }); };
+    logo.addEventListener('click', semua); logo.addEventListener('pointerenter', semua); setTimeout(semua, 500);
+  }
 
   // ---------- Pindah layar. Tombol kembali di HP ikut jalan ----------
   const URUT = ['beranda', 'foto', 'hias', 'hasil'];
@@ -63,6 +81,10 @@
   }
   // Bilik Rexy di bagian atas. Model 3D dimuat belakangan supaya daftar template muncul lebih dulu
   function bilik() {
+    const ruang = el('img', { src: 'img/ruang.svg' });
+    // Foto Rexy di strip memakai latar ruangan yang sama dengan di bilik
+    const potretRuang = p => { const c = rexy.potret(p, 600, 560, null), k = el('canvas', { width: 600, height: 560 }), x = k.getContext('2d'); if (ruang.naturalWidth) x.drawImage(ruang, 285, 95, 330, 308, 0, 0, 600, 560); x.drawImage(c, 0, 0); return k; };
+    const lampu = [...$('aba').children], nyalakan = n => lampu.forEach((e, i) => e.classList.toggle('nyala', i === n));
     const cv = $('rexy'), kata = $('kataRexy'); let jam = 0, rexy = null, sibuk = false;
     const bilang = t => { kata.textContent = t; kata.classList.add('nyala'); clearTimeout(jam); jam = setTimeout(() => kata.classList.remove('nyala'), 2300); };
     const strip = JP.templates.filter(t => t.layout === 'strip3'); let giliran = 0;
@@ -73,25 +95,28 @@
       if (lama && !hidup.diam()) lama.animate([{ transform: 'none' }, { transform: 'translateY(130%) rotate(9deg)' }], { duration: 480, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' }).finished.then(() => lama.remove()); else if (lama) lama.remove();
       $('cetakan').append(e); if (!hidup.diam()) c.animate([{ transform: 'translateY(-101%)' }, { transform: 'none' }], { duration: 1900, delay: lama ? 300 : 0, easing: 'steps(18)', fill: 'backwards' });
     }
-    const LATAR = ['#ffd24a', '#ff9db5', '#8fd3f0', '#a9e0a0', '#c9b2f5'], acakLatar = () => LATAR[Math.floor(Math.random() * LATAR.length)];
     const s = el('script', { src: 'js/three.min.js' });
     s.onload = () => {
       try { rexy = JP.pasangRexy(cv, { kata: bilang }); } catch (_) { return cadangan(); }
-      $('bilik').classList.add('buka'); $('fotoRexy').hidden = false; cetak(['lompat', 'cekrek', 'joget'].map(p => rexy.potret(p, 600, 560, acakLatar())));
+      $('bilik').classList.add('buka'); $('fotoRexy').hidden = false; ruang.decode().catch(() => {}).then(() => cetak(['lompat', 'cekrek', 'joget'].map(potretRuang)));
       setTimeout(() => { if (layar === 'beranda') rexy.ekspresi('lompat', 1500); }, 900);
       $('acak').addEventListener('pointerenter', () => rexy.ekspresi('semangat', 1500));
     };
     const cadangan = () => { cv.replaceWith(el('img', { id: 'rexy', src: 'img/rexy-lompat.png', alt: 'Rexybraw' })); $('bilik').classList.add('buka'); };
     s.onerror = cadangan; document.head.append(s);
-    $('fotoRexy').addEventListener('click', async e => {
-      if (sibuk) return; sibuk = true; const b = e.currentTarget; b.disabled = true; hidup.suara.siap(); rexy.kunci(true);
+    $('aba').addEventListener('click', () => rexy ? $('fotoRexy').click() : hitungan());
+    // Sekali saat halaman dibuka, hitungannya menyala sendiri
+    const hitungan = async () => { if (hidup.diam()) return; for (const n of [0, 1, 2, 3]) { if (sibuk) return; nyalakan(n); await tidur(n < 3 ? 420 : 700); } if (!sibuk) nyalakan(-1); };
+    setTimeout(hitungan, 900);
+    $('fotoRexy').addEventListener('click', async () => {
+      if (sibuk) return; sibuk = true; const b = $('fotoRexy'); b.disabled = true; hidup.suara.siap(); rexy.kunci(true);
       if ($('bilik').getBoundingClientRect().bottom > innerHeight) $('bilik').scrollIntoView({ block: 'center', behavior: hidup.diam() ? 'auto' : 'smooth' });
       const pose = ['cekrek', 'joget', 'marah', 'nyaman', 'takut', 'semangat', 'geli'].sort(() => Math.random() - .5).slice(0, 3), hasil = [];
       for (const p of pose) {
-        rexy.ekspresi(p, 0, false); for (const n of [3, 2, 1]) { bilang(n + '...'); hidup.suara.bip(n === 1 ? 990 : 660); await tidur(330); }
-        const k = $('kilatRexy'); k.classList.remove('nyala'); void k.offsetWidth; k.classList.add('nyala'); hidup.suara.jepret(); hasil.push(rexy.potret(p, 600, 560, acakLatar())); await tidur(350);
+        rexy.ekspresi(p, 0, false); for (const n of [3, 2, 1]) { bilang(n + '...'); nyalakan(3 - n); hidup.suara.bip(n === 1 ? 990 : 660); await tidur(330); }
+        nyalakan(3); const k = $('kilatRexy'); k.classList.remove('nyala'); void k.offsetWidth; k.classList.add('nyala'); hidup.suara.jepret(); hasil.push(potretRuang(p)); await tidur(350);
       }
-      cetak(hasil); rexy.ekspresi('lompat', 1700, false); bilang('Sekarang giliranmu!'); rexy.kunci(false); await tidur(2300); sibuk = false; b.disabled = false;
+      cetak(hasil); rexy.ekspresi('lompat', 1700, false); bilang('Sekarang giliranmu!'); nyalakan(-1); rexy.kunci(false); await tidur(2300); sibuk = false; b.disabled = false;
     });
   }
   $('acak').addEventListener('click', () => { const l = JP.templates.filter(t => t !== tpl); const t = l[Math.floor(Math.random() * l.length)], k = kartuSemua.find(k => k.t === t); if (k && !$('undian')) hidup.undian(kartuSemua, k, pilih); });
@@ -480,5 +505,5 @@
 
   // ---------- Mulai ----------
   Promise.all([JP.loadStickers(), JP.loadContoh(), ...Object.values(JP.fonts).map(f => document.fonts.load(f.css.replace(/"/, '40px "'), 'Aa').catch(() => {}))])
-    .then(beranda).then(bilik).catch(e => { console.error(e); $('galeri').textContent = 'Template gagal dimuat. Coba muat ulang halaman.'; });
+    .then(merek).then(beranda).then(bilik).catch(e => { console.error(e); $('galeri').textContent = 'Template gagal dimuat. Coba muat ulang halaman.'; });
 })();

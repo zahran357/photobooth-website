@@ -7,9 +7,10 @@
 <meta name="description" content="Photobooth gratis di browser. Pilih template, foto, hias, lalu simpan. Fotomu tidak dikirim ke mana pun.">
 <meta property="og:title" content="Jepretin, photobooth gratis di browser">
 <meta property="og:description" content="Pilih template, foto, hias, lalu simpan. Tanpa login.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='1' width='18' height='30' rx='3' fill='%231549c4'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='10' y='4' width='12' height='6'/%3E%3Crect x='10' y='12' width='12' height='6'/%3E%3Crect x='10' y='20' width='12' height='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <noscript>Website ini butuh JavaScript. Nyalakan JavaScript di browsermu, lalu muat ulang halaman.</noscript>
@@ -17,14 +18,14 @@
 <main id="beranda" class="layar">
   <header class="kepala"><div class="kepalaIsi">
     <div class="ajak">
-      <p class="merek" data-nama></p>
-      <h1 id="judul"></h1>
+      <h1 id="merek"></h1>
+      <button id="aba" aria-label="Tiga, dua, satu, cekrek! Ketuk untuk memotret Rexy"><i>3</i><i>2</i><i>1</i><b></b></button>
       <p class="intro">Pilih template, ambil foto, hias, lalu simpan. Gratis dan tanpa login.</p>
       <div class="ajakTombol"><button id="acak">Pilihkan template acak</button><button id="fotoRexy" hidden>Foto Rexy</button></div>
       <p class="privasi">Fotomu tidak dikirim ke mana pun. Semua diproses di HP atau laptopmu.</p>
     </div>
     <div id="bilik">
-      <p class="papan" data-nama></p>
+      <p class="papan">Studio Rexy</p>
       <div class="ruang"><canvas id="rexy" role="img" aria-label="Rexybraw. Ketuk, elus, atau putar dia"></canvas><i class="tirai"></i><i class="tirai"></i><i id="kilatRexy"></i><p id="kataRexy" role="status"></p></div>
       <div class="keluar"><i class="celah"></i><div id="cetakan"></div></div>
     </div>
@@ -81,15 +82,15 @@
   </div>
 </main>
 
-<script src="js/config.js?v=8"></script>
-<script src="js/themes.js?v=8"></script>
-<script src="js/stickers.js?v=8"></script>
-<script src="js/hewan.js?v=8"></script>
-<script src="js/dunia.js?v=8"></script>
-<script src="js/templates.js?v=8"></script>
-<script src="js/render.js?v=8"></script>
-<script src="js/hidup.js?v=8"></script>
-<script src="js/rexy.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/config.js?v=9"></script>
+<script src="js/themes.js?v=9"></script>
+<script src="js/stickers.js?v=9"></script>
+<script src="js/hewan.js?v=9"></script>
+<script src="js/dunia.js?v=9"></script>
+<script src="js/templates.js?v=9"></script>
+<script src="js/render.js?v=9"></script>
+<script src="js/hidup.js?v=9"></script>
+<script src="js/rexy.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>

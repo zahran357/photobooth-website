@@ -27,13 +27,22 @@ button:disabled{opacity:.4;cursor:not-allowed}
 /* Beranda */
 .rekam{background:var(--rekam);color:#fff}
 #beranda{--tepi:max(clamp(16px,3vw,44px),calc((100vw - 1552px)/2));padding:0 var(--tepi) 40px}
-.kepala{margin:0 calc(var(--tepi)*-1) 8px;background:var(--utama);color:#fff;overflow:hidden}
+.kepala{margin:0 calc(var(--tepi)*-1) 8px;background:radial-gradient(70% 90% at 70% 40%,rgb(255 190 90/.3),transparent),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23d99a27' stroke-opacity='.2' stroke-width='2'%3E%3Cpath id='a' d='M0 72a36 36 0 0 1 72 0M12 72a24 24 0 0 1 48 0M24 72a12 12 0 0 1 24 0M-36 36a36 36 0 0 1 72 0M-24 36a24 24 0 0 1 48 0M-12 36a12 12 0 0 1 24 0M36 36a36 36 0 0 1 72 0M48 36a24 24 0 0 1 48 0M60 36a12 12 0 0 1 24 0'/%3E%3C/svg%3E"),#6d0f27;color:#fff;overflow:hidden}
 .kepalaIsi{padding:22px var(--tepi) 0;display:grid;gap:26px}
-.merek{font-size:1.35rem;line-height:1;font-weight:850;font-stretch:125%;letter-spacing:-.02em}
-h1{font-size:clamp(2.7rem,5.6vw,5.4rem);line-height:.96;font-weight:850;font-stretch:88%;letter-spacing:-.03em;margin:26px 0 16px;text-wrap:balance}
+#merek{display:flex;align-items:center;margin:0 -6px 6px -4px}
+#merek img{width:23%;height:auto;flex:none;margin-right:-1.5%;position:relative;z-index:1;cursor:pointer}
+#merek svg{display:block;flex:1;min-width:0;overflow:visible}
+.huruf{transform-box:fill-box;transform-origin:50% 100%}
+/* Hitungan 3, 2, 1, Cekrek! */
+#aba{padding:0;min-height:0;gap:clamp(6px,.8vw,12px);margin:4px 0 20px;font:clamp(1.9rem,3.1vw,2.9rem)/1 "Bagel Fat One";color:#33262b;justify-content:flex-start}
+#aba i{font-style:normal;width:1.55em;height:1.55em;display:grid;place-items:center;border-radius:50%;background:#fff8e6;border:5px solid #33262b;box-shadow:0 5px 0 #33262b;transition:.15s}
+#aba b{font-weight:400;padding:.26em .5em .3em;margin-left:.1em;background:#e02a4c;color:#fff;border:5px solid #33262b;border-radius:.4em;box-shadow:0 5px 0 #33262b;rotate:-4deg;transition:.15s}
+#aba .nyala{background:#ffc62e;color:#33262b;transform:translateY(-6px) scale(1.12);box-shadow:0 0 0 5px #fff3b0,0 0 34px 8px #ffd76a}
+@media(hover:hover){#aba:hover b{rotate:3deg;scale:1.06}}
 .intro{font-size:1.08rem;max-width:36ch}
+.ajakTombol button{border:4px solid var(--g);box-shadow:0 4px 0 var(--g);border-radius:12px}.ajakTombol button:active{transform:translateY(4px);box-shadow:none}.kepala{--g:#33262b}
 #acak{background:#fff;color:var(--utama)}#fotoRexy{background:#ffc62e;color:#121417}
-@media(hover:hover){#acak:hover,#fotoRexy:hover:enabled{background:var(--tinta);color:#fff}}
+@media(hover:hover){#acak:hover,#fotoRexy:hover:enabled{background:var(--g);color:#fff}}
 .kepala :focus-visible{outline-color:#fff}
 .privasi{font-size:.9rem;max-width:46ch}
 .kepala{position:relative}
@@ -47,25 +56,27 @@ h1{font-size:clamp(2.7rem,5.6vw,5.4rem);line-height:.96;font-weight:850;font-str
 #undian p{min-height:1.2em;text-align:center;font:850 clamp(1.8rem,5vw,3rem)/1.2 "Archivo";color:#fff}
 .kartu:active,.utama:active,.halus:active,.rekam:active,.kedua:active{scale:.97}
 /* Bilik Rexy: gaya garis tebal yang sama dengan template */
-#bilik{--g:#33262b;position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(96px,25%,168px);gap:14px;padding:46px 14px 14px;height:clamp(350px,96vw,470px);background:#ffc62e;border:5px solid var(--g);border-radius:22px 22px 0 0;border-bottom:0}
-.papan{position:absolute;left:50%;top:-20px;transform:translateX(-50%) rotate(-2deg);background:var(--rekam);border:5px solid var(--g);border-radius:12px;padding:5px 24px 7px;font:1.7rem/1.1 "Bagel Fat One";color:#ffe76b;z-index:3;white-space:nowrap}
-.ruang{position:relative;overflow:hidden;border:5px solid var(--g);border-radius:12px;background:repeating-conic-gradient(from 0deg at 50% 62%,#5fd6cf 0 10deg,#8be6e0 0 20deg)}
-.ruang::before{content:"";position:absolute;inset:auto 0 0;height:15%;border-top:5px solid var(--g);background:conic-gradient(#fff 25%,var(--g) 0 50%,#fff 0 75%,var(--g) 0) 0 0/40px 40px}
-#rexy{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}img#rexy{object-fit:contain;padding:16% 4% 3%}
+#bilik{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(96px,25%,168px);gap:14px;padding:48px 30px 14px;height:clamp(350px,96vw,470px);background:#43091a;border:5px solid var(--g);border-radius:26px 26px 0 0;border-bottom:0;box-shadow:inset 0 0 0 5px #f3b92e,inset 0 0 0 9px var(--g)}
+/* Bohlam di sekeliling bilik */
+#bilik::before{content:"";position:absolute;inset:13px;border:9px dotted #fff0b8;border-radius:16px;border-bottom:0;filter:drop-shadow(0 0 5px #ffc62e);animation:bohlam 1.1s steps(2,jump-none) infinite alternate;pointer-events:none}
+@keyframes bohlam{from{opacity:.55}to{opacity:1}}
+.papan{position:absolute;left:50%;top:-20px;transform:translateX(-50%) rotate(-2deg);background:#f3b92e;border:5px solid var(--g);border-radius:14px;padding:5px 24px 7px;box-shadow:inset 0 0 0 4px #fff0a8;font:1.7rem/1.1 "Bagel Fat One";color:#7a1029;z-index:3;white-space:nowrap}
+.ruang{position:relative;overflow:hidden;border:5px solid var(--g);border-radius:12px;background:#f6ead2 url(../img/ruang.svg) 50% 100%/cover}
+#rexy{position:absolute;inset:4% 0 auto;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}img#rexy{object-fit:contain;padding:16% 4% 3%}
 #rexy:active{cursor:grabbing}
-.tirai{position:absolute;top:0;bottom:0;left:0;width:51%;transform-origin:0 0;background:repeating-linear-gradient(90deg,#d3202a 0 16px,#a8141d 16px 30px);border-right:5px solid var(--g);transition:transform 1.1s cubic-bezier(.6,0,.2,1);pointer-events:none}
+.tirai{position:absolute;top:0;bottom:0;left:0;width:51%;transform-origin:0 0;background:repeating-linear-gradient(90deg,#a81a3b 0 16px,#7a1029 16px 30px);border-right:5px solid var(--g);transition:transform 1.1s cubic-bezier(.6,0,.2,1);pointer-events:none}
 .tirai+.tirai{left:auto;right:0;transform-origin:100% 0;border-right:0;border-left:5px solid var(--g)}
-.buka .tirai{transform:scaleX(.17)}
+.buka .tirai{transform:scaleX(.11)}
 #kilatRexy{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#kilatRexy.nyala{animation:kilat .45s ease-out}
 #kataRexy{position:absolute;left:50%;top:12px;max-width:78%;width:max-content;transform:translateX(-50%) scale(.5);opacity:0;transition:.22s cubic-bezier(.3,1.6,.5,1);background:#fff;color:#121417;border:4px solid var(--g);border-radius:16px;padding:6px 14px;font-weight:750;line-height:1.25;text-align:center;pointer-events:none}
 #kataRexy.nyala{opacity:1;transform:translateX(-50%)}
 .keluar{position:relative;min-width:0}
-.celah{position:absolute;inset:0 -4px auto;height:18px;border-radius:9px;background:var(--g);box-shadow:inset 0 4px 0 #000}
+.celah{position:absolute;inset:0 -4px auto;height:18px;border-radius:9px;background:#1c0a10;box-shadow:0 0 0 4px #f3b92e}
 #cetakan{position:absolute;inset:9px 4px 0;overflow:hidden;z-index:1}
 #cetakan button{position:absolute;inset:0 0 auto;display:block;padding:0;min-height:0;border-radius:0}#cetakan canvas{display:block;width:100%}
 .ajakTombol{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 16px}
 .kepalaIsi::after{content:"";height:58px}
-.kepala::after{content:"";position:absolute;inset:auto 0 0;height:20px;background:#0d3596}
+.kepala::after{content:"";position:absolute;inset:auto 0 0;height:22px;border-top:4px solid #33262b;background:linear-gradient(#fff0a8,#e8a52a)}
 .info{margin:18px 0 0;padding:12px 16px;background:var(--utama);color:#fff;font-weight:600}
 #galeri{--t:236px;display:flex;flex-wrap:wrap;gap:28px 20px;padding:24px 0 48px;align-items:flex-start}
 .kartu{display:block;min-height:0;padding:0;border-radius:0;text-align:left;width:calc(var(--t)*var(--r))}
@@ -83,7 +94,7 @@ h1{font-size:clamp(2.7rem,5.6vw,5.4rem);line-height:.96;font-weight:850;font-str
 .intipRexy{position:absolute;top:0;left:50%;width:78px;margin-left:-39px;z-index:-1;visibility:hidden;transform:translateY(12%);transition:transform .26s cubic-bezier(.3,1.7,.5,1);pointer-events:none}
 .hidup .intipRexy{visibility:visible;transform:translateY(-66%) rotate(-4deg)}
 .hambur{position:fixed;z-index:9;pointer-events:none}
-@media(min-width:760px){.kepalaIsi::after{display:none}.kepalaIsi{padding-top:34px;grid-template-columns:minmax(320px,5fr) 7fr;gap:clamp(28px,5vw,80px)}.ajak{padding:12px 0 38px}.merek{font-size:1.6rem}h1{margin-top:44px}#bilik{height:min(560px,calc(100vh - 150px));min-height:430px;margin-bottom:96px;border-bottom:5px solid var(--g);border-radius:22px;padding:52px 18px 18px;gap:18px}.papan{font-size:2.2rem}.intipRexy{width:96px;margin-left:-48px}#galeri{--t:340px;gap:40px 32px}}
+@media(min-width:760px){.kepalaIsi::after{display:none}.kepalaIsi{padding-top:34px;grid-template-columns:minmax(320px,5fr) 7fr;gap:clamp(28px,5vw,80px)}.ajak{padding:0 0 100px;align-self:center}#bilik{height:min(560px,calc(100vh - 150px));min-height:430px;margin-bottom:96px;border-bottom:5px solid var(--g);border-radius:26px;padding:56px 34px 34px;gap:22px}#bilik::before{border-bottom:9px dotted #fff0b8}.papan{font-size:2.2rem}.intipRexy{width:96px;margin-left:-48px}#galeri{--t:340px;gap:40px 32px}}
 footer{font-size:.84rem;color:var(--redup)}footer a{color:inherit}
 
 /* Rangka alur */
