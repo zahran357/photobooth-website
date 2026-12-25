@@ -44,11 +44,7 @@ h1{font-size:clamp(2.7rem,5.6vw,5.4rem);line-height:.96;font-weight:850;font-str
 .cetak:nth-child(1){margin-top:-22px}.cetak:nth-child(3){margin-top:-46px}.cetak:nth-child(4){margin-top:-12px}
 .cetak canvas{display:block;width:100%;box-shadow:0 0 14px rgb(0 0 0/.3)}
 .cetak:nth-child(n+4){display:none}
-.info{margin-bottom:14px;padding:12px 16px;background:var(--utama);color:#fff;font-weight:600}
-#kategori{position:sticky;top:0;z-index:5;display:flex;gap:22px;overflow-x:auto;background:var(--latar);scrollbar-width:none;border-bottom:1px solid var(--garis)}
-#kategori::-webkit-scrollbar{display:none}
-#kategori button{flex:none;padding:0;min-height:48px;border-radius:0;font-weight:600;color:var(--redup);border-bottom:3px solid transparent}
-#kategori button[aria-pressed=true]{color:var(--tinta);border-color:var(--tinta)}
+.info{margin:18px 0 0;padding:12px 16px;background:var(--utama);color:#fff;font-weight:600}
 #galeri{--t:236px;display:flex;flex-wrap:wrap;gap:28px 20px;padding:24px 0 48px;align-items:flex-start}
 .kartu{display:block;min-height:0;padding:0;border-radius:0;text-align:left;width:calc(var(--t)*var(--r))}
 .kartu canvas{display:block;width:100%;height:var(--t);box-shadow:0 1px 2px rgb(0 0 0/.22),0 6px 16px rgb(20 25 35/.1)}

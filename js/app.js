@@ -44,19 +44,15 @@
   // ---------- Beranda ----------
   const NS = 'http://www.w3.org/2000/svg';
   function beranda() {
-    const U = JP.config.kategoriUtama, peringkat = t => U.includes(t.kategori) ? U.indexOf(t.kategori) : U.length;
-    const urut = [...JP.templates].sort((a, b) => peringkat(a) - peringkat(b));
-    const kat = ['Semua', ...new Set(urut.map(t => t.kategori))], contoh = JP.samples();
-    const kartu = urut.map((t, n) => {
+    const contoh = JP.samples();
+    const kartu = JP.templates.map((t, n) => {
       const L = JP.tata(t), s = JP.newState(t); s.photos = L.slots.map((_, i) => ({ ...contoh[(i + n) % contoh.length] }));
       const jml = L.slots.length, c = JP.render(t, s, 680 / L.h);
       return { t, e: el('button', { class: 'kartu', style: `--r:${L.w / L.h}`, onclick: () => pilih(t) }, c, el('strong', {}, t.nama), el('small', {}, `${jml} foto${t.layout.startsWith('story') ? ', story' : ''}`)) };
     });
-    const isi = k => $('galeri').replaceChildren(...kartu.filter(x => k === 'Semua' || x.t.kategori === k).map(x => x.e));
-    kat.forEach((k, i) => $('kategori').append(el('button', { 'aria-pressed': i === 0, onclick: e => { tekan($('kategori'), e.currentTarget); isi(k); } }, k)));
-    isi('Semua');
+    $('galeri').replaceChildren(...kartu.map(x => x.e));
     mesin(kartu.map(k => ({ t: k.t, c: k.e.querySelector('canvas') })));
-    if (dalamApp) $('kategori').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
+    if (dalamApp) $('galeri').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
   }
   // Mesin di bagian atas: strip keluar dari celah satu per satu, lalu diganti template lain
   function mesin(semua) {
