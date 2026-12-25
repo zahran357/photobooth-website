@@ -8,6 +8,7 @@ Tanpa login dan tanpa database. Semua foto diproses di perangkat pengguna.
 | Mau apa | Buka file |
 | --- | --- |
 | Ganti nama atau tema website | `js/config.js` (nama untuk pratinjau link ada di `index.html`) |
+| Ganti logo atau ruangan di belakang Rexy | `img/logo.svg`, `img/ruang.svg` |
 | Tambah tema warna website | `js/themes.js` |
 | Tambah atau ubah template | `js/templates.js` |
 | Karakter dan benda untuk template dunia | `js/dunia.js` |
