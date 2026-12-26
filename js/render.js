@@ -194,11 +194,40 @@
   // Filter untuk foto ke-i. filterFoto berisi pilihan per foto, yang kosong ikut filter semua foto
   JP.filterUntuk = (st, i) => (st.filterFoto && st.filterFoto[i]) || st.filter;
 
-  // Bagian foto yang masih bisa digeser di dalam kotaknya
+  // Suntingan foto: px dan py posisi (0 sampai 1), z zoom (1 = pas memenuhi kotak), q putaran 90 derajat, m kemiringan, fx dibalik
+  JP.ZOOM = 5;
+  JP.sunting = f => ({ px: f.px, py: f.py, z: f.z || 1, q: f.q || 0, m: f.m || 0, fx: !!f.fx });
+  // Bagian foto yang terlihat dan yang masih bisa digeser di dalam kotaknya, dihitung searah sumbu fotonya
   JP.crop = (ph, w, h) => {
-    const W = ph.src.width, H = ph.src.height, k = Math.min(W / w, H / h), sw = w * k, sh = h * k;
-    return { sx: (W - sw) * ph.px, sy: (H - sh) * ph.py, sw, sh, k, geserX: W - sw, geserY: H - sh };
+    const W = ph.src.width, H = ph.src.height, sudut = ((ph.q || 0) * 90 + (ph.m || 0)) * Math.PI / 180, c = Math.abs(Math.cos(sudut)), s = Math.abs(Math.sin(sudut));
+    const bw = w * c + h * s, bh = w * s + h * c, k0 = Math.min(W / bw, H / bh), zMin = Math.min(1, k0 * Math.min(w / (W * c + H * s), h / (W * s + H * c)));
+    const z = Math.max(zMin, ph.z || 1), k = k0 / z, sw = bw * k, sh = bh * k;
+    return { sx: (W - sw) * ph.px, sy: (H - sh) * ph.py, sw, sh, k, z, zMin, sudut, geserX: W - sw, geserY: H - sh };
   };
+  const jepit = v => Math.min(1, Math.max(0, v)), searah = (q, x, y) => [x * Math.cos(q.sudut) + y * Math.sin(q.sudut), y * Math.cos(q.sudut) - x * Math.sin(q.sudut)];
+  // Menggeser foto sejauh dx dan dy (satuan bingkai) dari posisi awal
+  JP.geserFoto = (ph, w, h, dx, dy) => {
+    const q = JP.crop(ph, w, h), [a, b] = searah(q, dx, dy);
+    if (Math.abs(q.geserX) > 1) ph.px = jepit(ph.px - a * q.k / q.geserX); if (Math.abs(q.geserY) > 1) ph.py = jepit(ph.py - b * q.k / q.geserY);
+  };
+  // Mengubah zoom sambil menjaga titik (x, y) dari tengah kotak tetap di tempatnya
+  JP.zoomFoto = (ph, w, h, z, x = 0, y = 0) => {
+    const q = JP.crop(ph, w, h), t = searah(q, x, y); ph.z = Math.min(JP.ZOOM, Math.max(q.zMin, z)); const n = JP.crop(ph, w, h);
+    [['px', 'geserX'], ['py', 'geserY']].forEach(([p, g], i) => { const u = (t[i] - q[g] * (.5 - ph[p]) / q.k) * q.k; ph[p] = Math.abs(n[g]) > 1 ? jepit(.5 - (t[i] - u / n.k) * n.k / n[g]) : .5; });
+  };
+  // Latar buram dari fotonya sendiri, mengisi sisa kotak saat foto dikecilkan
+  function buram(ph, im) {
+    if (ph.buramDari === im) return ph.buram; let a = im;
+    for (const u of [20, 80, 240]) { const k = u / Math.max(im.width, im.height), b = document.createElement('canvas'); b.width = Math.max(1, Math.round(im.width * k)); b.height = Math.max(1, Math.round(im.height * k)); const x = b.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(a, 0, 0, b.width, b.height); if (u === 240) { x.fillStyle = 'rgba(20,14,30,.22)'; x.fillRect(0, 0, b.width, b.height); } a = b; }
+    ph.buramDari = im; return ph.buram = a;
+  }
+  function gambarFoto(c, ph, im, x, y, w, h) {
+    const q = JP.crop(ph, w, h);
+    if (!q.sudut && !ph.fx && q.geserX >= 0 && q.geserY >= 0) return c.drawImage(im, q.sx, q.sy, q.sw, q.sh, x, y, w, h);
+    if (q.z < 1) { const b = buram(ph, im), k = Math.max(w / b.width, h / b.height); c.drawImage(b, x + (w - b.width * k) / 2, y + (h - b.height * k) / 2, b.width * k, b.height * k); }
+    c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(q.sudut); c.translate(q.geserX * (.5 - ph.px) / q.k, q.geserY * (.5 - ph.py) / q.k); if (ph.fx) c.scale(-1, 1);
+    const W = im.width / q.k, H = im.height / q.k; c.drawImage(im, -W / 2, -H / 2, W, H); c.restore();
+  }
 
   function slot(c, t, p, s, ph, filter) {
     let [x, y, w, h] = s; const b = t.bingkai;
@@ -212,7 +241,7 @@
     c.save(); bentuk(c, t, x, y, w, h); c.clip();
     const l = t.bentuk === 'renda' ? 42 : 0; x -= l; y -= l; w += l * 2; h += l * 2;
     c.fillStyle = '#d5d2d6'; c.fillRect(x, y, w, h);
-    if (ph) { const q = JP.crop(ph, w, h); c.drawImage(filtered(ph, filter), q.sx, q.sy, q.sw, q.sh, x, y, w, h); }
+    if (ph) gambarFoto(c, ph, filtered(ph, filter), x, y, w, h);
     c.restore();
   }
   function sticker(c, im, x, y, s, rot) { c.save(); c.translate(x, y); c.rotate(rot * Math.PI / 180); c.drawImage(im, -s / 2, -s / 2, s, s); c.restore(); }

@@ -202,7 +202,7 @@ body:has(#foto:not([hidden])){background:#121417}
 .benda.pilih button{display:grid;place-items:center}
 .benda svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .benda .hapus{left:-22px;top:-22px}.benda .putar{right:-22px;bottom:-22px;cursor:nwse-resize}
-.geserFoto{box-shadow:inset 0 0 0 4px var(--utama)}
+.geserFoto{outline:2px dashed rgb(255 255 255/.85);outline-offset:-5px;touch-action:pan-y}.geserFoto.pilih,.bebas .geserFoto{touch-action:none}.geserFoto.pilih{outline:0;box-shadow:inset 0 0 0 4px var(--utama)}.geserFoto:active{cursor:grabbing}
 .alat{display:flex;gap:8px;padding:2px 14px 6px}.alat button{flex:1;min-height:44px;padding:6px 10px;font-size:.94rem}
 .hantu{position:fixed;z-index:9;translate:-50% -50%;pointer-events:none}
 .pilihan button{flex:none;padding:0;min-height:0;border-radius:0}.pilihan canvas{display:block;height:118px}
@@ -377,3 +377,15 @@ body:has(#hias:not([hidden]),#hasil:not([hidden]))::before{background:repeating-
 @media(min-height:481px) and (max-height:720px) and (max-width:899px){#hasil{height:auto;min-height:100dvh}#hasil .hasilGambar{flex:none;height:52vh;height:52dvh}}
 @media(max-width:359px){#caption{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.suasana *,body::before{animation:none!important}.g-kanan,.g-kiri,.g-jalan,.g-naik,.g-jatuh,.lampuSorot{display:none}.rol,#tiker div{animation:none!important}*{animation-duration:.01ms!important;transition:none!important}}
+/* Tab Foto: zoom, miring, putar, balik */
+.sasaran img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+#isiTab .geser{margin-bottom:8px;gap:10px;font-weight:800;font-size:.9rem}#isiTab .geser input{min-width:0}.geser span{flex:0 0 46px}.geser output{flex:0 0 44px;text-align:right;font-size:.82rem}
+.geser button{flex:none;width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:11px}
+.geser button svg,.alatFoto svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.alatFoto{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:2px 4px 6px 0}.alatFoto button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;font-size:.8rem}
+.sasaran.pilihFoto button{width:44px;padding:0}.sasaran.pilihFoto button[aria-pressed=true]{background:none;box-shadow:0 0 0 4px var(--m1)}
+/* Di HP foto dipilih dengan mengetuk bingkainya, jadi semua tombolnya muat tanpa digulir */
+@media(max-width:899px){.pilihFoto{display:none}#isiTab:has(.alatFoto) .ket{margin:0 0 6px;font-size:.78rem;white-space:nowrap;text-align:center}#isiTab:has(.alatFoto){padding-top:6px;padding-bottom:6px}#isiTab .geser{margin-bottom:5px}.geser button{width:38px;height:36px}#isiTab .geser input{min-height:32px}.alatFoto button{min-height:48px}}
+@media(max-width:360px){#tab{gap:0;padding:0 4px}#tab button{font-size:.68rem;font-stretch:88%;min-width:0;padding:4px 0}}
+@media(max-width:899px) and (max-height:700px){#isiTab:has(.alatFoto) .ket{display:none}}
+@media(max-width:899px) and (min-height:701px){#isiTab{height:182px}}
