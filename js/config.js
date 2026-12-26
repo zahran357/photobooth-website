@@ -9,5 +9,5 @@ JP.config = {
   // Access Key dari web3forms.com untuk kritik dan saran. Kunci ini memang boleh terlihat publik
   kunciSaran: 'a88c1594-f3c4-44ff-a494-f0cb28f7fcec',
   // Kode dari goatcounter.com untuk statistik pengunjung, yaitu kata sebelum .goatcounter.com. Kosong berarti statistik mati
-  kodeStatistik: '',
+  kodeStatistik: 'jepretin',
 };
