@@ -157,7 +157,7 @@ footer{font-size:.84rem;color:var(--redup)}footer a{color:inherit}
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 14px;flex:none}
 .bar h2{font:750 1.1rem/1.1 "Archivo";text-align:center}
 .bar>:nth-child(3){justify-self:end;white-space:nowrap}
-.kembali{justify-self:start;padding:8px 6px;min-height:44px}
+.kembali{justify-self:start;white-space:nowrap}
 
 /* Foto: gelap seperti di dalam bilik */
 body:has(#foto:not([hidden])){background:#121417}
@@ -322,7 +322,7 @@ button,.tombol{font-stretch:110%}
 /* Layar kamera, hias, dan hasil */
 body:has(#foto:not([hidden])){background:radial-gradient(circle,rgb(255 255 255/.3) 2.5px,transparent 3px) 0 0/22px 22px,var(--m1)}
 #foto{--latar:var(--m1);--permukaan:#fff;--tinta:#1d1722;--redup:#3d3445;--garis:#1d1722;--kedua:#1d1722;color:var(--g)}#foto h2,#foto #pesan h3{color:var(--g)}
-.bar h2{font:1.12rem/1.1 "Bungee";text-transform:uppercase}.kembali{font-weight:800}
+.bar h2{font:1.12rem/1.1 "Bungee";text-transform:uppercase}
 /* Penanda langkah: Foto, Hias, Simpan */
 .langkah{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;list-style:none;border:3px solid var(--g);border-radius:12px;overflow:hidden;background:#fff}
 .langkah li{display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 6px;font-weight:800;font-size:.9rem;color:#5f5668}.langkah li+li{border-left:3px solid var(--g)}.langkah b{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--g);color:#fff;font-size:.76rem}
@@ -389,3 +389,7 @@ body:has(#hias:not([hidden]),#hasil:not([hidden]))::before{background:repeating-
 @media(max-width:360px){#tab{gap:0;padding:0 4px}#tab button{font-size:.68rem;font-stretch:88%;min-width:0;padding:4px 0}}
 @media(max-width:899px) and (max-height:700px){#isiTab:has(.alatFoto) .ket{display:none}}
 @media(max-width:899px) and (min-height:701px){#isiTab{height:182px}}
+.kembali{display:inline-flex;align-items:center;gap:7px}.kembali svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:480px){.kembali svg{display:none}}@media(max-width:360px){.bar{padding-inline:10px!important}.bar .kecil{padding:7px 9px;font-size:.84rem}.bar h2{font-size:.84rem}}
+/* Kalau fotonya sudah lengkap, pesan kamera tidak menutupi foto */
+#foto.siap #pesan{display:none}
