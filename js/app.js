@@ -185,7 +185,7 @@
   }
 
   // ---------- Kamera ----------
-  let aliran = null, minta = 0, depan = true, cermin = false, detik = 3, aktif = 0, jalan = 0;
+  let aliran = null, minta = 0, depan = true, belakang = false, cermin = true, detik = 3, aktif = 0, jalan = 0;
   const video = $('video'), slots = () => JP.tata(tpl).slots;
   const terisi = () => slots().every((_, i) => foto[i]);
   const kosong = () => slots().findIndex((_, i) => !foto[i]);
@@ -201,7 +201,8 @@
       if (no !== minta) return s.getTracks().forEach(t => t.stop());
       aliran = s; video.srcObject = s;
       const arah = s.getVideoTracks()[0].getSettings().facingMode; if (arah) depan = arah !== 'environment';
-      video.classList.toggle('cermin', cermin);
+      // Laptop tidak menyebut arah kameranya, jadi webcam dianggap kamera depan
+      belakang = arah ? arah === 'environment' : !depan && /Android|Mobi/.test(ua); aturCermin(pilihanBalik(belakang));
       s.getVideoTracks()[0].addEventListener('ended', () => { if (aliran === s) pesan('putus'); });
       await video.play().catch(() => {}); gambarFoto();
     } catch (e) {
@@ -292,10 +293,17 @@
     return { src: c, mini: m.toDataURL('image/jpeg', .85), px: .5, py };
   }
   const balikan = (sumber, w, h) => { const c = el('canvas', { width: w, height: h }), x = c.getContext('2d'); x.setTransform(-1, 0, 0, 1, w, 0); x.drawImage(sumber, 0, 0, w, h); return c; };
-  // Bawaannya tidak mirror. Tombol Mirror membalik tampilan kamera dan hasilnya sekaligus, lalu pilihannya diingat di perangkat ini
-  function aturCermin(v) { cermin = v; video.classList.toggle('cermin', v); $('cermin').setAttribute('aria-pressed', v); $('cermin').textContent = v ? 'Mirror nyala' : 'Mirror mati'; }
-  try { aturCermin(localStorage.getItem('jepretin-mirror') === '1'); } catch (_) { aturCermin(false); }
-  $('cermin').addEventListener('click', () => { aturCermin(!cermin); try { localStorage.setItem('jepretin-mirror', cermin ? '1' : '0'); } catch (_) {} });
+  // Kamera depan dan webcam dibalik supaya tangan kanan orangnya muncul di sisi kanan layar. Kamera belakang tidak dibalik.
+  // Tombol Balik arah membalik tampilan kamera dan foto yang sudah diambil sekaligus, lalu pilihannya diingat di perangkat ini.
+  const kunciBalik = belakang => belakang ? 'jepretin-balik-belakang' : 'jepretin-balik-depan';
+  const pilihanBalik = belakang => { try { const v = localStorage.getItem(kunciBalik(belakang)); if (v) return v === '1'; } catch (_) { /* penyimpanan diblokir */ } return !belakang; };
+  JP.balikDepan = () => pilihanBalik(false);
+  function aturCermin(v) { cermin = v; video.classList.toggle('cermin', v); }
+  $('cermin').addEventListener('click', () => {
+    aturCermin(!cermin); try { localStorage.setItem(kunciBalik(belakang), cermin ? '1' : '0'); } catch (_) { /* penyimpanan diblokir */ }
+    foto.forEach((f, i) => { if (f && f.kamera === (belakang ? 'belakang' : 'depan')) foto[i] = { ...buatFoto(balikan(f.src, f.src.width, f.src.height), 0, 0, f.src.width, f.src.height, f.py), px: 1 - f.px, kamera: f.kamera }; });
+    gambarFoto();
+  });
   const simpan = (i, ...a) => { foto[i] = buatFoto(...a); };
   async function jepret() {
     if ($('foto').dataset.sibuk) { jalan++; return; }
@@ -309,7 +317,7 @@
       $('hitung').textContent = ''; if (no !== jalan) break;
       const W = video.videoWidth, H = video.videoHeight; if (!W) break;
       // Seluruh gambar kamera disimpan supaya tetap pas saat susunannya diganti. Hasilnya selalu sama dengan yang terlihat di layar kamera
-      simpan(i, cermin ? balikan(video, W, H) : video, 0, 0, W, H);
+      simpan(i, cermin ? balikan(video, W, H) : video, 0, 0, W, H); foto[i].kamera = belakang ? 'belakang' : 'depan';
       $('kilat').classList.remove('nyala'); void $('kilat').offsetWidth; $('kilat').classList.add('nyala'); hidup.suara.jepret(); $('gaya').hidden = true; gambarFoto(); terbang(i); await tidur(700);
     }
     $('gaya').hidden = true; delete $('foto').dataset.sibuk; if (layar === 'foto') gambarFoto();
