@@ -67,7 +67,7 @@
   }
   const pilihan = (nama, pilih, awal) => { const g = el('div', { class: 'pil', role: 'group' }); nama.forEach(n => g.append(el('button', { 'aria-pressed': String(n === awal), onclick: e => { [...g.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); pilih(n); } }, n))); return g; };
 
-  async function dariGambar(berkas) {
+  async function dariGambar(berkas, judul = 'Stiker dari gambarmu', tombol = 'Jadikan stiker') {
     const url = URL.createObjectURL(berkas), im = new Image();
     try { im.src = url; await im.decode(); } catch (_) { URL.revokeObjectURL(url); throw new Error('Gambar ini tidak bisa dibuka. Coba gambar JPG atau PNG.'); }
     const w = im.naturalWidth || S, h = im.naturalHeight || S, k = Math.min(1, 720 / Math.max(w, h)), asal = kanvas(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); asal.getContext('2d').drawImage(im, 0, 0, asal.width, asal.height); URL.revokeObjectURL(url);
@@ -77,7 +77,7 @@
     const geser = el('input', { type: 'range', min: 6, max: 90, value: kuat, oninput: e => { kuat = +e.target.value; segar(); } }), baris = el('label', { class: 'geser', hidden: true }, 'Kekuatan', geser);
     const cek = el('input', { type: 'checkbox', onchange: e => { bersih = e.target.checked; baris.hidden = !bersih; segar(); } });
     segar();
-    return jendela('Stiker dari gambarmu', [lihat, pilihan(Object.keys(BENTUK), n => { bentuk = n; segar(); }, 'Asli'), ...(bening ? [] : [el('label', { class: 'cek' }, cek, 'Hapus latar (paling rapi kalau latarnya polos)'), baris])], 'Jadikan stiker', () => kotakIsi(jadi) ? jadi : 'Gambarnya habis terhapus. Turunkan kekuatannya.');
+    return jendela(judul, [lihat, pilihan(Object.keys(BENTUK), n => { bentuk = n; segar(); }, 'Asli'), ...(bening ? [] : [el('label', { class: 'cek' }, cek, 'Hapus latar (paling rapi kalau latarnya polos)'), baris])], tombol, () => kotakIsi(jadi) ? jadi : 'Gambarnya habis terhapus. Turunkan kekuatannya.');
   }
 
   function coret() {
