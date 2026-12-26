@@ -395,8 +395,17 @@ body:has(#hias:not([hidden]),#hasil:not([hidden]))::before{background:repeating-
 #foto.siap #pesan{display:none}
 
 /* Kritik dan saran */
-.duaTombol{display:flex;flex-wrap:wrap;gap:12px}#ajakan .bukaSaran{background:#fff;color:var(--g);border:4px solid var(--g);border-radius:12px;box-shadow:3px 4px 0 var(--g);font-weight:800;padding:12px 20px}#ajakan .bukaSaran:active{transform:translate(3px,4px);box-shadow:0 0 0 var(--g)}
+#ajakan:has(+#saranRumah:not([hidden])){margin-bottom:0}
+#saranRumah:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 44px;margin:0 calc(var(--tepi)*-1) 22px;padding:44px var(--tepi) 48px;background:#7be0ff;color:var(--g);border-top:5px solid var(--g);border-bottom:5px solid var(--g)}
+#saranRumah h2{font:clamp(1.5rem,4.6vw,2.6rem)/1.05 "Bungee";text-transform:uppercase;margin-bottom:8px}#saranRumah p{max-width:38ch;font-weight:650;font-size:1.05rem}
+.bukaSaran,#keSaran{display:inline-flex;align-items:center;gap:9px}.bukaSaran[hidden],#keSaran[hidden]{display:none}.bukaSaran svg,#keSaran svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.bukaSaran{background:var(--lime);color:var(--g);border:4px solid var(--g);border-radius:14px;box-shadow:4px 5px 0 var(--g);font-weight:800;font-size:1.1rem;padding:14px 22px}.bukaSaran:active{transform:translate(4px,5px);box-shadow:0 0 0 var(--g)}
+.bukaSaran.muncul{animation:muncul .9s cubic-bezier(.3,1.6,.5,1),pendarSaran 1.1s .5s ease-out 3}@keyframes muncul{0%{scale:.2;rotate:-14deg}45%{scale:1.22;rotate:5deg}70%{scale:.94;rotate:-2deg}100%{scale:1;rotate:0deg}}@keyframes pendarSaran{from{box-shadow:4px 5px 0 var(--g),0 0 0 0 #fff}to{box-shadow:4px 5px 0 var(--g),0 0 0 24px rgb(255 255 255/0)}}
+.ajakTombol #keSaran{background:#7be0ff;color:var(--g)}
+@media(max-width:759px){.kepalaIsi{grid-template-columns:minmax(0,1fr)}}
 .nilai{display:flex;justify-content:space-between;gap:6px}.nilai button{flex:1;max-width:62px;min-height:0;padding:0;background:none;border-radius:50%;aspect-ratio:1;transition:transform .12s}.nilai button:hover{transform:rotate(-8deg) scale(1.1)}
 .nilai svg{display:block;width:100%;height:100%;stroke:var(--g);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none}.nilai button[aria-pressed=true]{transform:scale(1.12);box-shadow:0 0 0 4px var(--g)}.nilai:has([aria-pressed=true]) [aria-pressed=false]{opacity:.45}
 #nilaiHasil:not([hidden]){display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:3px solid var(--g);border-radius:14px;background:#fff;box-shadow:3px 4px 0 var(--g)}#nilaiHasil p{font-weight:800;text-align:center}#nilaiHasil .nilai{justify-content:center;gap:10px}#nilaiHasil .nilai button{flex:0 0 44px}#nilaiHasil .nilai button[aria-pressed]{opacity:1;transform:none;box-shadow:none}
 .saran form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}.saran label{font-weight:800}.saran textarea,.saran form input[type=text]{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:3px solid var(--g);border-radius:12px;background:#fff;color:var(--g);resize:vertical}.saran .pil{gap:7px}.saran .pil button{min-height:38px;padding:5px 11px;font-size:.84rem}.saran .ket{font-size:.8rem}
+@media(max-width:359px){#aba{zoom:.82}.ajakTombol{gap:9px}.ajakTombol button{padding:9px 12px;font-size:.92rem}#keSaran svg{width:20px;height:20px}.bukaSaran{font-size:1rem;padding:13px 14px}}
+@media(max-width:359px){#dok{gap:2px;padding:4px}#dok button{padding:6px 9px;font-size:.84rem}}
