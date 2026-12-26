@@ -178,7 +178,11 @@
   }
   $('acak').addEventListener('click', () => { const l = kartuSemua.filter(k => k.t !== tpl), k = l[Math.floor(Math.random() * l.length)]; if (k && !$('undian')) hidup.undian(kartuSemua, k, pilih); });
   function pilih(t) {
-    if (tpl !== t) { if (tpl) logoKu[idAsal(tpl)] = st.logo; tpl = t; st = { ...JP.newState(t), logo: logoKu[idAsal(t)] || null }; }
+    // Memilih template lain dari halaman depan berarti mulai foto dari awal. Template yang sama melanjutkan fotonya
+    if (!tpl || idAsal(tpl) !== idAsal(t)) {
+      if (tpl) logoKu[idAsal(tpl)] = st.logo; tpl = t; st = { ...JP.newState(t), logo: logoKu[idAsal(t)] || null };
+      foto = []; aktif = fotoAktif = 0; pilihan = null;
+    }
     if (wajah && !foto.some(Boolean)) foto = wajah.map(f => ({ ...f }));
     hidup.suara.siap();
     maju('foto');
