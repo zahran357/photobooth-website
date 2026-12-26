@@ -128,6 +128,11 @@
     const link = location.href.split(/[?#]/)[0], asli = b.dataset.asli = b.dataset.asli || b.textContent, bilang = t => { b.textContent = t; setTimeout(() => { b.textContent = asli; }, 2200); };
     try { if (navigator.share) await navigator.share({ title: JP.config.nama, text: 'Cobain photobooth ini, gratis dan langsung dari browser!', url: link }); else { await navigator.clipboard.writeText(link); bilang('Link disalin!'); } } catch (e) { if (e.name !== 'AbortError') bilang(link.replace(/^https?:\/\//, '')); }
   }));
+  // Tombol kritik dan saran, hanya muncul kalau kunci formnya sudah diisi di js/config.js
+  if (JP.saran.aktif()) {
+    document.querySelectorAll('.bukaSaran').forEach(b => { b.hidden = false; b.addEventListener('click', () => JP.saran.buka()); });
+    $('nilaiHasil').hidden = false; $('nilaiHasil').append(JP.saran.barisNilai(n => JP.saran.buka(n, tpl ? `${tpl.nama}, ${slots().length} foto` : '')));
+  }
   function beranda() {
     new IntersectionObserver(l => $('tiker').classList.toggle('diam', !l[l.length - 1].isIntersecting)).observe($('tiker'));
     JP.mood($('mood'));

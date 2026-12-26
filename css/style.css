@@ -393,3 +393,10 @@ body:has(#hias:not([hidden]),#hasil:not([hidden]))::before{background:repeating-
 @media(max-width:480px){.kembali svg{display:none}}@media(max-width:360px){.bar{padding-inline:10px!important}.bar .kecil{padding:7px 9px;font-size:.84rem}.bar h2{font-size:.84rem}}
 /* Kalau fotonya sudah lengkap, pesan kamera tidak menutupi foto */
 #foto.siap #pesan{display:none}
+
+/* Kritik dan saran */
+.duaTombol{display:flex;flex-wrap:wrap;gap:12px}#ajakan .bukaSaran{background:#fff;color:var(--g);border:4px solid var(--g);border-radius:12px;box-shadow:3px 4px 0 var(--g);font-weight:800;padding:12px 20px}#ajakan .bukaSaran:active{transform:translate(3px,4px);box-shadow:0 0 0 var(--g)}
+.nilai{display:flex;justify-content:space-between;gap:6px}.nilai button{flex:1;max-width:62px;min-height:0;padding:0;background:none;border-radius:50%;aspect-ratio:1;transition:transform .12s}.nilai button:hover{transform:rotate(-8deg) scale(1.1)}
+.nilai svg{display:block;width:100%;height:100%;stroke:var(--g);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none}.nilai button[aria-pressed=true]{transform:scale(1.12);box-shadow:0 0 0 4px var(--g)}.nilai:has([aria-pressed=true]) [aria-pressed=false]{opacity:.45}
+#nilaiHasil:not([hidden]){display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:3px solid var(--g);border-radius:14px;background:#fff;box-shadow:3px 4px 0 var(--g)}#nilaiHasil p{font-weight:800;text-align:center}#nilaiHasil .nilai{justify-content:center;gap:10px}#nilaiHasil .nilai button{flex:0 0 44px}#nilaiHasil .nilai button[aria-pressed]{opacity:1;transform:none;box-shadow:none}
+.saran form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}.saran label{font-weight:800}.saran textarea,.saran form input[type=text]{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:3px solid var(--g);border-radius:12px;background:#fff;color:var(--g);resize:vertical}.saran .pil{gap:7px}.saran .pil button{min-height:38px;padding:5px 11px;font-size:.84rem}.saran .ket{font-size:.8rem}
