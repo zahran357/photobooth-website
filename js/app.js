@@ -196,7 +196,7 @@
       foto = []; aktif = fotoAktif = 0; pilihan = null;
     }
     if (wajah && !foto.some(Boolean)) foto = wajah.map(f => ({ ...f }));
-    hidup.suara.siap();
+    hidup.suara.siap(); JP.statistik.langkah('coba'); JP.statistik.template('buka', tpl);
     maju('foto');
   }
 
@@ -443,6 +443,7 @@
     if (t === tpl) return; catat(); pakai(t); ukur(); if (!hidup.diam()) $('kertas').animate([{ scale: .94, opacity: .3 }, { scale: 1, opacity: 1 }], { duration: 220, easing: 'ease-out' });
   }
   function masukHias() {
+    JP.statistik.langkah('foto');
     st.photos = slots().map((_, i) => foto[i]); pilihan = null; sasaran = -1; riwayat = [potret()]; $('urung').disabled = true;
     isiTab(); ukur(); if (tpl.grup === 'kampus' && !st.logo && !sudahTanya.has(idAsal(tpl))) popLogo();
   }
@@ -669,6 +670,7 @@
     if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
     const d = new Date(), z = n => String(n).padStart(2, '0'), nama = `${JP.config.nama.toLowerCase().replace(/\W+/g, '-')}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`;
     berkas = new File([blob], nama, { type: 'image/png' });
+    JP.statistik.langkah('hasil'); JP.statistik.template('jadi', tpl);
     $('gambar').src = url; $('unduh').href = url; $('unduh').download = nama; $('kabar').textContent = ''; $('ukuran').textContent = ukuran;
     await $('gambar').decode().catch(() => {}); if (no === buat && layar === 'hasil') { cetakHasil(); if (!hidup.diam()) setTimeout(() => { if (layar === 'hasil') hidup.hambur([...tpl.hiasan.map(h => h[0]).filter(i => i[0] !== '#' && JP.stickers[i]), 'kata-slay', 'krom'], innerWidth / 2, innerHeight * .4); }, 1500); }
     $('bagikan').hidden = !(navigator.canShare && navigator.canShare({ files: [berkas] }));
@@ -683,13 +685,14 @@
     Object.assign(c.style, { left: a.left - b.left - 12 + 'px', top: a.top - b.top - 7 + 'px', width: a.width + 24 + 'px' }); c.hidden = false;
     g.animate([{ transform: 'translateY(-100%)', clipPath: 'inset(100% 0 0 0)' }, { transform: 'none', clipPath: 'inset(0 0 0 0)' }], { duration: 1500, easing: 'steps(18)' }).finished.finally(() => { c.hidden = true; });
   }
-  $('unduh').addEventListener('click', () => { if (url) $('kabar').textContent = 'Download dimulai. Cek folder Download atau File di perangkatmu.'; });
+  $('unduh').addEventListener('click', () => { if (!url) return; JP.statistik.langkah('simpan'); $('kabar').textContent = 'Download dimulai. Cek folder Download atau File di perangkatmu.'; });
   $('bagikan').addEventListener('click', async () => {
-    try { await navigator.share({ files: [berkas] }); } catch (e) { if (e.name !== 'AbortError') $('kabar').textContent = 'Tidak bisa dibagikan dari browser ini. Download dulu, lalu bagikan dari galeri.'; }
+    try { await navigator.share({ files: [berkas] }); JP.statistik.langkah('simpan'); } catch (e) { if (e.name !== 'AbortError') $('kabar').textContent = 'Tidak bisa dibagikan dari browser ini. Download dulu, lalu bagikan dari galeri.'; }
   });
   $('ulang').addEventListener('click', () => { foto = []; tpl = st = null; pilihan = null; history.go(-3); });
 
   // ---------- Mulai ----------
+  JP.statistik.mulai(); if (JP.statistik.aktif()) document.querySelector('.privasi').append(' Yang dihitung cuma kunjungan, lama mampir, dan template yang dipakai, tanpa nama.');
   Promise.all([JP.loadStickers(), JP.stikerku.muat(), JP.loadContoh(), ...Object.values(JP.fonts).map(f => document.fonts.load(f.css.replace(/"/, '40px "'), 'Aa').catch(() => {}))])
     .then(merek).then(beranda).then(bilik).catch(e => { console.error(e); $('galeri').textContent = 'Template gagal dimuat. Coba muat ulang halaman.'; });
 })();
