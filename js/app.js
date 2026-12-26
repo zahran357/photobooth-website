@@ -130,7 +130,14 @@
   }));
   // Tombol kritik dan saran, hanya muncul kalau kunci formnya sudah diisi di js/config.js
   if (JP.saran.aktif()) {
-    document.querySelectorAll('.bukaSaran').forEach(b => { b.hidden = false; b.addEventListener('click', () => JP.saran.buka()); });
+    const tuju = $('saranRumah'), t = tuju.querySelector('.bukaSaran'); tuju.hidden = $('keSaran').hidden = false; t.addEventListener('click', () => JP.saran.buka());
+    // Pintasan dari atas: gulir ke bagian saran, lalu tombolnya membal. Tinggi halaman bisa berubah saat digulir, jadi posisinya dicek lagi
+    $('keSaran').addEventListener('click', async () => {
+      const diam = hidup.diam(), pas = () => { const r = tuju.getBoundingClientRect(); return r.top >= -4 && r.bottom <= innerHeight + 4; };
+      for (let i = 0; i < 4 && !pas(); i++) { tuju.scrollIntoView({ behavior: diam || i > 1 ? 'auto' : 'smooth', block: 'center' }); let y = -1; for (let n = 0; n < 40; n++) { await tidur(90); if (scrollY === y) break; y = scrollY; } }
+      if (layar !== 'beranda') return; t.focus({ preventScroll: true }); if (diam) return;
+      t.classList.remove('muncul'); void t.offsetWidth; t.classList.add('muncul'); const r = t.getBoundingClientRect(); hidup.hambur(['krom', 'gummy', 'bungasenyum'], r.left + r.width / 2, r.top); hidup.suara.siap(); hidup.suara.bip(880, .12);
+    });
     $('nilaiHasil').hidden = false; $('nilaiHasil').append(JP.saran.barisNilai(n => JP.saran.buka(n, tpl ? `${tpl.nama}, ${slots().length} foto` : '')));
   }
   function beranda() {
