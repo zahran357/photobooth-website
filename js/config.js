@@ -6,4 +6,6 @@ JP.config = {
   seruan: 'Cekrek!',
   // Pilihan tema tampilan ada di js/themes.js: 'genz', 'studio', atau 'natal'
   tema: 'genz',
+  // Access Key dari web3forms.com untuk kritik dan saran. Kunci ini memang boleh terlihat publik
+  kunciSaran: 'a88c1594-f3c4-44ff-a494-f0cb28f7fcec',
 };
