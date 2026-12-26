@@ -290,7 +290,7 @@
     c.width = Math.round(sw * k); c.height = Math.round(sh * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
     x.drawImage(sumber, sx, sy, sw, sh, 0, 0, c.width, c.height);
     const m = document.createElement('canvas'), q = Math.min(1, 700 / Math.max(c.width, c.height)); m.width = Math.max(1, c.width * q); m.height = Math.max(1, c.height * q); m.getContext('2d').drawImage(c, 0, 0, m.width, m.height);
-    return { src: c, mini: m.toDataURL('image/jpeg', .85), px: .5, py };
+    return { src: c, mini: m.toDataURL('image/jpeg', .85), px: .5, py, py0: py };
   }
   const balikan = (sumber, w, h) => { const c = el('canvas', { width: w, height: h }), x = c.getContext('2d'); x.setTransform(-1, 0, 0, 1, w, 0); x.drawImage(sumber, 0, 0, w, h); return c; };
   // Kamera depan dan webcam dibalik supaya tangan kanan orangnya muncul di sisi kanan layar. Kamera belakang tidak dibalik.
@@ -301,7 +301,7 @@
   function aturCermin(v) { cermin = v; video.classList.toggle('cermin', v); }
   $('cermin').addEventListener('click', () => {
     aturCermin(!cermin); try { localStorage.setItem(kunciBalik(belakang), cermin ? '1' : '0'); } catch (_) { /* penyimpanan diblokir */ }
-    foto.forEach((f, i) => { if (f && f.kamera === (belakang ? 'belakang' : 'depan')) foto[i] = { ...buatFoto(balikan(f.src, f.src.width, f.src.height), 0, 0, f.src.width, f.src.height, f.py), px: 1 - f.px, kamera: f.kamera }; });
+    foto.forEach((f, i) => { if (f && f.kamera === (belakang ? 'belakang' : 'depan')) foto[i] = { ...buatFoto(balikan(f.src, f.src.width, f.src.height), 0, 0, f.src.width, f.src.height, f.py0), ...JP.sunting(f), px: 1 - f.px, q: (4 - (f.q || 0)) % 4, m: -(f.m || 0), kamera: f.kamera }; });
     gambarFoto();
   });
   const simpan = (i, ...a) => { foto[i] = buatFoto(...a); };
@@ -342,7 +342,7 @@
 
   // ---------- Hias ----------
   const kv = $('kanvas'), ctx = kv.getContext('2d'), dasar = document.createElement('canvas');
-  let skala = 1, dpr = 1, pilihan = null, tab = 'Filter', sasaran = -1, antri = 0, dasarBasi = true, teksBaru = { font: 'poster', warna: '#ffffff' };
+  let skala = 1, dpr = 1, pilihan = null, tab = 'Foto', fotoAktif = 0, segarFoto = () => {}, sasaran = -1, antri = 0, dasarBasi = true, teksBaru = { font: 'poster', warna: '#ffffff' };
 
   function ukur() {
     const L = JP.tata(tpl), p = $('panggung'), w = p.clientWidth - 52, h = p.clientHeight - 24;
@@ -364,7 +364,7 @@
   }
   // Riwayat untuk tombol Urungkan. Dicatat sesaat setelah perubahan berhenti
   let riwayat = [], tundaCatat = 0;
-  const potret = () => JSON.stringify({ t: tpl.id, n: slots().length, geser: foto.map(f => f ? [f.px, f.py] : 0), st: { ...st, photos: [] } });
+  const potret = () => JSON.stringify({ t: tpl.id, n: slots().length, geser: foto.map(f => f ? JP.sunting(f) : 0), st: { ...st, photos: [] } });
   function catat() {
     clearTimeout(tundaCatat); if (!tpl || !riwayat.length) return;
     const p = potret(); if (p !== riwayat[riwayat.length - 1]) { riwayat.push(p); if (riwayat.length > 60) riwayat.shift(); }
@@ -372,8 +372,8 @@
   }
   function urungkan() {
     catat(); if (riwayat.length < 2) return; riwayat.pop(); const p = JSON.parse(riwayat[riwayat.length - 1]);
-    tpl = JP.varian(JP.templates.find(t => t.id === p.t), p.n); st = { ...p.st, photos: slots().map((_, i) => foto[i]) }; p.geser.forEach((g, i) => { if (g && foto[i]) [foto[i].px, foto[i].py] = g; });
-    pilihan = null; ukur(); isiTab(); $('urung').disabled = riwayat.length < 2;
+    tpl = JP.varian(JP.templates.find(t => t.id === p.t), p.n); st = { ...p.st, photos: slots().map((_, i) => foto[i]) }; p.geser.forEach((g, i) => { if (g && foto[i]) Object.assign(foto[i], g); });
+    pilihan = null; isiTab(); ukur(); $('urung').disabled = riwayat.length < 2;
   }
   $('urung').addEventListener('click', urungkan);
   addEventListener('keydown', e => { if (layar === 'hias' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.closest('input, dialog')) { e.preventDefault(); urungkan(); } });
@@ -428,7 +428,7 @@
   }
   function masukHias() {
     st.photos = slots().map((_, i) => foto[i]); pilihan = null; sasaran = -1; riwayat = [potret()]; $('urung').disabled = true;
-    ukur(); isiTab(); if (tpl.grup === 'kampus' && !st.logo && !sudahTanya.has(idAsal(tpl))) popLogo();
+    isiTab(); ukur(); if (tpl.grup === 'kampus' && !st.logo && !sudahTanya.has(idAsal(tpl))) popLogo();
   }
   addEventListener('resize', () => { if (layar === 'hias') ukur(); });
 
@@ -441,7 +441,11 @@
 
   function lapis() {
     const g = $('lapis'); g.replaceChildren();
-    if (pilihan && pilihan.slot !== undefined) g.append(kotakFoto(pilihan.slot));
+    // Di tab Foto semua kotak foto bisa langsung disentuh. Kalau bingkainya perlu digulir, hanya foto terpilih yang menahan sentuhan
+    if (tab === 'Foto') {
+      fotoAktif = Math.min(fotoAktif, slots().length - 1); if (!pilihan) pilihan = { slot: fotoAktif }; const p = $('panggung');
+      g.classList.toggle('bebas', p.scrollHeight <= p.clientHeight + 2); slots().forEach((_, i) => g.append(kotakFoto(i)));
+    } else if (pilihan && pilihan.slot !== undefined) g.append(kotakFoto(pilihan.slot));
     st.items.forEach(it => {
       const nama = it.jenis === 'stiker' ? 'Stiker' : 'Teks ' + it.teks;
       const e = el('div', { class: 'benda' + (pilihan === it ? ' pilih' : ''), tabindex: 0, role: 'group', 'aria-label': nama + '. Panah untuk menggeser, plus dan minus untuk ukuran, Delete untuk menghapus.' });
@@ -449,7 +453,7 @@
       const putar = el('button', { class: 'putar', 'aria-label': 'Tarik untuk memperbesar dan memutar', tabindex: -1 }, ikon('M20 11a8 8 0 1 0-2 6M20 5v6h-6'));
       e.append(el('button', { class: 'hapus', 'aria-label': 'Hapus', onclick: hapus }, ikon('M6 6l12 12M18 6L6 18')), putar);
       posisi(e, it); const ubah = () => { batas(it); posisi(e, it); gambar(); };
-      const pilihIni = () => { if (pilihan === it) return; pilihan = it; g.querySelectorAll('.pilih').forEach(x => x.classList.remove('pilih')); g.querySelectorAll('.geserFoto').forEach(x => x.remove()); e.classList.add('pilih'); };
+      const pilihIni = () => { if (pilihan === it) return; pilihan = it; g.querySelectorAll('.pilih').forEach(x => x.classList.remove('pilih')); if (tab !== 'Foto') g.querySelectorAll('.geserFoto').forEach(x => x.remove()); e.classList.add('pilih'); };
       e.addEventListener('focus', pilihIni);
       e.addEventListener('keydown', ev => {
         if (ev.target !== e) return; const L = JP.tata(tpl).w * .015, k = ev.key;
@@ -484,25 +488,33 @@
       g.append(e);
     });
   }
+  // Kotak di atas foto: satu jari atau mouse menggeser, cubit dua jari atau scroll untuk zoom, tombol panah serta plus dan minus di keyboard
   function kotakFoto(i) {
-    const [x, y, w, h] = slots()[i], ph = foto[i], e = el('div', { class: 'benda geserFoto', 'aria-label': `Geser foto ${i + 1}`, style: `left:${x * skala}px;top:${y * skala}px;width:${w * skala}px;height:${h * skala}px` });
-    let a = null;
-    e.addEventListener('pointerdown', ev => { ev.preventDefault(); e.setPointerCapture(ev.pointerId); a = { x: ev.clientX, y: ev.clientY, px: ph.px, py: ph.py }; });
+    const [x, y, w, h] = slots()[i], ph = foto[i], e = el('div', { class: 'benda geserFoto' + (pilihan && pilihan.slot === i ? ' pilih' : ''), tabindex: 0, role: 'group', 'aria-label': `Foto ${i + 1}. Panah untuk menggeser, plus dan minus untuk zoom.`, style: `left:${x * skala}px;top:${y * skala}px;width:${w * skala}px;height:${h * skala}px` });
+    const jari = new Map(); let awal = null; const ubah = () => { gambar(true); segarFoto(); };
+    const pilihIni = () => { if (pilihan && pilihan.slot === i) return; pilihan = { slot: i }; fotoAktif = i; $('lapis').querySelectorAll('.pilih').forEach(b => b.classList.remove('pilih')); e.classList.add('pilih'); segarFoto(); };
+    const tengah = p => { const r = e.getBoundingClientRect(), n = p.length; return [(p.reduce((a, b) => a + b.x, 0) / n - r.left - r.width / 2) / skala, (p.reduce((a, b) => a + b.y, 0) / n - r.top - r.height / 2) / skala]; };
+    const mulai = () => { const p = [...jari.values()]; awal = { s: JP.sunting(ph), z: JP.crop(ph, w, h).z, p }; };
+    e.addEventListener('focus', pilihIni);
+    e.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') ev.preventDefault(); e.setPointerCapture(ev.pointerId); pilihIni(); jari.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); mulai(); });
     e.addEventListener('pointermove', ev => {
-      if (!a) return; const q = JP.crop(ph, w, h), g = v => Math.min(1, Math.max(0, v));
-      if (q.geserX > 1) ph.px = g(a.px - (ev.clientX - a.x) / skala * q.k / q.geserX);
-      if (q.geserY > 1) ph.py = g(a.py - (ev.clientY - a.y) / skala * q.k / q.geserY); gambar(true);
+      if (!jari.has(ev.pointerId)) return; jari.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); const p = [...jari.values()], a = tengah(awal.p), b = tengah(p), jarak = q => Math.max(1, Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y));
+      Object.assign(ph, awal.s); if (p.length > 1) JP.zoomFoto(ph, w, h, awal.z * jarak(p) / jarak(awal.p), ...a); JP.geserFoto(ph, w, h, b[0] - a[0], b[1] - a[1]); ubah();
     });
-    e.addEventListener('pointerup', () => a = null); e.addEventListener('pointercancel', () => a = null); return e;
+    const lepas = ev => { if (jari.delete(ev.pointerId) && jari.size) mulai(); }; e.addEventListener('pointerup', lepas); e.addEventListener('pointercancel', lepas);
+    e.addEventListener('wheel', ev => { if (!e.classList.contains('pilih')) return; ev.preventDefault(); JP.zoomFoto(ph, w, h, JP.crop(ph, w, h).z * Math.exp(-ev.deltaY * (ev.ctrlKey ? .01 : ev.deltaMode ? .05 : .0015)), ...tengah([{ x: ev.clientX, y: ev.clientY }])); ubah(); }, { passive: false });
+    e.addEventListener('keydown', ev => {
+      const n = w * .02, g = { ArrowLeft: [-n, 0], ArrowRight: [n, 0], ArrowUp: [0, -n], ArrowDown: [0, n] }[ev.key], z = { '+': 1.08, '=': 1.08, '-': 1 / 1.08 }[ev.key]; if (!g && !z || ev.ctrlKey || ev.metaKey) return;
+      ev.preventDefault(); if (g) JP.geserFoto(ph, w, h, ...g); else JP.zoomFoto(ph, w, h, JP.crop(ph, w, h).z * z); ubah();
+    });
+    return e;
   }
   kv.addEventListener('click', ev => {
     const r = kv.getBoundingClientRect(), x = (ev.clientX - r.left) / skala, y = (ev.clientY - r.top) / skala;
     const i = slots().findIndex(([a, b, w, h]) => x > a && x < a + w && y > b && y < b + h);
-    const q = i >= 0 && JP.crop(foto[i], slots()[i][2], slots()[i][3]);
     // Di tab Filter, mengetuk foto berarti memilih foto yang mau diberi filter
     if (tab === 'Filter' && slots().length > 1) return pilihSasaran(i);
-    // Hanya foto yang terpotong yang bisa digeser
-    pilihan = q && (q.geserX > 4 || q.geserY > 4) ? { slot: i } : null; lapis();
+    pilihan = i >= 0 ? { slot: i } : null; if (i >= 0) fotoAktif = i; lapis();
   });
   $('panggung').addEventListener('click', e => { if (e.target !== $('panggung')) return; if (tab === 'Filter' && sasaran >= 0) return pilihSasaran(-1); pilihan = null; lapis(); });
   // sasaran: nomor foto yang sedang diberi filter, -1 berarti semua foto
@@ -536,12 +548,33 @@
   }
 
   const TAB = {
+    Foto() {
+      const n = slots().length; fotoAktif = Math.min(fotoAktif, n - 1); const f = () => foto[fotoAktif], kotak = () => slots()[fotoAktif].slice(2, 4), info = () => JP.crop(f(), ...kotak());
+      const pilihFoto = i => { fotoAktif = i; pilihan = { slot: i }; lapis(); segarFoto(); };
+      const baris = el('div', { class: 'sasaran pilihFoto', role: 'group', 'aria-label': 'Foto yang diedit' }, ...(n > 1 ? slots().map((_, i) => el('button', { 'aria-label': `Edit foto ${i + 1}`, onclick: () => pilihFoto(i) }, el('img', { src: foto[i].mini, alt: '' }), el('b', {}, String(i + 1)))) : []));
+      // Zoom memakai skala logaritma. Nol berarti foto pas memenuhi kotak, di bawah nol foto mengecil sampai terlihat utuh
+      const keZoom = v => v >= 0 ? JP.ZOOM ** (v / 100) : info().zMin ** (-v / 100), dariZoom = q => q.z >= 1 ? Math.log(q.z) / Math.log(JP.ZOOM) * 100 : -Math.log(q.z) / Math.log(q.zMin) * 100;
+      const ubah = () => { gambar(true); segarFoto(); }, atur = z => { JP.zoomFoto(f(), ...kotak(), z); ubah(); };
+      const zoom = el('input', { type: 'range', id: 'zoomFoto', min: -100, max: 100, step: 1, 'aria-label': 'Zoom foto', oninput: e => atur(keZoom(Math.abs(e.target.value) < 4 ? 0 : +e.target.value)) }), angka = el('output', {});
+      const miring = el('input', { type: 'range', id: 'miringFoto', min: -45, max: 45, step: 1, 'aria-label': 'Kemiringan foto', oninput: e => { const v = +e.target.value; f().m = Math.abs(v) < 2 ? 0 : v; ubah(); } }), derajat = el('output', {});
+      const tombol = (nama, d, aksi) => el('button', { class: 'halus', onclick: () => { aksi(f()); ubah(); } }, ikon(d), nama);
+      segarFoto = () => {
+        if (tab !== 'Foto' || !f()) return; const q = info(); [...baris.children].forEach((b, i) => b.setAttribute('aria-pressed', i === fotoAktif));
+        zoom.min = q.zMin < .99 ? -100 : 0; zoom.value = dariZoom(q); angka.textContent = Math.round(q.z * 100) + '%'; miring.value = f().m || 0; derajat.textContent = (f().m || 0) + '\u00b0';
+      };
+      segarFoto();
+      return [...(n > 1 ? [baris] : []), el('p', { class: 'ket' }, matchMedia('(pointer: coarse)').matches ? 'Geser fotonya di bingkai, cubit untuk zoom.' : 'Geser fotonya langsung di bingkai, scroll untuk zoom.'),
+        el('div', { class: 'geser' }, el('span', {}, 'Zoom'), el('button', { class: 'halus', 'aria-label': 'Perkecil', onclick: () => atur(info().z / 1.15) }, ikon('M5 12h14')), zoom, el('button', { class: 'halus', 'aria-label': 'Perbesar', onclick: () => atur(info().z * 1.15) }, ikon('M5 12h14M12 5v14')), angka),
+        el('div', { class: 'geser' }, el('span', {}, 'Miring'), miring, derajat),
+        el('div', { class: 'alatFoto' }, tombol('Putar', 'M20 11a8 8 0 1 0-2 6M20 5v6h-6', p => { p.q = ((p.q || 0) + 1) % 4; }), tombol('Balik', 'M12 3v18M8 7L3 17h5zM16 7l5 10h-5z', p => { p.fx = !p.fx; p.px = 1 - p.px; p.m = -(p.m || 0); }),
+          tombol('Utuh', 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', p => { p.px = p.py = .5; JP.zoomFoto(p, ...kotak(), 0); }), tombol('Reset', 'M4 11a8 8 0 1 1 2 6M4 5v6h6', p => Object.assign(p, { px: .5, py: p.py0 === undefined ? .5 : p.py0, z: 1, q: 0, m: 0, fx: false })))];
+    },
     Template() {
       // Kalau fotonya kurang, kembali ke layar foto untuk mengambil sisanya
       const g = el('div', { class: 'gulir pilihan' }), n = slots().length;
       const atur = tombolJumlah(el('div', { class: 'jumlah' }), JP.JUMLAH, n, m => { const t = JP.varian(tpl, m); if (JP.tata(t).slots.every((_, i) => foto[i])) { gantiTemplate(t); isiTab(); } else { catat(); pakai(t); history.back(); } });
       JP.templates.forEach(asal => {
-        const t = JP.varian(asal, n), s = JP.newState(t), k = t.id === tpl.id; s.photos = slots().map((_, i) => ({ src: foto[i].src, px: foto[i].px, py: foto[i].py }));
+        const t = JP.varian(asal, n), s = JP.newState(t), k = t.id === tpl.id; s.photos = slots().map((_, i) => ({ src: foto[i].src, ...JP.sunting(foto[i]) }));
         g.append(el('button', { 'aria-pressed': k, 'aria-label': 'Template ' + t.nama, onclick: e => { gantiTemplate(t); tekan(g, e.currentTarget); if (t.grup === 'kampus' && !st.logo && !sudahTanya.size) popLogo(); } }, JP.render(t, s, 236 / JP.tata(t).h)));
       });
       return [atur, g];
@@ -601,9 +634,9 @@
         el('label', {}, 'Teks tambahan'), el('div', { class: 'gabung' }, isi, el('button', { class: 'kedua', onclick: pasang }, 'Tambah')), huruf, warna)];
     },
   };
-  const GAMBAR_TAB = { Template: 'M4 4h7v16H4zM14 4h6v7h-6zM14 14h6v6h-6z', Filter: 'M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z', Bingkai: 'M3 3h18v18H3zM8 8h8v8H8z', Stiker: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 10v.1M15 10v.1M8 14q4 4 8 0', Teks: 'M5 7V4h14v3M12 4v16M9 20h6' };
+  const GAMBAR_TAB = { Foto: 'M7 2v15h15M2 7h15v15', Template: 'M4 4h7v16H4zM14 4h6v7h-6zM14 14h6v6h-6z', Filter: 'M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z', Bingkai: 'M3 3h18v18H3zM8 8h8v8H8z', Stiker: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 10v.1M15 10v.1M8 14q4 4 8 0', Teks: 'M5 7V4h14v3M12 4v16M9 20h6' };
   function isiTab() {
-    $('tab').replaceChildren(...Object.keys(TAB).map(n => el('button', { role: 'tab', 'aria-selected': n === tab, onclick: () => { tab = n; if (pilihan && pilihan.slot !== undefined) { pilihan = null; lapis(); } sasaran = -1; isiTab(); } }, ikon(GAMBAR_TAB[n]), el('span', {}, n))));
+    $('tab').replaceChildren(...Object.keys(TAB).map(n => el('button', { role: 'tab', 'aria-selected': n === tab, onclick: () => { tab = n; if (pilihan && pilihan.slot !== undefined) pilihan = null; lapis(); sasaran = -1; isiTab(); } }, ikon(GAMBAR_TAB[n]), el('span', {}, n))));
     $('isiTab').replaceChildren(...TAB[tab]()); $('isiTab').scrollTop = 0;
   }
   $('selesai').addEventListener('click', () => maju('hasil'));
