@@ -119,10 +119,10 @@ JP.templates = [
   { id: 'its', nama: 'ITS', grup: 'kampus', layout: 'strip4', pola: 'kota', kota: 'its', radius: 4, slots: [[165, 260, 570, 430], [165, 810, 570, 430], [165, 1360, 570, 430], [165, 1910, 570, 430]],
     warna: [['#1f56a8', '#ffd24a', '#ffb52e'], ['#17706f', '#bff4e0', '#ff9d5c'], ['#4a3a9c', '#ffd0ea', '#5fd6ff']],
     hiasan: [['gir', 90, 750, 210, 0], ['lambang-its', 795, 750, 210, 8], ['suroboyo', 100, 1300, 230, -4], ['robotkaleng', 805, 1300, 210, 6], ['kapal', 105, 1850, 230, -5], ['gir', 800, 1850, 200, 14], ['mhs-its', 150, 2540, 390, 0], ['mhs-its2', 750, 2540, 390, 0]], teks: 'ANAK ITS', font: 'jalanan', gaya: 'varsity', ukuran: 125, lebar: .44, teksY: 2550, tanggalY: 2700 },
-  { id: 'kartu-mahasiswa', nama: 'Kartu Mahasiswa', grup: 'kampus', layout: 'polaroid', pola: 'kota', kota: 'ktm', sela: 26, radius: 16, slots: [[130, 700, 640, 700]],
+  { id: 'kartu-mahasiswa', nama: 'Kartu Mahasiswa', logoKampus: [140, 330, 240, 0], grup: 'kampus', layout: 'polaroid', pola: 'kota', kota: 'ktm', sela: 26, radius: 16, slots: [[130, 700, 640, 700]],
     warna: [['#ffd27a', '#ffffff', '#e0483f'], ['#a8dcf5', '#ffffff', '#2a5fc0'], ['#bfe6b5', '#ffffff', '#2f7f5a'], ['#d8c8f5', '#ffffff', '#6a3fb0']],
     hiasan: [['topitoga', 1240, 330, 250, 12], ['bintangbesar', 130, 330, 170, -14]], teks: 'KAMPUS KAMU', font: 'jalanan', gaya: 'emas', ukuran: 110, lebar: .7, teksY: 520, tanggalY: 1526 },
-  { id: 'wisuda', nama: 'Papan Bunga Wisuda', grup: 'kampus', layout: 'story3', pola: 'kota', kota: 'wisuda', radius: 8, slots: [[170, 400, 740, 520], [170, 1000, 340, 400], [570, 1000, 340, 400]],
+  { id: 'wisuda', nama: 'Papan Bunga Wisuda', logoKampus: [540, 118, 200, 0], grup: 'kampus', layout: 'story3', pola: 'kota', kota: 'wisuda', radius: 8, slots: [[170, 400, 740, 520], [170, 1000, 340, 400], [570, 1000, 340, 400]],
     warna: [['#8fd0f0', '#ffe07a', '#d63a5a'], ['#ffd0a8', '#ffe07a', '#2f7f9c'], ['#d8c8f5', '#ffe07a', '#5a3fa8']],
     hiasan: [['topitoga', 118, 128, 230, -14], ['topitoga', 962, 128, 230, 14], ['diploma', 160, 1700, 230, 0], ['balloon', 930, 1640, 300, 0]], teks: 'WISUDA!', font: 'jalanan', gaya: 'varsity', ukuran: 190, lebar: .56, teksY: 1650, tanggalY: 1830 },
 ];

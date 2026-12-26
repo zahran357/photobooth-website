@@ -189,7 +189,7 @@
     const m = JP.fonts[font].css.match(/^(.*?)(".*")$/);
     c.font = `${m[1]}${size}px ${m[2]}, sans-serif`;
   };
-  JP.newState = t => ({ photos: [], filter: t.filter || 'asli', filterFoto: [], warna: t.warna[0], teks: t.teks, tanggal: true, items: [] });
+  JP.newState = t => ({ photos: [], filter: t.filter || 'asli', filterFoto: [], logo: null, warna: t.warna[0], teks: t.teks, tanggal: true, items: [] });
 
   // Filter untuk foto ke-i. filterFoto berisi pilihan per foto, yang kosong ikut filter semua foto
   JP.filterUntuk = (st, i) => (st.filterFoto && st.filterFoto[i]) || st.filter;
@@ -243,12 +243,15 @@
   }
   JP.tanggal = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
+  // Logo kampus yang dipasang pengunjung (st.logo) menggantikan lambang buatan Jepretin
+  const gambarLogo = (c, id, x, y, s, r) => { if (!id || !JP.stickerImg(id)) return false; sticker(c, JP.stickerCut(id), x, y, s, r); return true; };
+
   JP.drawBase = (c, t, st, k) => {
     const L = JP.tata(t); c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingQuality = 'high';
     patterns[t.pola](c, L.w, L.h, st.warna, (st.teks || st.tanggal) && (t.teksY || L.teksY), t);
-    const deco = bawah => (bawah || !st.tanpaHiasan) && t.hiasan.forEach(([id, x, y, s, r, b]) => { if (!!b === bawah) hias(c, id, x, id.startsWith('intip-') ? y - s * .29 : y, s, r); });
+    const deco = bawah => (bawah || !st.tanpaHiasan) && t.hiasan.forEach(([id, x, y, s, r, b]) => { if (!!b !== bawah || id.startsWith('lambang-') && gambarLogo(c, st.logo, x, y, s, r)) return; hias(c, id, x, id.startsWith('intip-') ? y - s * .29 : y, s, r); });
     deco(true); if (t.alas) { c.fillStyle = t.alas; c.fillRect(...t.area); }
-    L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], JP.filterUntuk(st, i))); if (t.kota) JP.gambarKota(c, t, 'depan', L, st.warna); deco(false); caption(c, t, L, st);
+    L.slots.forEach((s, i) => slot(c, t, st.warna, s, st.photos[i], JP.filterUntuk(st, i))); if (t.kota) JP.gambarKota(c, t, 'depan', L, st.warna); deco(false); if (t.logoKampus) gambarLogo(c, st.logo, ...t.logoKampus); caption(c, t, L, st);
   };
   JP.textSize = it => { const c = JP._m || (JP._m = document.createElement('canvas').getContext('2d')); JP.setFont(c, it.font, it.s); return { w: c.measureText(it.teks).width + it.s * .3, h: it.s * 1.3 }; };
   JP.drawItems = (c, items, k) => {

@@ -16,7 +16,7 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body>
 <noscript>Website ini butuh JavaScript. Nyalakan JavaScript di browsermu, lalu muat ulang halaman.</noscript>
@@ -59,7 +59,8 @@
       <div id="slot" role="group" aria-label="Foto"></div>
       <p id="petunjuk" role="status"></p>
       <div class="baris" id="aturKamera"><div id="detik" class="pil" role="group" aria-label="Hitung mundur"></div>
-        <button id="balik" class="halus">Ganti kamera</button><button id="suara" class="halus" aria-pressed="true">Suara nyala</button></div>
+        <button id="balik" class="halus">Ganti kamera</button><button id="cermin" class="halus" aria-pressed="false">Mirror mati</button><button id="suara" class="halus" aria-pressed="true">Suara nyala</button></div>
+      <button id="keHias" hidden><span>Lanjut hias foto</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
       <div class="baris aksi"><button id="jepret" class="rekam">Mulai foto</button><button id="unggah" class="halus">Upload foto</button></div>
       <input id="berkas" type="file" accept="image/*" multiple hidden>
     </div>
@@ -67,7 +68,7 @@
 </main>
 
 <main id="hias" class="layar" hidden>
-  <header class="bar"><button class="kembali" data-kembali>Kembali</button><h2 tabindex="-1">Hias</h2><button id="selesai" class="utama kecil">Selesai</button></header>
+  <header class="bar"><button class="kembali" data-kembali>Kembali</button><h2 tabindex="-1">Hias</h2><button id="selesai" class="utama kecil">Lanjut simpan</button></header>
   <div class="hiasIsi">
     <div id="panggung"><div id="kertas"><canvas id="kanvas" aria-label="Pratinjau hasil foto" role="img"></canvas><div id="lapis"></div></div></div>
     <div class="laci">
@@ -94,28 +95,28 @@
   </div>
 </main>
 
-<script src="js/config.js?v=17"></script>
-<script src="js/themes.js?v=17"></script>
-<script src="js/stickers.js?v=17"></script>
-<script src="js/hewan.js?v=17"></script>
-<script src="js/dunia.js?v=17"></script>
-<script src="js/stikerkota.js?v=17"></script>
-<script src="js/stikermainan.js?v=17"></script>
-<script src="js/stikerkampus.js?v=17"></script>
-<script src="js/stikergenz.js?v=17"></script>
-<script src="js/kota.js?v=17"></script>
-<script src="js/kampus.js?v=17"></script>
-<script src="js/genz.js?v=17"></script>
-<script src="js/templates.js?v=17"></script>
-<script src="js/jumlah.js?v=17"></script>
-<script src="js/render.js?v=17"></script>
-<script src="js/lanskap.js?v=17"></script>
-<script src="js/suasana.js?v=17"></script>
-<script src="js/hidup.js?v=17"></script>
-<script src="js/pesta.js?v=17"></script>
-<script src="js/stikerku.js?v=17"></script>
-<script src="js/wajah.js?v=17"></script>
-<script src="js/rexy.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/config.js?v=18"></script>
+<script src="js/themes.js?v=18"></script>
+<script src="js/stickers.js?v=18"></script>
+<script src="js/hewan.js?v=18"></script>
+<script src="js/dunia.js?v=18"></script>
+<script src="js/stikerkota.js?v=18"></script>
+<script src="js/stikermainan.js?v=18"></script>
+<script src="js/stikerkampus.js?v=18"></script>
+<script src="js/stikergenz.js?v=18"></script>
+<script src="js/kota.js?v=18"></script>
+<script src="js/kampus.js?v=18"></script>
+<script src="js/genz.js?v=18"></script>
+<script src="js/templates.js?v=18"></script>
+<script src="js/jumlah.js?v=18"></script>
+<script src="js/render.js?v=18"></script>
+<script src="js/lanskap.js?v=18"></script>
+<script src="js/suasana.js?v=18"></script>
+<script src="js/hidup.js?v=18"></script>
+<script src="js/pesta.js?v=18"></script>
+<script src="js/stikerku.js?v=18"></script>
+<script src="js/wajah.js?v=18"></script>
+<script src="js/rexy.js?v=18"></script>
+<script src="js/app.js?v=18"></script>
 </body>
 </html>
