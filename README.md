@@ -29,6 +29,7 @@ Tanpa login dan tanpa database. Semua foto diproses di perangkat pengguna.
 | Mahasiswa, lambang, dan ikon kampus | `js/stikerkampus.js` |
 | Stiker mainan dan luar angkasa | `js/stikermainan.js` |
 | Fitur stiker buatan sendiri | `js/stikerku.js` |
+| Statistik pengunjung dan halaman laporannya | `js/statistik.js`, `js/laporan.js`, `laporan.html` |
 | Tambah stiker | `js/stickers.js` |
 | Tambah pola latar atau filter | `js/render.js` |
 

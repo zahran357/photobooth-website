@@ -1,0 +1,16 @@
+@font-face{font-family:"Archivo";src:url(../fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Bungee";src:url(../fonts/bungee.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+:root{--g:#1d1722;--redup:#5f5766;--batang:#d6246e;--rel:#f3e6ec}
+body{font:500 1rem/1.45 "Archivo",sans-serif;color:var(--g);background:#fff5e0}
+header{display:flex;gap:16px;align-items:center;padding:20px max(16px,calc(50vw - 470px));background:#ff6fb5;border-bottom:4px solid var(--g)}header p{font-weight:600}
+h1{font:clamp(1.4rem,5vw,2.1rem)/1.1 "Bungee"}h2{font:1.2rem/1.2 "Bungee";margin-bottom:4px}
+main{max-width:940px;margin:auto;padding:20px 16px 48px;display:grid;gap:18px}#isi{display:grid;gap:18px}#isi.muat{opacity:.45}#kabar:empty{display:none}#kabar{font-weight:650;max-width:62ch}
+button{font:700 1rem "Archivo",sans-serif;color:var(--g);background:#fff;border:3px solid var(--g);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:var(--g);color:#c8ff3d}button:focus-visible,input:focus-visible{outline:3px solid #2867e8;outline-offset:2px}
+#masa{display:flex;gap:8px;flex-wrap:wrap}
+section{background:#fff;border:3px solid var(--g);border-radius:16px;padding:18px;box-shadow:4px 5px 0 var(--g);min-width:0}
+#angka{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 20px}#angka div{display:grid;align-content:start}#angka span{font-weight:650}#angka b{font-size:2.3rem;font-weight:850;line-height:1.15}#angka small,.ket{color:var(--redup);font-size:.93rem}.ket{max-width:66ch}
+ol,ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px}li{display:grid;grid-template-columns:1fr auto;gap:4px 14px}.nama{font-weight:700}.nilai{color:var(--redup);font-variant-numeric:tabular-nums;font-size:.95rem;text-align:right}
+.rel{grid-column:1/-1;height:12px;background:var(--rel);border-radius:0 4px 4px 0}.rel i{display:block;height:100%;background:var(--batang);border-radius:0 4px 4px 0}li:hover .rel i{background:#a81453}
+#semua{margin-top:16px}#abaikan{display:flex;gap:10px;align-items:center;font-weight:650;min-height:44px}#abaikan input{width:22px;height:22px;flex:none;accent-color:var(--g)}
+@media(max-width:700px){#angka{grid-template-columns:1fr 1fr}}
