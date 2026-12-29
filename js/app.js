@@ -262,16 +262,40 @@
   function pilihEfek(id) {
     efekKamera = efekBaru(id); const f = foto[aktif]; if (f) f.ef = efekBaru(id, f); hidup.suara.siap(); hidup.suara.bip(id ? 880 : 520, .06);
     $('barisEfek').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); $('namaEfek').textContent = id ? JP.efek.DAFTAR[id].nama : 'Efek'; $('bukaEfek').classList.toggle('nyala', !!id);
-    const e = $('ketEfek'); clearTimeout(e.jam); e.hidden = !(id && JP.efek.DAFTAR[id].titik); if (!e.hidden) e.jam = setTimeout(() => { e.hidden = true; }, 3200);
-    nyalakanEfek(); gambarFoto();
+    const e = $('ketEfek'), titik = !!id && JP.efek.DAFTAR[id].titik; $('bidik').classList.toggle('bisaGeser', titik); clearTimeout(e.jam); e.hidden = true;
+    // Petunjuknya muncul setelah deretannya berhenti digeser, cukup dua kali
+    if (titik && (e.kali || 0) < 2) e.jam = setTimeout(() => { e.kali = (e.kali || 0) + 1; e.hidden = false; e.jam = setTimeout(() => { e.hidden = true; }, 2800); }, 700);
+    nyalakanEfek(); clearTimeout(jamFoto); if (f) jamFoto = setTimeout(() => { if (layar === 'foto' && !$('foto').dataset.sibuk) gambarFoto(); }, 130);
   }
+  // Deretan efek: yang berada di tengah langsung dipakai, jadi cukup digeser seperti di media sosial
+  let jamFoto = 0, tujuanEfek = null, jamTujuan = 0; const efekKini = () => efekKamera ? efekKamera.id : '';
+  const pusatkanEfek = (id, halus) => {
+    const b = $('barisEfek'), t = [...b.children].find(x => x.dataset.id === id); if (!t || !b.clientWidth) return; const x = t.offsetLeft + t.offsetWidth / 2 - b.clientWidth / 2;
+    tujuanEfek = id; clearTimeout(jamTujuan); jamTujuan = setTimeout(() => { tujuanEfek = null; }, halus ? 700 : 150); b.scrollTo({ left: x, behavior: halus && !hidup.diam() ? 'smooth' : 'instant' });
+  };
+  const tengahEfek = () => { const b = $('barisEfek'), m = b.scrollLeft + b.clientWidth / 2; return [...b.children].reduce((a, t) => { const d = Math.abs(t.offsetLeft + t.offsetWidth / 2 - m); return d < a.d ? { d, id: t.dataset.id } : a; }, { d: 1e9, id: '' }).id; };
+  $('barisEfek').addEventListener('scroll', () => { if (tujuanEfek !== null || $('foto').dataset.sibuk || !$('barisEfek').clientWidth) return; const id = tengahEfek(); if (id !== efekKini()) pilihEfek(id); });
+  $('barisEfek').addEventListener('pointerdown', () => { tujuanEfek = null; });
+  new ResizeObserver(() => pusatkanEfek(efekKini())).observe($('barisEfek'));
   // Gambar kecil efek dibuat satu per satu supaya layarnya tidak tersendat
   function isiEfek(tempat, sumber, lanjut) { const daftar = [...tempat]; const f = () => { const c = daftar.shift(); if (!c || !lanjut()) return; const s = sumber(), id = c.dataset.id, g = id && JP.efek.terapkan(s, { ...efekBaru(id), ...(s.ef || {}), id, k: JP.efek.DAFTAR[id].k }) || s, m = Math.min(g.width, g.height); c.getContext('2d').drawImage(g, (g.width - m) / 2, (g.height - m) * .35, m, m, 0, 0, c.width, c.height); requestAnimationFrame(f); }; f(); }
   $('bukaEfek').addEventListener('click', () => {
     const b = $('barisEfek'), buka = b.hidden; b.hidden = !buka; $('bukaEfek').setAttribute('aria-expanded', buka); if (!buka || b.children.length) return;
-    b.append(...['', ...Object.keys(JP.efek.DAFTAR)].map(id => { const c = el('canvas', { width: 112, height: 112 }); c.dataset.id = id; const t = el('button', { 'aria-pressed': (efekKamera ? efekKamera.id : '') === id, onclick: e => { pilihEfek(id); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: hidup.diam() ? 'auto' : 'smooth' }); } }, c, id ? JP.efek.DAFTAR[id].nama : 'Normal'); t.dataset.id = id; return t; }));
-    const s = JP.samples()[0].src, k = el('canvas', { width: 224, height: 224 }); k.getContext('2d').drawImage(s, 0, 0, 224, 224); isiEfek(b.querySelectorAll('canvas'), () => k, () => true);
+    b.append(...['', ...Object.keys(JP.efek.DAFTAR)].map(id => { const c = el('canvas', { width: 112, height: 112 }); c.dataset.id = id; const t = el('button', { 'aria-pressed': (efekKamera ? efekKamera.id : '') === id, onclick: () => { pilihEfek(id); pusatkanEfek(id, true); } }, c, id ? JP.efek.DAFTAR[id].nama : 'Normal'); t.dataset.id = id; return t; }));
+    pusatkanEfek(efekKini()); const s = JP.samples()[0].src, k = el('canvas', { width: 224, height: 224 }); k.getContext('2d').drawImage(s, 0, 0, 224, 224); isiEfek(b.querySelectorAll('canvas'), () => k, () => true);
   });
+  // Di laptop, deretan yang lebih panjang dari layarnya bisa ditarik dengan mouse atau digulir dengan roda mouse
+  { const cari = e => { const b = e.target.closest && e.target.closest('#barisEfek, .gulir, .hurufs, .sasaran'); return b && b.scrollWidth > b.clientWidth + 2 ? b : null; }; let t = null, baru = false;
+    addEventListener('pointerdown', e => { baru = false; if (e.pointerType !== 'mouse' || e.button) return; const b = cari(e); if (b) t = { b, x: e.clientX, awal: b.scrollLeft, jejak: [], jalan: false }; });
+    addEventListener('pointermove', e => {
+      if (!t) return; if (!(e.buttons & 1)) return lepas(); if (!t.jalan && Math.abs(e.clientX - t.x) < 5) return; if (!t.jalan) { t.jalan = true; t.b.classList.add('ditarik'); }
+      t.b.scrollLeft = t.awal - (e.clientX - t.x); t.jejak.push([e.clientX, e.timeStamp]); t.jejak = t.jejak.filter(j => e.timeStamp - j[1] < 90);
+    });
+    const lepas = () => { if (!t) return; const { b, jejak: j, jalan } = t; t = null; if (!jalan) return; baru = true; setTimeout(() => { baru = false; }, 60);
+      const a = j[0], z = j[j.length - 1], v = j.length > 1 ? (a[0] - z[0]) / Math.max(1, z[1] - a[1]) : 0; b.scrollBy({ left: v * 130, behavior: hidup.diam() ? 'instant' : 'smooth' }); setTimeout(() => b.classList.remove('ditarik'), 320); };
+    addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas); addEventListener('dragstart', e => { if (t) e.preventDefault(); });
+    addEventListener('click', e => { if (baru) { baru = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    addEventListener('wheel', e => { const b = cari(e); if (!b || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey) return; e.preventDefault(); if (b.id === 'barisEfek') { const l = [...b.children], i = l.findIndex(x => x.dataset.id === efekKini()), kini = performance.now(); if (kini - (b.roda || 0) < 110) return; b.roda = kini; const n = l[Math.min(l.length - 1, Math.max(0, i + Math.sign(e.deltaY)))].dataset.id; if (n !== efekKini()) pilihEfek(n); pusatkanEfek(n, true); } else b.scrollLeft += e.deltaY * (e.deltaMode ? 30 : 1); }, { passive: false }); }
   // Menyentuh layar kamera memindahkan pusat efek, misalnya tepat ke wajah
   { let tarik = false; const pindah = e => {
       const r = $('bidik').getBoundingClientRect(), f = foto[aktif], W = f ? f.src.width : video.videoWidth, H = f ? f.src.height : video.videoHeight; if (!W) return; const k = Math.max(r.width / W, r.height / H), jepit = v => Math.min(1, Math.max(0, v));
