@@ -33,6 +33,8 @@ Tanpa login dan tanpa database. Semua foto diproses di perangkat pengguna.
 | Tambah stiker | `js/stickers.js` |
 | Tambah pola latar atau filter | `js/render.js` |
 | Efek kamera seperti swirl, tenggelam, dan blink blink | `js/efek.js` |
+| Efek muka interaktif, kata-kata ramalan, red flag, dan pilihan | `js/muka.js` |
+| Pembaca muka MediaPipe 0.10.14 (Apache 2.0), jalan di perangkat pengunjung | `pustaka/muka/` |
 
 ## Mencoba di komputer
 

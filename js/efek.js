@@ -8,7 +8,7 @@
 //   F(p)   warna foto di titik p, B(p) warna foto yang sudah diburamkan
 (function () {
   const UMUM = `
-    precision highp float; varying vec2 v; uniform sampler2D foto, buram; uniform vec2 C, R; uniform float k, t, balik;
+    precision highp float; varying vec2 v; uniform sampler2D foto, buram; uniform vec2 C, R; uniform float k, t, balik; uniform vec4 A[4], E[4], G[4];
     vec2 ke(vec2 p){ vec2 u = p / R + C; u = 1. - abs(1. - mod(u, 2.)); if (balik > .5) u.x = 1. - u.x; return u; }
     vec3 F(vec2 p){ return texture2D(foto, ke(p)).rgb; }
     vec3 B(vec2 p){ vec2 e = vec2(.018, 0.); return (texture2D(buram, ke(p + e.xy)).rgb + texture2D(buram, ke(p - e.xy)).rgb + texture2D(buram, ke(p + e.yx)).rgb + texture2D(buram, ke(p - e.yx)).rgb) * .25; }
@@ -107,26 +107,26 @@
     if (program[id]) return program[id];
     const rakit = (jenis, isi) => { const s = gl.createShader(jenis); gl.shaderSource(s, isi); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`Efek ${id}: ${gl.getShaderInfoLog(s)}`); return s; };
     const p = gl.createProgram(); gl.attachShader(p, rakit(gl.VERTEX_SHADER, 'attribute vec2 a; varying vec2 v; void main(){ v = vec2(a.x + 1., 1. - a.y) * .5; gl_Position = vec4(a, 0., 1.); }'));
-    gl.attachShader(p, rakit(gl.FRAGMENT_SHADER, `${UMUM}\nvec3 efek(vec2 p){ ${DAFTAR[id].isi} }\nvoid main(){ gl_FragColor = vec4(clamp(efek((v - C) * R), 0., 1.), 1.); }`)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
-    const u = {}; ['foto', 'buram', 'C', 'R', 'k', 't', 'balik'].forEach(n => { u[n] = gl.getUniformLocation(p, n); }); return program[id] = { p, u };
+    gl.attachShader(p, rakit(gl.FRAGMENT_SHADER, `${UMUM}\nvec3 efek(vec2 p){ ${DAFTAR[id].isi || 'return F(p);'} }\nvoid main(){ gl_FragColor = vec4(clamp(efek((v - C) * R), 0., 1.), 1.); }`)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+    const u = {}; ['foto', 'buram', 'C', 'R', 'k', 't', 'balik', 'A', 'E', 'G'].forEach(n => { u[n] = gl.getUniformLocation(p, n); }); return program[id] = { p, u };
   }
   const ukuran = s => [s.videoWidth || s.naturalWidth || s.width, s.videoHeight || s.naturalHeight || s.height];
 
   // Menggambar sumber dengan efek dan mengembalikan kanvas bersama. Isinya harus langsung disalin karena dipakai lagi
-  function gambar(sumber, id, { k = DAFTAR[id].k, x = .5, y = .5, t = 1.7, balik = false, maks = 1920 } = {}) {
-    if (!siap()) return null; const [W, H] = ukuran(sumber); if (!W || !H) return null;
+  function gambar(sumber, id, { k = DAFTAR[id].k, x = .5, y = .5, t = 1.7, balik = false, maks = 1920, muka = [] } = {}) {
+    if (!siap()) return null; if (DAFTAR[id].muka) x = y = .5; const [W, H] = ukuran(sumber); if (!W || !H) return null;
     const z = Math.min(1, maks / Math.max(W, H)), w = Math.max(1, Math.round(W * z)), h = Math.max(1, Math.round(H * z)), m = Math.min(w, h); if (kanvas.width !== w || kanvas.height !== h) { kanvas.width = w; kanvas.height = h; }
     const { p, u } = buatProgram(id); gl.viewport(0, 0, w, h); gl.useProgram(p);
     // Versi kecil dari fotonya dipakai sebagai versi buram. Diperkecil dua kali supaya halus
     [[sedang, 160, sumber], [kecil, 36, sedang]].forEach(([c, n, dari]) => { c.width = Math.max(1, Math.round(n * w / m)); c.height = Math.max(1, Math.round(n * h / m)); const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(dari, 0, 0, c.width, c.height); });
     [[texFoto, sumber, u.foto], [texBuram, kecil, u.buram]].forEach(([tex, isi, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, isi); gl.uniform1i(n, i); });
-    gl.uniform2f(u.C, x, y); gl.uniform2f(u.R, w / m, h / m); gl.uniform1f(u.k, k); gl.uniform1f(u.t, t % 600); gl.uniform1f(u.balik, balik ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform2f(u.C, x, y); gl.uniform2f(u.R, w / m, h / m); gl.uniform1f(u.k, k); gl.uniform1f(u.t, t % 600); gl.uniform1f(u.balik, balik ? 1 : 0); if (DAFTAR[id].muka) { const a = JP.muka.angka(muka, w, h); ['A', 'E', 'G'].forEach(n => u[n] && gl.uniform4fv(u[n], a[n])); } gl.drawArrays(gl.TRIANGLES, 0, 3);
     return gl.isContextLost() ? null : kanvas;
   }
-  // f: { id, k, x, y, t }. Mengembalikan kanvas baru, atau sumbernya sendiri kalau efeknya tidak bisa dipakai. Dicoba dua kali karena HP kadang menutup WebGL saat browser ditinggal
+  // f: { id, k, x, y, t, s }, s keadaan permainan efek muka. Mengembalikan kanvas baru, atau sumbernya sendiri kalau efeknya tidak bisa dipakai. Dicoba dua kali karena HP kadang menutup WebGL saat browser ditinggal
   function terapkan(sumber, f, maks) {
-    if (!f || !DAFTAR[f.id]) return sumber; let g = null; const o = { ...f, maks }; try { g = gambar(sumber, f.id, o) || gambar(sumber, f.id, o); } catch (e) { console.error(e); } if (!g) return sumber;
-    const c = document.createElement('canvas'); c.width = g.width; c.height = g.height; c.getContext('2d').drawImage(g, 0, 0); return c;
+    if (!f || !DAFTAR[f.id]) return sumber; let g = null; const M = DAFTAR[f.id].muka ? JP.muka.dari(sumber) : [], o = { ...f, maks, muka: M }; try { g = gambar(sumber, f.id, o) || gambar(sumber, f.id, o); } catch (e) { console.error(e); } if (!g) return sumber;
+    const c = document.createElement('canvas'); c.width = g.width; c.height = g.height; const q = c.getContext('2d'); q.drawImage(g, 0, 0); if (DAFTAR[f.id].muka) try { JP.muka.lukis(q, c.width, c.height, f, M); } catch (e) { console.error(e); } return c;
   }
-  JP.efek = { DAFTAR, ada: siap, gambar, terapkan, kunci: f => f ? [f.id, f.k, f.x, f.y, f.t].join() : '' };
+  JP.efek = { DAFTAR, ada: siap, gambar, terapkan, kunci: f => f ? [f.id, f.k, f.x, f.y, f.t, f.m || 0, JSON.stringify(f.s || 0)].join() : '' };
 })();
