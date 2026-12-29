@@ -143,7 +143,7 @@
   function beranda() {
     new IntersectionObserver(l => $('tiker').classList.toggle('diam', !l[l.length - 1].isIntersecting)).observe($('tiker'));
     JP.mood($('mood'));
-    const n = JP.templates.length; $('tiker').firstElementChild.innerHTML = [...Array(4)].map(() => [`${n} template`, 'gratis selamanya', 'tanpa login', 'fotomu gak ke mana-mana', 'efek swirl sampai tenggelam', 'jumlah foto bebas', 'bikin stiker sendiri'].map((t, i) => `<b>${t}</b><img src="${JP.stickerURL(['krom', 'boba', 'gummy', 'cd', 'bungasenyum', 'digicam'][i])}" alt="">`).join('')).join('');
+    const n = JP.templates.length; $('tiker').firstElementChild.innerHTML = [...Array(4)].map(() => [`${n} template`, 'gratis selamanya', 'tanpa login', 'fotomu gak ke mana-mana', '18 efek muka interaktif', 'jumlah foto bebas', 'bikin stiker sendiri'].map((t, i) => `<b>${t}</b><img src="${JP.stickerURL(['krom', 'boba', 'gummy', 'cd', 'bungasenyum', 'digicam'][i])}" alt="">`).join('')).join('');
     galeri();
     hidup.teman(document.querySelector('.kepala'));
     if (dalamApp) $('bebasJumlah').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
@@ -246,23 +246,42 @@
   // Gambar kecil sebuah foto lengkap dengan efeknya. Hanya dibuat ulang kalau efeknya berubah
   const efKecil = (f, u = 480) => { if (f.ef) return JP.efek.terapkan(f.src, f.ef, u); const k = Math.min(1, u / Math.max(f.src.width, f.src.height)), c = el('canvas', { width: Math.max(1, Math.round(f.src.width * k)), height: Math.max(1, Math.round(f.src.height * k)) }), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(f.src, 0, 0, c.width, c.height); return c; };
   const miniFoto = f => { const n = JP.efek.kunci(f.ef); if ((f.miniEf || '') !== n) { f.mini = efKecil(f, 700).toDataURL('image/jpeg', .85); f.miniEf = n; } return f.mini; };
-  const efekBaru = (id, f) => id ? { id, k: JP.efek.DAFTAR[id].k, x: .5, y: JP.efek.DAFTAR[id].titik && f && f.py0 < .5 ? .42 : .5, t: 1.7 } : null;
+  const efMuka = id => !!id && !!JP.efek.DAFTAR[id].muka;
+  const efekBaru = (id, f) => id ? { id, k: JP.efek.DAFTAR[id].k, x: .5, y: JP.efek.DAFTAR[id].titik && f && f.py0 < .5 ? .42 : .5, t: 1.7, ...(efMuka(id) ? { s: JP.muka.akhir(), m: f && JP.muka.ada(f.src) ? 1 : 0 } : {}) } : null;
+  // Efek muka di foto yang sudah jadi: mukanya dicari dulu, sekali per foto. Hasilnya true kalau ada foto yang perlu digambar ulang
+  const bacaMuka = async daftar => { let ada = false; for (const f of daftar) if (f && f.ef && efMuka(f.ef.id) && !JP.muka.ada(f.src)) { await JP.muka.foto(f.src); if (f.ef && efMuka(f.ef.id)) { f.ef = { ...f.ef, m: 1 }; ada = true; } } return ada; };
 
   // ---------- Efek langsung di kamera ----------
-  let efekKamera = null, efekJalan = 0, efekLalu = 0;
+  let efekKamera = null, efekJalan = 0, efekLalu = 0, bebanEfek = 20;
   const kvEfek = $('efekLangsung'), waktuEfek = () => hidup.diam() ? 1.7 : +(performance.now() / 1000 % 600).toFixed(2);
   function putarEfek(kini) {
     efekJalan = 0; const hidupkan = !!efekKamera && layar === 'foto' && !!aliran; if (!hidupkan) { kvEfek.hidden = true; return; }
     efekJalan = requestAnimationFrame(putarEfek); if (kini - efekLalu < 30 || !video.videoWidth || document.hidden) return; efekLalu = kini;
-    let g = null; try { g = JP.efek.gambar(video, efekKamera.id, { ...efekKamera, t: waktuEfek(), balik: cermin, maks: 960 }); } catch (e) { console.error(e); }
+    // HP yang lambat memakai gambar kamera yang lebih kecil supaya tetap lancar. Foto akhirnya tetap ukuran penuh
+    const t0 = performance.now(), t = waktuEfek(), mk = efMuka(efekKamera.id); let g = null, M = [];
+    if (mk && foto[aktif] && !$('foto').dataset.sibuk) $('ketEfek').hidden = true; else if (mk) try { M = JP.muka.lacak(video, cermin); efekKamera.r = video.videoHeight / video.videoWidth; efekKamera.s.tahan = !!$('foto').dataset.sibuk; if (JP.muka.siap()) JP.muka.langkah(efekKamera, M, kini, n => hidup.suara.bip(n, .05)); ajakMuka(M, kini); } catch (e) { console.error(e); }
+    try { g = JP.efek.gambar(video, efekKamera.id, { ...efekKamera, t, balik: cermin, maks: bebanEfek > 42 ? 640 : 960, muka: M }); } catch (e) { console.error(e); }
     if (!g) { kvEfek.hidden = true; return; } if (kvEfek.width !== g.width || kvEfek.height !== g.height) { kvEfek.width = g.width; kvEfek.height = g.height; }
-    kvEfek.getContext('2d').drawImage(g, 0, 0); kvEfek.hidden = false;
+    const x = kvEfek.getContext('2d'); x.drawImage(g, 0, 0); if (mk) try { JP.muka.lukis(x, kvEfek.width, kvEfek.height, { ...efekKamera, t }, M); } catch (e) { console.error(e); } kvEfek.hidden = false; bebanEfek += (Math.min(200, performance.now() - t0) - bebanEfek) * .06;
   }
   const nyalakanEfek = () => { if (!efekJalan && efekKamera) efekJalan = requestAnimationFrame(putarEfek); };
+  // Ajakan di kamera, misalnya "Buka mulut". Tampil sebentar setelah mukanya kelihatan
+  let mulaiAjak = 0, tanpaMuka = 0, gagalMuka = false;
+  function ajakMuka(M, kini) {
+    const d = JP.efek.DAFTAR[efekKamera.id], e = $('ketEfek'), kurang = M.length < (d.butuh || 1); if (!kurang) tanpaMuka = kini; else if (!tanpaMuka) tanpaMuka = kini; if (!kurang && !mulaiAjak) mulaiAjak = kini;
+    const teks = gagalMuka ? 'Efek mukanya gagal dimuat. Cek internetmu, lalu pilih lagi.' : !JP.muka.siap() ? 'Nyiapin efek muka, tunggu bentar...' : kurang && kini - tanpaMuka > 900 ? d.butuh && M.length ? 'Ajak satu temen lagi ke kamera!' : d.butuh ? 'Efek ini buat berdua, ajak temenmu!' : 'Arahin mukamu ke kamera' : mulaiAjak && kini - mulaiAjak < 5200 ? d.ajak : '';
+    if (e.hidden !== !teks) e.hidden = !teks; if (teks && e.textContent !== teks) e.textContent = teks;
+  }
+  function siapkanMuka() {
+    const f = efekKamera; mulaiAjak = tanpaMuka = 0; gagalMuka = false; f.s = JP.muka.mulai(f); JP.muka.lupa(); if (JP.muka.siap()) return;
+    // Ditunggu sebentar supaya berkasnya tidak diunduh kalau efeknya cuma terlewat saat digeser
+    setTimeout(() => { if (efekKamera && efMuka(efekKamera.id)) JP.muka.muat().then(() => { if (efekKamera && efMuka(efekKamera.id)) efekKamera.s = JP.muka.mulai(efekKamera); }, e => { console.error(e); gagalMuka = true; }); }, 300);
+  }
+  const TITIK = $('ketEfek').textContent;
   function pilihEfek(id) {
-    efekKamera = efekBaru(id); const f = foto[aktif]; if (f) f.ef = efekBaru(id, f); hidup.suara.siap(); hidup.suara.bip(id ? 880 : 520, .06);
-    $('barisEfek').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); $('namaEfek').textContent = id ? JP.efek.DAFTAR[id].nama : 'Efek'; $('bukaEfek').classList.toggle('nyala', !!id);
-    const e = $('ketEfek'), titik = !!id && JP.efek.DAFTAR[id].titik; $('bidik').classList.toggle('bisaGeser', titik); clearTimeout(e.jam); e.hidden = true;
+    efekKamera = efekBaru(id); if (efMuka(id)) siapkanMuka(); const f = foto[aktif]; if (f) { f.ef = efekBaru(id, f); bacaMuka([f]).then(ada => { if (ada && layar === 'foto' && !$('foto').dataset.sibuk) gambarFoto(); }, e => console.error(e)); } hidup.suara.siap(); hidup.suara.bip(id ? 880 : 520, .06);
+    $('barisEfek').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); $('namaEfek').textContent = id ? JP.efek.DAFTAR[id].nama : 'Efek lucu'; $('bukaEfek').classList.toggle('nyala', !!id);
+    const e = $('ketEfek'), titik = !!id && JP.efek.DAFTAR[id].titik; $('bidik').classList.toggle('bisaGeser', titik); clearTimeout(e.jam); e.hidden = true; if (titik) e.textContent = TITIK;
     // Petunjuknya muncul setelah deretannya berhenti digeser, cukup dua kali
     if (titik && (e.kali || 0) < 2) e.jam = setTimeout(() => { e.kali = (e.kali || 0) + 1; e.hidden = false; e.jam = setTimeout(() => { e.hidden = true; }, 2800); }, 700);
     nyalakanEfek(); clearTimeout(jamFoto); if (f) jamFoto = setTimeout(() => { if (layar === 'foto' && !$('foto').dataset.sibuk) gambarFoto(); }, 130);
@@ -278,9 +297,9 @@
   $('barisEfek').addEventListener('pointerdown', () => { tujuanEfek = null; });
   new ResizeObserver(() => pusatkanEfek(efekKini())).observe($('barisEfek'));
   // Gambar kecil efek dibuat satu per satu supaya layarnya tidak tersendat
-  function isiEfek(tempat, sumber, lanjut) { const daftar = [...tempat]; const f = () => { const c = daftar.shift(); if (!c || !lanjut()) return; const s = sumber(), id = c.dataset.id, g = id && JP.efek.terapkan(s, { ...efekBaru(id), ...(s.ef || {}), id, k: JP.efek.DAFTAR[id].k }) || s, m = Math.min(g.width, g.height); c.getContext('2d').drawImage(g, (g.width - m) / 2, (g.height - m) * .35, m, m, 0, 0, c.width, c.height); requestAnimationFrame(f); }; f(); }
+  function isiEfek(tempat, sumber, lanjut) { const daftar = [...tempat]; const f = () => { const c = daftar.shift(); if (!c || !lanjut()) return; const id = c.dataset.id, s = efMuka(id) ? JP.muka.kartun(id) : sumber(), g = id && JP.efek.terapkan(s, { ...efekBaru(id), ...(s.ef || {}), id, k: JP.efek.DAFTAR[id].k }) || s, m = Math.min(g.width, g.height); c.getContext('2d').drawImage(g, (g.width - m) / 2, (g.height - m) * .35, m, m, 0, 0, c.width, c.height); requestAnimationFrame(f); }; f(); }
   $('bukaEfek').addEventListener('click', () => {
-    const b = $('barisEfek'), buka = b.hidden; b.hidden = !buka; $('bukaEfek').setAttribute('aria-expanded', buka); if (!buka || b.children.length) return;
+    const b = $('barisEfek'), buka = b.hidden; b.hidden = !buka; $('bukaEfek').setAttribute('aria-expanded', buka); $('bukaEfek').classList.add('pernah'); if (!buka || b.children.length) return;
     b.append(...['', ...Object.keys(JP.efek.DAFTAR)].map(id => { const c = el('canvas', { width: 112, height: 112 }); c.dataset.id = id; const t = el('button', { 'aria-pressed': (efekKamera ? efekKamera.id : '') === id, onclick: () => { pilihEfek(id); pusatkanEfek(id, true); } }, c, id ? JP.efek.DAFTAR[id].nama : 'Normal'); t.dataset.id = id; return t; }));
     pusatkanEfek(efekKini()); const s = JP.samples()[0].src, k = el('canvas', { width: 224, height: 224 }); k.getContext('2d').drawImage(s, 0, 0, 224, 224); isiEfek(b.querySelectorAll('canvas'), () => k, () => true);
   });
@@ -296,6 +315,8 @@
     addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas); addEventListener('dragstart', e => { if (t) e.preventDefault(); });
     addEventListener('click', e => { if (baru) { baru = false; e.preventDefault(); e.stopPropagation(); } }, true);
     addEventListener('wheel', e => { const b = cari(e); if (!b || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey) return; e.preventDefault(); if (b.id === 'barisEfek') { const l = [...b.children], i = l.findIndex(x => x.dataset.id === efekKini()), kini = performance.now(); if (kini - (b.roda || 0) < 110) return; b.roda = kini; const n = l[Math.min(l.length - 1, Math.max(0, i + Math.sign(e.deltaY)))].dataset.id; if (n !== efekKini()) pilihEfek(n); pusatkanEfek(n, true); } else b.scrollLeft += e.deltaY * (e.deltaMode ? 30 : 1); }, { passive: false }); }
+  // Menyentuh layar kamera mengacak ulang ramalan, atau mengganti pertanyaannya
+  $('bidik').addEventListener('click', e => { if (!efekKamera || foto[aktif] || $('foto').dataset.sibuk || e.target.closest('button, #barisEfek, #pesan')) return; const d = JP.efek.DAFTAR[efekKamera.id]; if (d.acak || d.tanya) { efekKamera.s = JP.muka.mulai(efekKamera); hidup.suara.siap(); hidup.suara.bip(760, .06); } });
   // Menyentuh layar kamera memindahkan pusat efek, misalnya tepat ke wajah
   { let tarik = false; const pindah = e => {
       const r = $('bidik').getBoundingClientRect(), f = foto[aktif], W = f ? f.src.width : video.videoWidth, H = f ? f.src.height : video.videoHeight; if (!W) return; const k = Math.max(r.width / W, r.height / H), jepit = v => Math.min(1, Math.max(0, v));
@@ -378,7 +399,7 @@
   function aturCermin(v) { cermin = v; video.classList.toggle('cermin', v); }
   $('cermin').addEventListener('click', () => {
     aturCermin(!cermin); try { localStorage.setItem(kunciBalik(belakang), cermin ? '1' : '0'); } catch (_) { /* penyimpanan diblokir */ }
-    foto.forEach((f, i) => { if (f && f.kamera === (belakang ? 'belakang' : 'depan')) foto[i] = { ...buatFoto(balikan(f.src, f.src.width, f.src.height), 0, 0, f.src.width, f.src.height, f.py0), ...JP.sunting(f), px: 1 - f.px, q: (4 - (f.q || 0)) % 4, m: -(f.m || 0), ef: f.ef ? { ...f.ef, x: 1 - f.ef.x } : null, kamera: f.kamera }; });
+    foto.forEach((f, i) => { if (f && f.kamera === (belakang ? 'belakang' : 'depan')) foto[i] = { ...buatFoto(balikan(f.src, f.src.width, f.src.height), 0, 0, f.src.width, f.src.height, f.py0), ...JP.sunting(f), px: 1 - f.px, q: (4 - (f.q || 0)) % 4, m: -(f.m || 0), ef: f.ef ? JP.muka.balikEfek({ ...f.ef, x: 1 - f.ef.x }) : null, kamera: f.kamera }, JP.muka.ada(f.src) && JP.muka.taruh(foto[i].src, JP.muka.balikan(JP.muka.dari(f.src))); }); JP.muka.lupa();
     gambarFoto();
   });
   const simpan = (i, ...a) => { foto[i] = buatFoto(...a); };
@@ -390,11 +411,17 @@
     $('foto').dataset.sibuk = '1'; hidup.suara.siap(); const ide = hidup.gaya();
     for (const i of antre) {
       aktif = i; gambarFoto(); $('gaya').textContent = ide[i % ide.length] + '!'; $('gaya').hidden = false;
+      // Undian dan pertanyaan baru untuk tiap foto. Hasilnya keluar sesaat sebelum jepret
+      if (efekKamera && (JP.efek.DAFTAR[efekKamera.id].acak || JP.efek.DAFTAR[efekKamera.id].tanya)) efekKamera.s = JP.muka.mulai(efekKamera, detik * 1000 - 700);
       for (let d = detik; d > 0 && no === jalan; d--) { $('hitung').textContent = d; hidup.suara.bip(d === 1 ? 990 : 660); if (!hidup.diam()) $('hitung').animate([{ scale: 1.5, opacity: 0 }, { scale: 1, opacity: 1, offset: .25 }, { scale: 1, opacity: 1, offset: .8 }, { scale: .8, opacity: 0 }], { duration: 1000 }); await tidur(1000); }
       $('hitung').textContent = ''; if (no !== jalan) break;
       const W = video.videoWidth, H = video.videoHeight; if (!W) break;
       // Seluruh gambar kamera disimpan supaya tetap pas saat susunannya diganti. Hasilnya selalu sama dengan yang terlihat di layar kamera
       simpan(i, cermin ? balikan(video, W, H) : video, 0, 0, W, H); foto[i].kamera = belakang ? 'belakang' : 'depan'; foto[i].ef = efekKamera && { ...efekKamera, t: waktuEfek() };
+      if (efekKamera && efMuka(efekKamera.id)) {
+        const { n, tukar } = efekKamera.s; foto[i].ef.s = { n, u: 1, ...(tukar ? { tukar } : {}) }; foto[i].ef.m = 0;
+        if (JP.muka.siap()) try { JP.muka.taruh(foto[i].src, JP.muka.lacak(video, cermin, true)); foto[i].ef.m = 1; } catch (e) { console.error(e); } else bacaMuka([foto[i]]).then(ada => { if (ada && layar === 'foto') gambarFoto(); }, e => console.error(e));
+      }
       $('kilat').classList.remove('nyala'); void $('kilat').offsetWidth; $('kilat').classList.add('nyala'); hidup.suara.jepret(); $('gaya').hidden = true; gambarFoto(); terbang(i); await tidur(700);
     }
     $('gaya').hidden = true; delete $('foto').dataset.sibuk; if (layar === 'foto') gambarFoto();
@@ -411,7 +438,7 @@
         simpan(tuju[j], im, 0, 0, im.naturalWidth, im.naturalHeight, .35); if (efekKamera) foto[tuju[j]].ef = efekBaru(efekKamera.id, foto[tuju[j]]); j++;
       } catch (_) { gagal++; } finally { URL.revokeObjectURL(url); }
     }
-    if (kosong() >= 0) aktif = kosong(); gambarFoto();
+    if (kosong() >= 0) aktif = kosong(); gambarFoto(); bacaMuka(foto).then(ada => { if (ada && layar === 'foto' && !$('foto').dataset.sibuk) gambarFoto(); }, e => console.error(e));
     if (gagal) $('petunjuk').textContent = `${gagal} file tidak bisa dibuka. Coba foto JPG atau PNG.`;
   });
   document.addEventListener('visibilitychange', () => { if (layar === 'foto') { if (document.hidden) jalan++; else if (!aliran && $('pesan').hidden) bukaKamera(); else if (aliran) video.play().catch(() => {}); } });
@@ -677,11 +704,15 @@
       const baris = el('div', { class: 'sasaran', role: 'group', 'aria-label': 'Foto yang diberi efek' }), g = el('div', { class: 'gulir' });
       const isiBaris = () => baris.replaceChildren(el('button', { 'aria-pressed': sasaran < 0, onclick: () => pilihSasaran(-1, true) }, 'Semua'), ...slots().map((_, i) => el('button', { 'aria-pressed': sasaran === i, 'aria-label': `Foto ${i + 1}, efek ${foto[i].ef ? JP.efek.DAFTAR[id(foto[i])].nama : 'normal'}`, onclick: () => pilihSasaran(i, true) }, el('img', { src: miniFoto(foto[i]), alt: '' }), el('b', {}, String(i + 1)))));
       const kuat = el('input', { type: 'range', id: 'kuatEfek', min: 5, max: 100, step: 1, 'aria-label': 'Kekuatan efek', oninput: e => { kena().forEach(f => { if (f.ef) f.ef = { ...f.ef, k: +e.target.value / 100 }; }); angka.textContent = e.target.value + '%'; gambar(true); }, onchange: () => { if (n > 1) isiBaris(); } }), angka = el('output', {}), ket = el('p', { class: 'ket' });
+      let kabar = '';
+      // Muka dicari satu per satu, lalu layarnya digambar lagi
+      const cari = () => { kabar = ''; bacaMuka(kena()).then(ada => { if (ada && layar === 'hias') { gambar(true); if (tab === 'Efek' && g.isConnected) segar(); } }, e => { console.error(e); kabar = 'Efek mukanya gagal dimuat. Cek internetmu, lalu coba lagi.'; if (g.isConnected) segar(); }); };
       const segar = () => {
         const f = kena().find(q => q.ef), semua = kena(); kuat.disabled = !f; kuat.value = f ? f.ef.k * 100 : 50; angka.textContent = f ? Math.round(f.ef.k * 100) + '%' : ''; [...g.children].forEach(b => b.setAttribute('aria-pressed', semua.every(q => id(q) === b.dataset.id)));
-        ket.textContent = f && JP.efek.DAFTAR[f.ef.id].titik ? 'Geser di fotonya buat mindahin pusat efek.' : 'Efek bisa digabung sama filter warna.'; if (n > 1) isiBaris(); $('lapis').querySelectorAll('.kotakEfek').forEach(e => e.segar());
+        const d = f && JP.efek.DAFTAR[f.ef.id], belum = d && d.muka && semua.some(q => q.ef && !JP.muka.ada(q.src)), kurang = d && d.muka && !belum && semua.some(q => q.ef && JP.muka.dari(q.src).length < (d.butuh || 1));
+        ket.textContent = kabar || (belum ? 'Nyari mukanya dulu, tunggu bentar...' : kurang ? d.butuh ? 'Efek ini butuh minimal 2 orang di fotonya.' : 'Ada foto yang mukanya gak ketemu. Coba efek lain di situ, ya.' : d && (d.acak || d.tanya || f.ef.id === 'kacamata') ? 'Pencet efeknya lagi buat ngacak ulang.' : d && d.titik ? 'Geser di fotonya buat mindahin pusat efek.' : 'Efek bisa digabung sama filter warna.'); if (n > 1) isiBaris(); $('lapis').querySelectorAll('.kotakEfek').forEach(e => e.segar());
       };
-      ['', ...Object.keys(JP.efek.DAFTAR)].forEach(e => { const c = el('canvas', { width: 164, height: 164 }), b = el('button', { class: 'filter', onclick: () => { kena().forEach(f => { f.ef = e && f.ef ? { ...f.ef, id: e, k: JP.efek.DAFTAR[e].k } : efekBaru(e, f); }); segar(); gambar(true); hidup.suara.bip(e ? 880 : 520, .05); } }, c, e ? JP.efek.DAFTAR[e].nama : 'Normal'); b.dataset.id = c.dataset.id = e; g.append(b); });
+      ['', ...Object.keys(JP.efek.DAFTAR)].forEach(e => { const c = el('canvas', { width: 164, height: 164 }), b = el('button', { class: 'filter', onclick: () => { kena().forEach(f => { f.ef = e && f.ef ? { ...efekBaru(e, f), x: f.ef.x, y: f.ef.y, t: f.ef.t } : efekBaru(e, f); }); cari(); segar(); gambar(true); hidup.suara.bip(e ? 880 : 520, .05); } }, c, e ? JP.efek.DAFTAR[e].nama : 'Normal'); b.dataset.id = c.dataset.id = e; g.append(b); });
       const dasarKecil = efKecil({ src: foto[Math.max(0, sasaran)].src }, 300); isiEfek(g.querySelectorAll('canvas'), () => dasarKecil, () => tab === 'Efek'); segar();
       return [...(n > 1 ? [baris] : []), el('div', { class: 'geser' }, el('span', {}, 'Kuat'), kuat, angka), ket, g];
     },
