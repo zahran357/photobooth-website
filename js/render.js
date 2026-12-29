@@ -183,7 +183,8 @@
     }
     x.putImageData(d, 0, 0); return c;
   };
-  const filtered = (ph, id) => { if (ph.fid !== id) { ph.fc = JP.applyFilter(ph.src, id); ph.fid = id; } return ph.fc; };
+  // Efek kamera (ph.ef, lihat js/efek.js) dikerjakan dulu, lalu filter warnanya
+  const filtered = (ph, id) => { const n = ph.ef ? id + '|' + JP.efek.kunci(ph.ef) : id; if (ph.fid !== n) { ph.fc = JP.applyFilter(ph.ef ? JP.efek.terapkan(ph.src, ph.ef) : ph.src, id); ph.fid = n; } return ph.fc; };
 
   JP.setFont = (c, font, size) => {
     const m = JP.fonts[font].css.match(/^(.*?)(".*")$/);
@@ -194,9 +195,9 @@
   // Filter untuk foto ke-i. filterFoto berisi pilihan per foto, yang kosong ikut filter semua foto
   JP.filterUntuk = (st, i) => (st.filterFoto && st.filterFoto[i]) || st.filter;
 
-  // Suntingan foto: px dan py posisi (0 sampai 1), z zoom (1 = pas memenuhi kotak), q putaran 90 derajat, m kemiringan, fx dibalik
+  // Suntingan foto: px dan py posisi (0 sampai 1), z zoom (1 = pas memenuhi kotak), q putaran 90 derajat, m kemiringan, fx dibalik, ef efek kamera
   JP.ZOOM = 5;
-  JP.sunting = f => ({ px: f.px, py: f.py, z: f.z || 1, q: f.q || 0, m: f.m || 0, fx: !!f.fx });
+  JP.sunting = f => ({ px: f.px, py: f.py, z: f.z || 1, q: f.q || 0, m: f.m || 0, fx: !!f.fx, ef: f.ef || null });
   // Bagian foto yang terlihat dan yang masih bisa digeser di dalam kotaknya, dihitung searah sumbu fotonya
   JP.crop = (ph, w, h) => {
     const W = ph.src.width, H = ph.src.height, sudut = ((ph.q || 0) * 90 + (ph.m || 0)) * Math.PI / 180, c = Math.abs(Math.cos(sudut)), s = Math.abs(Math.sin(sudut));
@@ -215,6 +216,9 @@
     const q = JP.crop(ph, w, h), t = searah(q, x, y); ph.z = Math.min(JP.ZOOM, Math.max(q.zMin, z)); const n = JP.crop(ph, w, h);
     [['px', 'geserX'], ['py', 'geserY']].forEach(([p, g], i) => { const u = (t[i] - q[g] * (.5 - ph[p]) / q.k) * q.k; ph[p] = Math.abs(n[g]) > 1 ? jepit(.5 - (t[i] - u / n.k) * n.k / n[g]) : .5; });
   };
+  // Mengubah titik di kotak (dihitung dari tengah kotak) menjadi titik di foto (0 sampai 1), dan sebaliknya
+  JP.keFoto = (ph, w, h, dx, dy) => { const q = JP.crop(ph, w, h), t = searah(q, dx, dy), x = t[0] - q.geserX * (.5 - ph.px) / q.k, y = t[1] - q.geserY * (.5 - ph.py) / q.k; return [.5 + (ph.fx ? -x : x) * q.k / ph.src.width, .5 + y * q.k / ph.src.height]; };
+  JP.keKotak = (ph, w, h, u, v) => { const q = JP.crop(ph, w, h), x = (u - .5) * ph.src.width / q.k * (ph.fx ? -1 : 1) + q.geserX * (.5 - ph.px) / q.k, y = (v - .5) * ph.src.height / q.k + q.geserY * (.5 - ph.py) / q.k, c = Math.cos(q.sudut), s = Math.sin(q.sudut); return [x * c - y * s, x * s + y * c]; };
   // Latar buram dari fotonya sendiri, mengisi sisa kotak saat foto dikecilkan
   function buram(ph, im) {
     if (ph.buramDari === im) return ph.buram; let a = im;

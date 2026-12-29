@@ -21,6 +21,7 @@
     langkah: id => masuk({ p: 'langkah-' + id, t: 'Langkah: ' + LANGKAH[id], e: 'true' }),
     // jenis: 'buka' saat template dipilih, 'jadi' saat fotonya sampai layar hasil
     template: (jenis, t) => { const a = t.asal || t; masuk({ p: `${jenis}-${a.id}`, t: `Template ${jenis === 'jadi' ? 'dipakai sampai jadi' : 'dibuka'}: ${a.nama}`, e: 'true' }); },
+    efek: id => masuk({ p: 'efek-' + id, t: 'Efek dipakai: ' + JP.efek.DAFTAR[id].nama, e: 'true' }),
     mulai() {
       if (!nyala()) return; masuk({ p: '/jepretin', t: 'Kunjungan ' + JP.config.nama, r: document.referrer });
       // Hanya waktu saat halamannya terlihat yang dihitung

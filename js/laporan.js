@@ -2,7 +2,7 @@
 (function () {
   const $ = id => document.getElementById(id), { LAMA, LANGKAH, KUNCI } = JP.statistik;
   const el = (tag, a = {}, ...isi) => { const e = document.createElement(tag); for (const k in a) k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k]); e.append(...isi); return e; };
-  const MASA = [['week', '7 hari'], ['month', '30 hari'], ['', 'Semua']], angka = n => n.toLocaleString('id-ID');
+  const MASA = [['week', '7 hari'], ['month', '30 hari'], ['', 'Semua']], angka = n => n.toLocaleString('id-ID'), EFEK = Object.entries(JP.efek.DAFTAR);
   let masa = '', giliran = 0;
 
   const ambil = async nama => {
@@ -22,7 +22,7 @@
     const no = ++giliran; $('masa').replaceChildren(...MASA.map(([m, nama]) => el('button', { 'aria-pressed': String(m === masa), onclick: () => { masa = m; muat(); } }, nama)));
     if (!JP.statistik.aktif()) { $('kabar').textContent = 'Statistiknya belum dinyalakan.'; return; }
     $('kabar').textContent = 'Sebentar, angkanya sedang diambil.'; $('isi').classList.add('muat');
-    let d; try { d = await ambilSemua(['jepretin', ...Object.keys(LANGKAH).map(k => 'langkah-' + k), ...LAMA.map(([s]) => 'lama-' + s), ...JP.templates.flatMap(t => ['jadi-' + t.id, 'buka-' + t.id])]); }
+    let d; try { d = await ambilSemua(['jepretin', ...Object.keys(LANGKAH).map(k => 'langkah-' + k), ...LAMA.map(([s]) => 'lama-' + s), ...JP.templates.flatMap(t => ['jadi-' + t.id, 'buka-' + t.id]), ...EFEK.map(([id]) => 'efek-' + id)]); }
     catch (_) { if (no !== giliran) return; $('isi').hidden = true; $('kabar').textContent = 'Angkanya belum bisa diambil. Matikan pemblokir iklan untuk halaman ini. Kalau masih gagal, pastikan pilihan "Allow adding visitor counts on your website" sudah dicentang di pengaturan GoatCounter.'; return; }
     if (no !== giliran) return; $('isi').classList.remove('muat'); $('kabar').textContent = '';
 
@@ -37,6 +37,9 @@
     $('template').replaceChildren(...urut.map(t => baris(t.nama, t.jadi, maks, `${angka(t.jadi)} jadi, ${angka(t.buka)} dibuka`)));
     const b = $('semua'), atur = buka => { b.setAttribute('aria-expanded', String(buka)); b.textContent = buka ? 'Tampilkan 10 teratas saja' : `Tampilkan semua ${urut.length} template`; [...$('template').children].forEach((e, i) => { e.hidden = !buka && i > 9; }); };
     b.onclick = () => atur(b.getAttribute('aria-expanded') !== 'true'); atur(false);
+
+    const efek = EFEK.map(([id, e]) => [e.nama, d['efek-' + id]]).filter(e => e[1]).sort((a, b) => b[1] - a[1]); $('efekKosong').hidden = !!efek.length;
+    $('efek').replaceChildren(...efek.map(([nama, n]) => baris(nama, n, efek[0][1], angka(n) + ' orang')));
 
     // Yang tercatat adalah "minimal sekian lama", jadi tiap kelompok adalah selisih dengan batas berikutnya
     const minimal = [total, ...LAMA.map(([s]) => d['lama-' + s])]; for (let i = minimal.length - 2; i > 0; i--) minimal[i] = Math.max(minimal[i], minimal[i + 1]);
