@@ -16,7 +16,7 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=25">
+<link rel="stylesheet" href="css/style.css?v=26">
 </head>
 <body>
 <noscript>Website ini butuh JavaScript. Nyalakan JavaScript di browsermu, lalu muat ulang halaman.</noscript>
@@ -50,9 +50,11 @@
   <div class="fotoIsi">
     <div class="langsung"><canvas id="langsung" role="img" aria-label="Pratinjau template dengan fotomu"></canvas></div>
     <div class="kamera">
-      <div id="bidik"><video id="video" autoplay muted playsinline></video><img id="tinjau" alt="Foto yang sudah diambil" hidden><i class="sudut" aria-hidden="true"></i>
+      <div id="bidik"><video id="video" autoplay muted playsinline></video><canvas id="efekLangsung" hidden></canvas><img id="tinjau" alt="Foto yang sudah diambil" hidden><i class="sudut" aria-hidden="true"></i>
         <p id="gaya" hidden></p>
         <div id="hitung" aria-live="assertive"></div><div id="kilat"></div>
+        <p id="ketEfek" hidden>Sentuh layar buat mindahin efeknya</p><div id="barisEfek" role="group" aria-label="Pilih efek kamera" hidden></div>
+        <button id="bukaEfek" aria-expanded="false" aria-controls="barisEfek" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg><span id="namaEfek">Efek</span></button>
         <div id="pesan" hidden></div></div>
     </div>
     <div class="kendali">
@@ -72,7 +74,7 @@
   <header class="bar"><button class="kembali utama kecil" data-kembali><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Kembali</button><h2 tabindex="-1">Hias</h2><button id="selesai" class="utama kecil">Lanjut simpan</button></header>
   <div class="hiasIsi">
     <div id="panggung"><div id="kertas"><canvas id="kanvas" aria-label="Pratinjau hasil foto" role="img"></canvas><div id="lapis"></div></div></div>
-    <div class="laci">
+    <div class="laci" id="laci">
       <div class="alat"><button id="urung" class="halus" disabled>Urungkan</button><button id="kocok" class="halus">Acak hiasan</button></div>
       <div id="tab" role="tablist"></div>
       <div id="isiTab" role="tabpanel"></div>
@@ -97,30 +99,31 @@
   </div>
 </main>
 
-<script src="js/config.js?v=25"></script>
-<script src="js/statistik.js?v=25"></script>
-<script src="js/themes.js?v=25"></script>
-<script src="js/stickers.js?v=25"></script>
-<script src="js/hewan.js?v=25"></script>
-<script src="js/dunia.js?v=25"></script>
-<script src="js/stikerkota.js?v=25"></script>
-<script src="js/stikermainan.js?v=25"></script>
-<script src="js/stikerkampus.js?v=25"></script>
-<script src="js/stikergenz.js?v=25"></script>
-<script src="js/kota.js?v=25"></script>
-<script src="js/kampus.js?v=25"></script>
-<script src="js/genz.js?v=25"></script>
-<script src="js/templates.js?v=25"></script>
-<script src="js/jumlah.js?v=25"></script>
-<script src="js/render.js?v=25"></script>
-<script src="js/lanskap.js?v=25"></script>
-<script src="js/suasana.js?v=25"></script>
-<script src="js/hidup.js?v=25"></script>
-<script src="js/pesta.js?v=25"></script>
-<script src="js/stikerku.js?v=25"></script>
-<script src="js/wajah.js?v=25"></script>
-<script src="js/saran.js?v=25"></script>
-<script src="js/rexy.js?v=25"></script>
-<script src="js/app.js?v=25"></script>
+<script src="js/config.js?v=26"></script>
+<script src="js/statistik.js?v=26"></script>
+<script src="js/themes.js?v=26"></script>
+<script src="js/stickers.js?v=26"></script>
+<script src="js/hewan.js?v=26"></script>
+<script src="js/dunia.js?v=26"></script>
+<script src="js/stikerkota.js?v=26"></script>
+<script src="js/stikermainan.js?v=26"></script>
+<script src="js/stikerkampus.js?v=26"></script>
+<script src="js/stikergenz.js?v=26"></script>
+<script src="js/kota.js?v=26"></script>
+<script src="js/kampus.js?v=26"></script>
+<script src="js/genz.js?v=26"></script>
+<script src="js/templates.js?v=26"></script>
+<script src="js/jumlah.js?v=26"></script>
+<script src="js/render.js?v=26"></script>
+<script src="js/efek.js?v=26"></script>
+<script src="js/lanskap.js?v=26"></script>
+<script src="js/suasana.js?v=26"></script>
+<script src="js/hidup.js?v=26"></script>
+<script src="js/pesta.js?v=26"></script>
+<script src="js/stikerku.js?v=26"></script>
+<script src="js/wajah.js?v=26"></script>
+<script src="js/saran.js?v=26"></script>
+<script src="js/rexy.js?v=26"></script>
+<script src="js/app.js?v=26"></script>
 </body>
 </html>

@@ -143,7 +143,7 @@
   function beranda() {
     new IntersectionObserver(l => $('tiker').classList.toggle('diam', !l[l.length - 1].isIntersecting)).observe($('tiker'));
     JP.mood($('mood'));
-    const n = JP.templates.length; $('tiker').firstElementChild.innerHTML = [...Array(4)].map(() => [`${n} template`, 'gratis selamanya', 'tanpa login', 'fotomu gak ke mana-mana', 'jumlah foto bebas', 'bikin stiker sendiri'].map((t, i) => `<b>${t}</b><img src="${JP.stickerURL(['krom', 'boba', 'gummy', 'cd', 'bungasenyum', 'digicam'][i])}" alt="">`).join('')).join('');
+    const n = JP.templates.length; $('tiker').firstElementChild.innerHTML = [...Array(4)].map(() => [`${n} template`, 'gratis selamanya', 'tanpa login', 'fotomu gak ke mana-mana', 'efek swirl sampai tenggelam', 'jumlah foto bebas', 'bikin stiker sendiri'].map((t, i) => `<b>${t}</b><img src="${JP.stickerURL(['krom', 'boba', 'gummy', 'cd', 'bungasenyum', 'digicam'][i])}" alt="">`).join('')).join('');
     galeri();
     hidup.teman(document.querySelector('.kepala'));
     if (dalamApp) $('bebasJumlah').before(el('p', { class: 'info' }, `Kamu membuka ini dari dalam aplikasi. Supaya kamera dan download lancar, buka menu titik tiga lalu pilih buka di ${IOS ? 'Safari' : 'Chrome'}.`));
@@ -220,7 +220,7 @@
       // Laptop tidak menyebut arah kameranya, jadi webcam dianggap kamera depan
       belakang = arah ? arah === 'environment' : !depan && /Android|Mobi/.test(ua); aturCermin(pilihanBalik(belakang));
       s.getVideoTracks()[0].addEventListener('ended', () => { if (aliran === s) pesan('putus'); });
-      await video.play().catch(() => {}); gambarFoto();
+      await video.play().catch(() => {}); gambarFoto(); nyalakanEfek();
     } catch (e) {
       if (no !== minta) return;
       pesan(dalamApp ? 'app' : e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'ditolak' : e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? 'tidakada' : 'dipakai');
@@ -243,6 +243,43 @@
     if (tpl) gambarFoto();
   }
   // Pratinjau langsung: template di layar lebar dengan kamera menyala di kotak yang sedang dipilih
+  // Gambar kecil sebuah foto lengkap dengan efeknya. Hanya dibuat ulang kalau efeknya berubah
+  const efKecil = (f, u = 480) => { if (f.ef) return JP.efek.terapkan(f.src, f.ef, u); const k = Math.min(1, u / Math.max(f.src.width, f.src.height)), c = el('canvas', { width: Math.max(1, Math.round(f.src.width * k)), height: Math.max(1, Math.round(f.src.height * k)) }), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(f.src, 0, 0, c.width, c.height); return c; };
+  const miniFoto = f => { const n = JP.efek.kunci(f.ef); if ((f.miniEf || '') !== n) { f.mini = efKecil(f, 700).toDataURL('image/jpeg', .85); f.miniEf = n; } return f.mini; };
+  const efekBaru = (id, f) => id ? { id, k: JP.efek.DAFTAR[id].k, x: .5, y: JP.efek.DAFTAR[id].titik && f && f.py0 < .5 ? .42 : .5, t: 1.7 } : null;
+
+  // ---------- Efek langsung di kamera ----------
+  let efekKamera = null, efekJalan = 0, efekLalu = 0;
+  const kvEfek = $('efekLangsung'), waktuEfek = () => hidup.diam() ? 1.7 : +(performance.now() / 1000 % 600).toFixed(2);
+  function putarEfek(kini) {
+    efekJalan = 0; const hidupkan = !!efekKamera && layar === 'foto' && !!aliran; if (!hidupkan) { kvEfek.hidden = true; return; }
+    efekJalan = requestAnimationFrame(putarEfek); if (kini - efekLalu < 30 || !video.videoWidth || document.hidden) return; efekLalu = kini;
+    let g = null; try { g = JP.efek.gambar(video, efekKamera.id, { ...efekKamera, t: waktuEfek(), balik: cermin, maks: 960 }); } catch (e) { console.error(e); }
+    if (!g) { kvEfek.hidden = true; return; } if (kvEfek.width !== g.width || kvEfek.height !== g.height) { kvEfek.width = g.width; kvEfek.height = g.height; }
+    kvEfek.getContext('2d').drawImage(g, 0, 0); kvEfek.hidden = false;
+  }
+  const nyalakanEfek = () => { if (!efekJalan && efekKamera) efekJalan = requestAnimationFrame(putarEfek); };
+  function pilihEfek(id) {
+    efekKamera = efekBaru(id); const f = foto[aktif]; if (f) f.ef = efekBaru(id, f); hidup.suara.siap(); hidup.suara.bip(id ? 880 : 520, .06);
+    $('barisEfek').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); $('namaEfek').textContent = id ? JP.efek.DAFTAR[id].nama : 'Efek'; $('bukaEfek').classList.toggle('nyala', !!id);
+    const e = $('ketEfek'); clearTimeout(e.jam); e.hidden = !(id && JP.efek.DAFTAR[id].titik); if (!e.hidden) e.jam = setTimeout(() => { e.hidden = true; }, 3200);
+    nyalakanEfek(); gambarFoto();
+  }
+  // Gambar kecil efek dibuat satu per satu supaya layarnya tidak tersendat
+  function isiEfek(tempat, sumber, lanjut) { const daftar = [...tempat]; const f = () => { const c = daftar.shift(); if (!c || !lanjut()) return; const s = sumber(), id = c.dataset.id, g = id && JP.efek.terapkan(s, { ...efekBaru(id), ...(s.ef || {}), id, k: JP.efek.DAFTAR[id].k }) || s, m = Math.min(g.width, g.height); c.getContext('2d').drawImage(g, (g.width - m) / 2, (g.height - m) * .35, m, m, 0, 0, c.width, c.height); requestAnimationFrame(f); }; f(); }
+  $('bukaEfek').addEventListener('click', () => {
+    const b = $('barisEfek'), buka = b.hidden; b.hidden = !buka; $('bukaEfek').setAttribute('aria-expanded', buka); if (!buka || b.children.length) return;
+    b.append(...['', ...Object.keys(JP.efek.DAFTAR)].map(id => { const c = el('canvas', { width: 112, height: 112 }); c.dataset.id = id; const t = el('button', { 'aria-pressed': (efekKamera ? efekKamera.id : '') === id, onclick: e => { pilihEfek(id); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: hidup.diam() ? 'auto' : 'smooth' }); } }, c, id ? JP.efek.DAFTAR[id].nama : 'Normal'); t.dataset.id = id; return t; }));
+    const s = JP.samples()[0].src, k = el('canvas', { width: 224, height: 224 }); k.getContext('2d').drawImage(s, 0, 0, 224, 224); isiEfek(b.querySelectorAll('canvas'), () => k, () => true);
+  });
+  // Menyentuh layar kamera memindahkan pusat efek, misalnya tepat ke wajah
+  { let tarik = false; const pindah = e => {
+      const r = $('bidik').getBoundingClientRect(), f = foto[aktif], W = f ? f.src.width : video.videoWidth, H = f ? f.src.height : video.videoHeight; if (!W) return; const k = Math.max(r.width / W, r.height / H), jepit = v => Math.min(1, Math.max(0, v));
+      const x = jepit(.5 + (e.clientX - r.left - r.width / 2) / k / W), y = jepit(.5 + (e.clientY - r.top - r.height / 2) / k / H); efekKamera = { ...efekKamera, x, y }; if (f && f.ef) { f.ef = { ...f.ef, x, y }; $('tinjau').src = miniFoto(f); }
+    };
+    $('bidik').addEventListener('pointerdown', e => { if (!efekKamera || !JP.efek.DAFTAR[efekKamera.id].titik || $('foto').dataset.sibuk || e.target.closest('button, #barisEfek, #pesan')) return; e.preventDefault(); tarik = true; $('bidik').setPointerCapture(e.pointerId); $('ketEfek').hidden = true; pindah(e); });
+    $('bidik').addEventListener('pointermove', e => { if (tarik) pindah(e); }); ['pointerup', 'pointercancel'].forEach(n => $('bidik').addEventListener(n, () => { if (tarik) { tarik = false; gambarFoto(); } })); }
+
   const lebar = matchMedia('(min-width:900px)'), kaca = document.createElement('canvas'); let putaran = 0;
   function langsung() {
     clearTimeout(putaran); if (layar !== 'foto' || !tpl) return;
@@ -253,7 +290,7 @@
         const photos = slots().map((_, i) => foto[i]), sibuk = $('foto').dataset.sibuk === '1';
         if (video.videoWidth && aliran && (sibuk || !foto[aktif])) {
           kaca.width = 360; kaca.height = Math.round(360 * video.videoHeight / video.videoWidth); const x = kaca.getContext('2d');
-          if (cermin) x.setTransform(-1, 0, 0, 1, 360, 0); x.drawImage(video, 0, 0, 360, kaca.height); photos[aktif] = { src: kaca, px: .5, py: .5 };
+          const e = efekKamera && !kvEfek.hidden; if (cermin && !e) x.setTransform(-1, 0, 0, 1, 360, 0); x.drawImage(e ? kvEfek : video, 0, 0, 360, kaca.height); photos[aktif] = { src: kaca, px: .5, py: .5 };
         }
         JP.drawBase(c.getContext('2d'), tpl, { ...st, filter: 'asli', filterFoto: [], photos }, k * d);
       }
@@ -266,7 +303,7 @@
   });
   // Foto yang baru diambil mengecil dan terbang ke kotaknya
   function terbang(i) {
-    if (hidup.diam()) return; const a = $('bidik').getBoundingClientRect(), b = $('slot').children[i].getBoundingClientRect(), e = el('img', { src: foto[i].mini, alt: '', class: 'terbang' });
+    if (hidup.diam()) return; const a = $('bidik').getBoundingClientRect(), b = $('slot').children[i].getBoundingClientRect(), e = el('img', { src: miniFoto(foto[i]), alt: '', class: 'terbang' });
     Object.assign(e.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }); document.body.append(e);
     e.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width},${b.height / a.height})` }], { duration: 520, delay: 160, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'both' }).finished.then(() => {
       e.remove(); const s = $('slot').children[i]; if (s) s.animate([{ scale: 1.18 }, { scale: 1 }], { duration: 200, easing: 'ease-out' });
@@ -277,7 +314,7 @@
     $('fotoJudul').textContent = tpl.nama; aktif = Math.max(0, kosong());
     // Foto yang sudah diambil tetap disimpan walau jumlahnya dikurangi
     tombolJumlah($('jumlahFoto'), JP.JUMLAH, slots().length, n => { pakai(JP.varian(tpl, n)); aktif = Math.max(0, kosong()); gambarFoto(); });
-    bukaKamera(); langsung();
+    $('bukaEfek').hidden = !JP.efek.ada(); bukaKamera(); langsung();
   }
   function gambarFoto() {
     const s = slots(), n = s.length, sibuk = $('foto').dataset.sibuk === '1', ada = foto[aktif], kam = !!aliran;
@@ -285,10 +322,10 @@
     $('bidik').style.setProperty('--rasio', s[aktif][2] / s[aktif][3]);
     $('slot').replaceChildren(...s.map((_, i) => {
       const b = el('button', { 'aria-pressed': i === aktif, 'aria-label': `Foto ${i + 1}${foto[i] ? ', sudah terisi' : ', kosong'}`, onclick: () => { aktif = i; gambarFoto(); } }, foto[i] ? '' : String(i + 1));
-      if (foto[i]) b.style.backgroundImage = `url(${foto[i].mini})`; b.disabled = sibuk; return b;
+      if (foto[i]) b.style.backgroundImage = `url(${miniFoto(foto[i])})`; b.disabled = sibuk; return b;
     }));
     $('jumlahFoto').querySelectorAll('button').forEach(b => { b.disabled = sibuk; });
-    $('tinjau').hidden = !ada || sibuk; if (ada) $('tinjau').src = foto[aktif].mini;
+    $('tinjau').hidden = !ada || sibuk; if (ada) $('tinjau').src = miniFoto(foto[aktif]);
     $('lanjut').disabled = !terisi() || sibuk; $('unggah').disabled = $('balik').disabled = $('cermin').disabled = sibuk;
     $('jepret').disabled = !kam; $('jepret').textContent = sibuk ? 'Berhenti' : ada ? 'Ulangi foto ini' : 'Mulai foto';
     $('unggah').textContent = ada ? 'Ganti dari galeri' : 'Upload foto';
@@ -317,7 +354,7 @@
   function aturCermin(v) { cermin = v; video.classList.toggle('cermin', v); }
   $('cermin').addEventListener('click', () => {
     aturCermin(!cermin); try { localStorage.setItem(kunciBalik(belakang), cermin ? '1' : '0'); } catch (_) { /* penyimpanan diblokir */ }
-    foto.forEach((f, i) => { if (f && f.kamera === (belakang ? 'belakang' : 'depan')) foto[i] = { ...buatFoto(balikan(f.src, f.src.width, f.src.height), 0, 0, f.src.width, f.src.height, f.py0), ...JP.sunting(f), px: 1 - f.px, q: (4 - (f.q || 0)) % 4, m: -(f.m || 0), kamera: f.kamera }; });
+    foto.forEach((f, i) => { if (f && f.kamera === (belakang ? 'belakang' : 'depan')) foto[i] = { ...buatFoto(balikan(f.src, f.src.width, f.src.height), 0, 0, f.src.width, f.src.height, f.py0), ...JP.sunting(f), px: 1 - f.px, q: (4 - (f.q || 0)) % 4, m: -(f.m || 0), ef: f.ef ? { ...f.ef, x: 1 - f.ef.x } : null, kamera: f.kamera }; });
     gambarFoto();
   });
   const simpan = (i, ...a) => { foto[i] = buatFoto(...a); };
@@ -333,7 +370,7 @@
       $('hitung').textContent = ''; if (no !== jalan) break;
       const W = video.videoWidth, H = video.videoHeight; if (!W) break;
       // Seluruh gambar kamera disimpan supaya tetap pas saat susunannya diganti. Hasilnya selalu sama dengan yang terlihat di layar kamera
-      simpan(i, cermin ? balikan(video, W, H) : video, 0, 0, W, H); foto[i].kamera = belakang ? 'belakang' : 'depan';
+      simpan(i, cermin ? balikan(video, W, H) : video, 0, 0, W, H); foto[i].kamera = belakang ? 'belakang' : 'depan'; foto[i].ef = efekKamera && { ...efekKamera, t: waktuEfek() };
       $('kilat').classList.remove('nyala'); void $('kilat').offsetWidth; $('kilat').classList.add('nyala'); hidup.suara.jepret(); $('gaya').hidden = true; gambarFoto(); terbang(i); await tidur(700);
     }
     $('gaya').hidden = true; delete $('foto').dataset.sibuk; if (layar === 'foto') gambarFoto();
@@ -347,7 +384,7 @@
       if (j >= tuju.length) break; const url = URL.createObjectURL(b);
       try {
         const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
-        simpan(tuju[j++], im, 0, 0, im.naturalWidth, im.naturalHeight, .35);
+        simpan(tuju[j], im, 0, 0, im.naturalWidth, im.naturalHeight, .35); if (efekKamera) foto[tuju[j]].ef = efekBaru(efekKamera.id, foto[tuju[j]]); j++;
       } catch (_) { gagal++; } finally { URL.revokeObjectURL(url); }
     }
     if (kosong() >= 0) aktif = kosong(); gambarFoto();
@@ -445,7 +482,7 @@
   function masukHias() {
     JP.statistik.langkah('foto');
     st.photos = slots().map((_, i) => foto[i]); pilihan = null; sasaran = -1; riwayat = [potret()]; $('urung').disabled = true;
-    isiTab(); ukur(); if (tpl.grup === 'kampus' && !st.logo && !sudahTanya.has(idAsal(tpl))) popLogo();
+    $('laci').dataset.tab = tab; isiTab(); ukur(); if (tpl.grup === 'kampus' && !st.logo && !sudahTanya.has(idAsal(tpl))) popLogo();
   }
   addEventListener('resize', () => { if (layar === 'hias') ukur(); });
 
@@ -462,7 +499,8 @@
     if (tab === 'Foto') {
       fotoAktif = Math.min(fotoAktif, slots().length - 1); if (!pilihan) pilihan = { slot: fotoAktif }; const p = $('panggung');
       g.classList.toggle('bebas', p.scrollHeight <= p.clientHeight + 2); slots().forEach((_, i) => g.append(kotakFoto(i)));
-    } else if (pilihan && pilihan.slot !== undefined) g.append(kotakFoto(pilihan.slot));
+    } else if (tab === 'Efek') { const p = $('panggung'); g.classList.toggle('bebas', p.scrollHeight <= p.clientHeight + 2); slots().forEach((_, i) => g.append(kotakEfek(i))); }
+    else if (pilihan && pilihan.slot !== undefined) g.append(kotakFoto(pilihan.slot));
     st.items.forEach(it => {
       const nama = it.jenis === 'stiker' ? 'Stiker' : 'Teks ' + it.teks;
       const e = el('div', { class: 'benda' + (pilihan === it ? ' pilih' : ''), tabindex: 0, role: 'group', 'aria-label': nama + '. Panah untuk menggeser, plus dan minus untuk ukuran, Delete untuk menghapus.' });
@@ -526,18 +564,32 @@
     });
     return e;
   }
+  // Kotak di tab Efek: menarik atau mengetuk foto memindahkan pusat efeknya. Efek tanpa pusat cukup dipilih fotonya
+  function kotakEfek(i) {
+    const [x, y, w, h] = slots()[i], ph = foto[i], e = el('div', { class: 'benda geserFoto kotakEfek' + (sasaran === i ? ' pilih' : ''), tabindex: 0, role: 'group', 'aria-label': `Foto ${i + 1}. Panah untuk memindahkan pusat efek.`, style: `left:${x * skala}px;top:${y * skala}px;width:${w * skala}px;height:${h * skala}px` }), titik = el('i', { class: 'pusat' }); e.append(titik);
+    const bisa = () => ph.ef && JP.efek.DAFTAR[ph.ef.id].titik, taruh = () => { titik.hidden = !bisa(); if (titik.hidden) return; const [a, b] = JP.keKotak(ph, w, h, ph.ef.x, ph.ef.y); titik.style.left = (a + w / 2) * skala + 'px'; titik.style.top = (b + h / 2) * skala + 'px'; }; taruh(); e.segar = taruh;
+    const atur = (u, v) => { ph.ef = { ...ph.ef, x: Math.min(1, Math.max(0, u)), y: Math.min(1, Math.max(0, v)) }; taruh(); gambar(true); }; let awal = null, geser = false;
+    const ke = ev => { const r = e.getBoundingClientRect(); atur(...JP.keFoto(ph, w, h, (ev.clientX - r.left - r.width / 2) / skala, (ev.clientY - r.top - r.height / 2) / skala)); };
+    e.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') ev.preventDefault(); awal = [ev.clientX, ev.clientY]; geser = false; e.setPointerCapture(ev.pointerId); });
+    e.addEventListener('pointermove', ev => { if (!awal || !bisa()) return; if (!geser && Math.hypot(ev.clientX - awal[0], ev.clientY - awal[1]) < 5) return; geser = true; ke(ev); });
+    e.addEventListener('pointerup', ev => { if (!awal) return; awal = null; if (geser) return; if (sasaran !== i && slots().length > 1 && (sasaran >= 0 || !bisa())) return pilihSasaran(i); if (bisa()) ke(ev); }); e.addEventListener('pointercancel', () => { awal = null; });
+    e.addEventListener('keydown', ev => { const g = { ArrowLeft: [-.02, 0], ArrowRight: [.02, 0], ArrowUp: [0, -.02], ArrowDown: [0, .02] }[ev.key]; if (!g || !bisa()) return; ev.preventDefault(); atur(ph.ef.x + g[0] * (ph.fx ? -1 : 1), ph.ef.y + g[1]); });
+    return e;
+  }
   kv.addEventListener('click', ev => {
     const r = kv.getBoundingClientRect(), x = (ev.clientX - r.left) / skala, y = (ev.clientY - r.top) / skala;
     const i = slots().findIndex(([a, b, w, h]) => x > a && x < a + w && y > b && y < b + h);
     // Di tab Filter, mengetuk foto berarti memilih foto yang mau diberi filter
-    if (tab === 'Filter' && slots().length > 1) return pilihSasaran(i);
+    if ((tab === 'Filter' || tab === 'Efek') && slots().length > 1) return pilihSasaran(i);
     pilihan = i >= 0 ? { slot: i } : null; if (i >= 0) fotoAktif = i; lapis();
   });
-  $('panggung').addEventListener('click', e => { if (e.target !== $('panggung')) return; if (tab === 'Filter' && sasaran >= 0) return pilihSasaran(-1); pilihan = null; lapis(); });
+  $('panggung').addEventListener('click', e => { if (e.target !== $('panggung')) return; if ((tab === 'Filter' || tab === 'Efek') && sasaran >= 0) return pilihSasaran(-1); pilihan = null; lapis(); });
   // sasaran: nomor foto yang sedang diberi filter, -1 berarti semua foto
   function pilihSasaran(i, fokus) {
     sasaran = i; pilihan = i >= 0 ? { slot: i } : null; lapis(); const geser = $('isiTab').querySelector('.gulir').scrollLeft; isiTab(); $('isiTab').querySelector('.gulir').scrollLeft = geser;
     if (fokus) $('isiTab').querySelector('.sasaran [aria-pressed=true]').focus();
+    // Bingkai yang panjang digulir supaya foto yang dipilih kelihatan
+    if (i >= 0) { const p = $('panggung'), [, y, , h] = slots()[i], r = $('kertas').getBoundingClientRect(), t = r.top - p.getBoundingClientRect().top + (y + h / 2) * skala - p.clientHeight / 2; if (p.scrollHeight > p.clientHeight + 2) p.scrollBy({ top: t, behavior: hidup.diam() ? 'auto' : 'smooth' }); }
   }
 
   function tambah(it, titik) {
@@ -568,7 +620,7 @@
     Foto() {
       const n = slots().length; fotoAktif = Math.min(fotoAktif, n - 1); const f = () => foto[fotoAktif], kotak = () => slots()[fotoAktif].slice(2, 4), info = () => JP.crop(f(), ...kotak());
       const pilihFoto = i => { fotoAktif = i; pilihan = { slot: i }; lapis(); segarFoto(); };
-      const baris = el('div', { class: 'sasaran pilihFoto', role: 'group', 'aria-label': 'Foto yang diedit' }, ...(n > 1 ? slots().map((_, i) => el('button', { 'aria-label': `Edit foto ${i + 1}`, onclick: () => pilihFoto(i) }, el('img', { src: foto[i].mini, alt: '' }), el('b', {}, String(i + 1)))) : []));
+      const baris = el('div', { class: 'sasaran pilihFoto', role: 'group', 'aria-label': 'Foto yang diedit' }, ...(n > 1 ? slots().map((_, i) => el('button', { 'aria-label': `Edit foto ${i + 1}`, onclick: () => pilihFoto(i) }, el('img', { src: miniFoto(foto[i]), alt: '' }), el('b', {}, String(i + 1)))) : []));
       // Zoom memakai skala logaritma. Nol berarti foto pas memenuhi kotak, di bawah nol foto mengecil sampai terlihat utuh
       const keZoom = v => v >= 0 ? JP.ZOOM ** (v / 100) : info().zMin ** (-v / 100), dariZoom = q => q.z >= 1 ? Math.log(q.z) / Math.log(JP.ZOOM) * 100 : -Math.log(q.z) / Math.log(q.zMin) * 100;
       const ubah = () => { gambar(true); segarFoto(); }, atur = z => { JP.zoomFoto(f(), ...kotak(), z); ubah(); };
@@ -588,17 +640,30 @@
     },
     Template() {
       // Kalau fotonya kurang, kembali ke layar foto untuk mengambil sisanya
-      const g = el('div', { class: 'gulir pilihan' }), n = slots().length;
+      const g = el('div', { class: 'gulir pilihan' }), n = slots().length, kecilan = foto.slice(0, n).map(f => efKecil(f));
       const atur = tombolJumlah(el('div', { class: 'jumlah' }), JP.JUMLAH, n, m => { const t = JP.varian(tpl, m); if (JP.tata(t).slots.every((_, i) => foto[i])) { gantiTemplate(t); isiTab(); } else { catat(); pakai(t); history.back(); } });
       JP.templates.forEach(asal => {
-        const t = JP.varian(asal, n), s = JP.newState(t), k = t.id === tpl.id; s.photos = slots().map((_, i) => ({ src: foto[i].src, ...JP.sunting(foto[i]) }));
+        const t = JP.varian(asal, n), s = JP.newState(t), k = t.id === tpl.id; s.photos = kecilan.map((src, i) => ({ src, ...JP.sunting(foto[i]), ef: null }));
         g.append(el('button', { 'aria-pressed': k, 'aria-label': 'Template ' + t.nama, onclick: e => { gantiTemplate(t); tekan(g, e.currentTarget); if (t.grup === 'kampus' && !st.logo && !sudahTanya.size) popLogo(); } }, JP.render(t, s, 236 / JP.tata(t).h)));
       });
       return [atur, g];
     },
+    Efek() {
+      const n = slots().length; if (sasaran >= n || n < 2) sasaran = -1; const kena = () => sasaran >= 0 ? [foto[sasaran]] : slots().map((_, i) => foto[i]), id = f => f.ef ? f.ef.id : '';
+      const baris = el('div', { class: 'sasaran', role: 'group', 'aria-label': 'Foto yang diberi efek' }), g = el('div', { class: 'gulir' });
+      const isiBaris = () => baris.replaceChildren(el('button', { 'aria-pressed': sasaran < 0, onclick: () => pilihSasaran(-1, true) }, 'Semua'), ...slots().map((_, i) => el('button', { 'aria-pressed': sasaran === i, 'aria-label': `Foto ${i + 1}, efek ${foto[i].ef ? JP.efek.DAFTAR[id(foto[i])].nama : 'normal'}`, onclick: () => pilihSasaran(i, true) }, el('img', { src: miniFoto(foto[i]), alt: '' }), el('b', {}, String(i + 1)))));
+      const kuat = el('input', { type: 'range', id: 'kuatEfek', min: 5, max: 100, step: 1, 'aria-label': 'Kekuatan efek', oninput: e => { kena().forEach(f => { if (f.ef) f.ef = { ...f.ef, k: +e.target.value / 100 }; }); angka.textContent = e.target.value + '%'; gambar(true); }, onchange: () => { if (n > 1) isiBaris(); } }), angka = el('output', {}), ket = el('p', { class: 'ket' });
+      const segar = () => {
+        const f = kena().find(q => q.ef), semua = kena(); kuat.disabled = !f; kuat.value = f ? f.ef.k * 100 : 50; angka.textContent = f ? Math.round(f.ef.k * 100) + '%' : ''; [...g.children].forEach(b => b.setAttribute('aria-pressed', semua.every(q => id(q) === b.dataset.id)));
+        ket.textContent = f && JP.efek.DAFTAR[f.ef.id].titik ? 'Geser di fotonya buat mindahin pusat efek.' : 'Efek bisa digabung sama filter warna.'; if (n > 1) isiBaris(); $('lapis').querySelectorAll('.kotakEfek').forEach(e => e.segar());
+      };
+      ['', ...Object.keys(JP.efek.DAFTAR)].forEach(e => { const c = el('canvas', { width: 164, height: 164 }), b = el('button', { class: 'filter', onclick: () => { kena().forEach(f => { f.ef = e && f.ef ? { ...f.ef, id: e, k: JP.efek.DAFTAR[e].k } : efekBaru(e, f); }); segar(); gambar(true); hidup.suara.bip(e ? 880 : 520, .05); } }, c, e ? JP.efek.DAFTAR[e].nama : 'Normal'); b.dataset.id = c.dataset.id = e; g.append(b); });
+      const dasarKecil = efKecil({ src: foto[Math.max(0, sasaran)].src }, 300); isiEfek(g.querySelectorAll('canvas'), () => dasarKecil, () => tab === 'Efek'); segar();
+      return [...(n > 1 ? [baris] : []), el('div', { class: 'geser' }, el('span', {}, 'Kuat'), kuat, angka), ket, g];
+    },
     Filter() {
       const n = slots().length; if (sasaran >= n || n < 2) sasaran = -1;
-      const kecil = (f, u) => { const a = f.src, m = Math.min(a.width, a.height), c = el('canvas', { width: u, height: u }); c.getContext('2d').drawImage(a, (a.width - m) / 2, (a.height - m) * .35, m, m, 0, 0, u, u); return c; };
+      const kecil = (f, u) => { const a = efKecil(f), m = Math.min(a.width, a.height), c = el('canvas', { width: u, height: u }); c.getContext('2d').drawImage(a, (a.width - m) / 2, (a.height - m) * .35, m, m, 0, 0, u, u); return c; };
       const berfilter = (c0, id) => { const c = JP.applyFilter(c0, id); if (c !== c0) return c; const s = el('canvas', { width: c0.width, height: c0.height }); s.getContext('2d').drawImage(c0, 0, 0); return s; };
       const g = el('div', { class: 'gulir' }), c0 = kecil(foto[Math.max(0, sasaran)], 164), mini = slots().map((_, i) => kecil(foto[i], 80));
       const dipakai = id => sasaran >= 0 ? JP.filterUntuk(st, sasaran) === id : slots().every((_, i) => JP.filterUntuk(st, i) === id);
@@ -651,9 +716,9 @@
         el('label', {}, 'Teks tambahan'), el('div', { class: 'gabung' }, isi, el('button', { class: 'kedua', onclick: pasang }, 'Tambah')), huruf, warna)];
     },
   };
-  const GAMBAR_TAB = { Foto: 'M7 2v15h15M2 7h15v15', Template: 'M4 4h7v16H4zM14 4h6v7h-6zM14 14h6v6h-6z', Filter: 'M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z', Bingkai: 'M3 3h18v18H3zM8 8h8v8H8z', Stiker: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 10v.1M15 10v.1M8 14q4 4 8 0', Teks: 'M5 7V4h14v3M12 4v16M9 20h6' };
+  const GAMBAR_TAB = { Efek: 'M12 12a1 1 0 0 1 2 1 3 3 0 0 1-5 1 4.5 4.5 0 0 1 4-6 6 6 0 0 1 5 8 7.5 7.5 0 0 1-13-1A9 9 0 0 1 12 3', Foto: 'M7 2v15h15M2 7h15v15', Template: 'M4 4h7v16H4zM14 4h6v7h-6zM14 14h6v6h-6z', Filter: 'M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z', Bingkai: 'M3 3h18v18H3zM8 8h8v8H8z', Stiker: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 10v.1M15 10v.1M8 14q4 4 8 0', Teks: 'M5 7V4h14v3M12 4v16M9 20h6' };
   function isiTab() {
-    $('tab').replaceChildren(...Object.keys(TAB).map(n => el('button', { role: 'tab', 'aria-selected': n === tab, onclick: () => { tab = n; if (pilihan && pilihan.slot !== undefined) pilihan = null; lapis(); sasaran = -1; isiTab(); } }, ikon(GAMBAR_TAB[n]), el('span', {}, n))));
+    $('tab').replaceChildren(...Object.keys(TAB).filter(n => n !== 'Efek' || JP.efek.ada()).map(n => el('button', { role: 'tab', 'aria-selected': n === tab, onclick: () => { tab = n; if (pilihan && pilihan.slot !== undefined) pilihan = null; sasaran = -1; const p = $('panggung'), h = p.clientHeight; $('laci').dataset.tab = n; isiTab(); if (p.clientHeight !== h) ukur(); else lapis(); } }, ikon(GAMBAR_TAB[n]), el('span', {}, n))));
     $('isiTab').replaceChildren(...TAB[tab]()); $('isiTab').scrollTop = 0;
   }
   $('selesai').addEventListener('click', () => maju('hasil'));
@@ -670,7 +735,7 @@
     if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
     const d = new Date(), z = n => String(n).padStart(2, '0'), nama = `${JP.config.nama.toLowerCase().replace(/\W+/g, '-')}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`;
     berkas = new File([blob], nama, { type: 'image/png' });
-    JP.statistik.langkah('hasil'); JP.statistik.template('jadi', tpl);
+    JP.statistik.langkah('hasil'); JP.statistik.template('jadi', tpl); foto.slice(0, L.slots.length).forEach(f => { if (f.ef) JP.statistik.efek(f.ef.id); });
     $('gambar').src = url; $('unduh').href = url; $('unduh').download = nama; $('kabar').textContent = ''; $('ukuran').textContent = ukuran;
     await $('gambar').decode().catch(() => {}); if (no === buat && layar === 'hasil') { cetakHasil(); if (!hidup.diam()) setTimeout(() => { if (layar === 'hasil') hidup.hambur([...tpl.hiasan.map(h => h[0]).filter(i => i[0] !== '#' && JP.stickers[i]), 'kata-slay', 'krom'], innerWidth / 2, innerHeight * .4); }, 1500); }
     $('bagikan').hidden = !(navigator.canShare && navigator.canShare({ files: [berkas] }));
